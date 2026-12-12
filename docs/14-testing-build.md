@@ -8,7 +8,7 @@
 
 1. 在编辑器中运行 [Tools/Project/Validate Assets](11-content-pipeline.md#5-资源校验)，核对已保存的启动与资源配置。
 2. 在 Test Runner 的 EditMode 运行 [Game.Tests.EditMode](../Assets/_Project/Tests/EditMode/)。`ProjectSetupTests` 检查运行时依赖方向、业务脚本归属、Fusion 代码生成名单和资源校验时的场景隔离。`ForestRouteTests` 覆盖路线与就绪确认。`CombatRulesTests` 覆盖战斗、救援、胜负和预制体引用。
-3. 手动从 Bootstrap 进入 Play Mode，开房后应加载 A，靠近接缝后加载 B，退出时应清回 Bootstrap。使用独立 Player 复测跨进程和弱网，见[网络清单](05-network.md#7-网络测试要求)。上轮故障注入脚本仅用于临时验证包，当前项目没有常驻的多端自动化驱动。
+3. 手动从 Bootstrap 进入 Play Mode，发布加入码时应仅有 Bootstrap 和 A，靠近两条接缝依次加载 B、C，全队退回出生点后先卸载 C 再卸载 B，退出时应清回 Bootstrap。使用独立 Player 复测跨进程和弱网，见[网络清单](05-network.md#7-网络测试要求)。上轮故障注入脚本仅用于临时验证包，当前项目没有常驻的多端自动化驱动。
 
 新增功能和修复缺陷时补充回归用例。对象池、背包、存档迁移与自动 PlayMode 测试随对应功能接入。
 

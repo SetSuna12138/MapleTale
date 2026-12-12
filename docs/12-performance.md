@@ -29,6 +29,8 @@ M2 用同一台基线 PC、1080p 和相同画质，在独立 Build 中关闭 Dee
 
 分开记录新进程首次跨界和后续折返。查看主线程 `EarlyUpdate.UpdatePreloading` 下的资源整合，以及触发加载、场景注册和激活的其他调用栈。嵌套采样只计一次，`WaitForTargetFPS` 是限帧等待。单个 marker 用于对比变化，完整预算仍需核对同帧其他加载工作。另记录从请求到可站立的经过时间。GC 采样应区分加载中、已放行和卸载后的稳态。
 
+在 CPU Timeline 中搜索 `Maple.Cells`。`RequestLoad`、`RequestUnload` 可能包含首次 `LoadStep`、`UnloadStep`。后续步骤按实际执行帧记录，排除协程等待。用 `Register`、`Ground`、`Confirm`、`Complete`、`Objects` 分别定位场景注册、地面检测、确认、完成回调和格内对象切换，并核对同帧的 Unity 与 Fusion 调用栈。
+
 ## 3. 遥测与崩溃上报
 
 - 开发期记录：帧率、内存、加载耗时、网络 RTT、掉线率。

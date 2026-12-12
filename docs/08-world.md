@@ -2,9 +2,23 @@
 
 > 做场景、区域、地形、刷怪与加载逻辑前先读本文。世界观与美术基调见 [01-product.md](01-product.md) 与 [10-art-audio.md](10-art-audio.md)。
 
+## 森林场景制作
+
+三格共用世界坐标，沿 +Z 从出生点向北。可以单开一格，也可以用 Open Scene Additive 同时查看相邻两格。摆放前先把目标场景设为活动场景，新增的地形、碰撞和装饰放在该场景的 `WorldRoot` 下。保持根节点的位置不变，避免接缝错位。
+
+| 场景 | 范围与参照 | 要留出的可行走地面 |
+|---|---|---|
+| [A · Cell_Forest_01](../Assets/_Project/Scenes/Cells/Cell_Forest_01.unity) | 出生地、隧道，北端 Z=50 | Z=0，X=−3、0、3、6 |
+| [B · Cell_Forest_02](../Assets/_Project/Scenes/Cells/Cell_Forest_02.unity) | 拱门，Z=50–95 | Z=54，X=−2、0、2 |
+| [C · Cell_Forest_03](../Assets/_Project/Scenes/Cells/Cell_Forest_03.unity) | 双石柱，Z=95–140 | Z=99，X=−2、0、2 |
+
+- 当前地面顶面 Y=0。换地形时，表中各点要有属于本场景的非触发碰撞体，层为 Default 或 World。检测从出生点上方 2 m 或 B、C 的 Y=2 向下 3 m，要求地面法线 Y 分量大于 0.7。主机开房时也会检查 B。
+- C 的门板由 [CellStreamingState](../Assets/_Project/Content/Prefabs/CellStreamingState.prefab) 在运行时提供。为中心位于 (0, 2, 115)、宽 6.6 m、高 4 m 的门板留出通道，避免再放静态门板或堵路的碰撞体。
+- 保存后可运行 `Tools/Project/Validate Assets` 检查配置。试玩时只打开 [Bootstrap.unity](../Assets/_Project/Scenes/Bootstrap.unity)，进入 Play Mode 后点 Host。沿 +Z 经过两条接缝，开门后折返一次，核对地面、门和返程视野。
+
 ## 1. WorldStreaming 模块
 
-**当前双格灰盒**由主机加载 A，按需加载和卸载 B。所有端共享场景集合，跨格时复用玩家对象。A 在会话内常驻。三格并行、分队距离提示、战斗保留和卸载后的交互状态恢复仍待接入。
+**三格灰盒**沿 +Z 延伸。A 为整局的出生与重入点。主机按需求从 A 向前补 B、C，折返时先卸 C 再卸 B。C 有人或未结算活动时也保留返回 A 所需的 B。两条接缝分别放行，加载 C 时仍可在 A 与 B 间往返。队伍距离提示留到探索试玩阶段。
 
 以下是完整区域的设计目标。
 
@@ -19,7 +33,14 @@
 - 战斗中的 Cell 不允许卸载。
 - 晚加入：同步已加载 Cell + 世界状态快照。
 
-首轮灰盒由 [ForestAB.asset](../Assets/_Project/Content/Config/ForestAB.asset) 配置 A 的 Build Index、四个出生位置、B 的场景路径与接缝。A/B 接缝在世界坐标 Z=50 m。玩家沿 +Z 进入接缝前 12 m 时触发 B 预取。B 就绪前，跑动与闪避都停在 A 的 Z=49.4 m。B 侧在 Z=54 m、X 为 −2、0、2 m 处检测属于目标场景的地面碰撞。B 放行后，只要有玩家在 B 内或距接缝不超过 15.6 m，主机就保留 B。灰盒范围见 [M2 执行计划](../plan/M2/M2.md)。
+[ForestRoute.asset](../Assets/_Project/Content/Config/ForestRoute.asset) 保存三格路径、两条接缝、四个出生位置及落脚采样。沿 +Z 前进至预取线时加载下一格。未放行时跑动和闪避停在等待线，允许立即折返。落脚点在目标场景内检测，A 检查四个出生点，B、C 分别在 X=−2、0、2 m 取样。地面层允许 Default 与 World，排除触发器和其他场景的碰撞。全部位置单位为米。
+
+| 接缝 | 预取 Z | 等待 Z | 边界 Z | 落脚检测 Z | 全队退到此 Z 以南才可卸载 |
+|---|---:|---:|---:|---:|---:|
+| A → B | 38 | 49.4 | 50 | 54 | 34.4 |
+| B → C | 83 | 94.4 | 95 | 99 | 79.4 |
+
+A 的平面采用顶面为 Y=0 的盒碰撞。B 北墙移到 C 北端，C 覆盖 Z=95–140 m，石门位于 Z=115 m。石门沿用 `NetworkDoor`，状态跟随本局跨格对象。C 未就绪或卸载时门板和碰撞都停用，重载时根据本局开门状态恢复。下一局重新关门。
 
 ## 2. 世界规格
 

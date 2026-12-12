@@ -18,7 +18,7 @@
 |---|---|---|
 | [01-product.md](01-product.md) | 四人合作探索、玩法与美术参考、Demo 范围、非目标与世界观 | 判断需求是否在范围内 |
 | [02-tech-stack.md](02-tech-stack.md) | 已用技术、间接依赖、候选工具、首次检出 | 加包、搭环境、换技术 |
-| [03-architecture.md](03-architecture.md) | 分层、asmdef、目录、场景组织、双格灰盒的代码入口 | 定位模块、新增代码/程序集/目录 |
+| [03-architecture.md](03-architecture.md) | 分层、asmdef、目录、场景组织、三格灰盒的代码入口 | 定位模块、新增代码/程序集/目录 |
 | [04-adr.md](04-adr.md) | 架构决策记录 | 想改变关键方案 |
 | [05-network.md](05-network.md) | 拓扑、权威、同步、预测、晚加入、断线、测试清单 | 写任何网络功能 |
 | [06-gameplay.md](06-gameplay.md) | Bootstrap、Session、Player、Interaction、会话流程 | 做核心玩法流程 |
@@ -37,7 +37,7 @@
 
 - 当前进度 / 本周任务：[当前计划](../plan/README.md)
 - 已完成里程碑：[M0 归档](../plan/archive/M0.md)、[M1 归档](../plan/archive/M1.md)
-- 定位问题：[双格代码入口](03-architecture.md#51-当前双格灰盒的代码入口) → [检查已保存的启动资源](11-content-pipeline.md#5-资源校验) → [运行对应测试](14-testing-build.md#当前可执行的检查)
+- 定位问题：[三格代码入口](03-architecture.md#51-当前三格灰盒的代码入口) → [检查已保存的启动资源](11-content-pipeline.md#5-资源校验) → [运行对应测试](14-testing-build.md#当前可执行的检查)
 - 新成员 / 新 Agent：`AGENTS.md` → 01 → 03 → 13 → 06
 - 网络功能：05 → 06 → 07 → 14
 - 内容 / 美术：10 → 11 → 03

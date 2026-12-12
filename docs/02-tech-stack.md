@@ -4,7 +4,7 @@
 
 ## 1. 当前工程
 
-先看 [Unity 版本](../ProjectSettings/ProjectVersion.txt)、[直接依赖](../Packages/manifest.json)和[锁定依赖](../Packages/packages-lock.json)。这里记录 M2 双格灰盒实际使用的技术。功能入口见[运行时模块](03-architecture.md#51-当前双格灰盒的代码入口)。
+先看 [Unity 版本](../ProjectSettings/ProjectVersion.txt)、[直接依赖](../Packages/manifest.json)和[锁定依赖](../Packages/packages-lock.json)。这里记录 M2 三格灰盒实际使用的技术。功能入口见[运行时模块](03-architecture.md#51-当前三格灰盒的代码入口)。
 
 | 用途 | 工程版本或配置 | 当前用法 |
 |---|---|---|
@@ -13,7 +13,7 @@
 | 输入 | Input System 1.20.1 | [GameControls](../Assets/_Project/Settings/Input/GameControls.inputactions) 的 Player 动作表。已验证键鼠，手柄全流程待验 |
 | 相机 | Cinemachine 6.6.0 | 网络玩家预制体上的第三人称相机只对本地输入权威启用 |
 | 联机 | Photon Fusion 2.1.4.2500 | Host Mode。SDK 在 `Assets/Photon/Fusion/`，程序集配置见 [NetworkProjectConfig](../Assets/Photon/Fusion/Resources/NetworkProjectConfig.fusion) |
-| 资源 | Addressables 2.11.2 | A 使用场景列表，B 使用本地 `Region_Forest` 组。两者的装配方式见[内容管线](11-content-pipeline.md) |
+| 资源 | Addressables 2.11.2 | 构建场景列表只保留 Bootstrap，A、B、C 共用本地 `Region_Forest` 组。两者的装配方式见[内容管线](11-content-pipeline.md) |
 | 界面 | UGUI 2.6.0 和 TextMeshPro | 入房菜单和灰盒结算。救援进度由角色表现组件更新 |
 | 异步 | C# Task、Unity 协程 | 会话创建和目录解析使用 Task，场景就绪与退房清理由协程推进 |
 | 测试 | Unity Test Framework 1.8.0 | EditMode 回归。联机用独立 Player 进程或多台机器 |

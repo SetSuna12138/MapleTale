@@ -41,7 +41,7 @@
 |---|---|---|
 | `Game.Foundation` | — | 当前提供统一日志，后续承载基础工具和对象池 |
 | `Game.Core` | Foundation | 当前提供服务注册表，后续承载通用游戏流程 |
-| `Game.Network` | Foundation, Core, Fusion.Unity, Unity.Addressables, Unity.ResourceManager | Fusion 封装、会话、生成、预测、RPC 封装，以及入房前的场景依赖预热 |
+| `Game.Network` | Foundation, Core, Fusion.Unity | Fusion 封装、会话、生成、预测、RPC、按路径加载场景及接缝确认 |
 | `Game.World` | Foundation, Core, Network | 当前提供灰盒路线、空间条件和地面检测。后续接入世界状态 |
 | `Game.Gameplay` | Foundation, Core, Network, World, Unity.InputSystem, Fusion.Unity | 玩家、战斗、交互。AI、任务、背包按里程碑接入 |
 | `Game.UI` | Foundation, Core, Gameplay, Unity.TextMeshPro, UnityEngine.UI | 当前提供灰盒结果界面。HUD、Lobby、设置按阶段接入 |
@@ -91,6 +91,7 @@ D:\Unity\Projects\MapleTale\
           Cell_Hub_01.unity  # 规划
           Cell_Forest_01.unity
           Cell_Forest_02.unity
+          Cell_Forest_03.unity
       Scripts/
         Foundation/
           Game.Foundation.asmdef
@@ -130,14 +131,14 @@ D:\Unity\Projects\MapleTale\
 - 不把玩法对象直接放在 Bootstrap 场景里。
 - Cell 场景只放静态内容 + 刷怪点，动态对象由主机生成。
 - M2 灰盒的接缝需求判断在 `Game.World`，Fusion 场景操作和就绪状态在 `Game.Network`。Bootstrap 负责装配需求判断，Gameplay 移动模拟读取接缝状态。
-- Bootstrap 把 World 中的森林路线资产注入 Network 定义的路线接口。场景管理、出生和移动共用同一份配置。玩家生成只通知加入与离开，Gameplay 内的遭遇负责胜负和重试。
+- Bootstrap 把 World 中的森林路线资产注入 Network 定义的路线接口。场景管理、出生和移动共用同一份配置。玩家生成只通知加入与离开，Gameplay 内的遭遇负责胜负和重试。Gameplay 通过 `ICellActivity` 报告战斗和救援保留需求，通过本地格子就绪事件启停石门的显示和碰撞，Network 不引用玩法实现。
 
-### 5.1 当前双格灰盒的代码入口
+### 5.1 当前三格灰盒的代码入口
 
 | 要改的行为 | 从这里读起 | 关注点 |
 |---|---|---|
-| 开房、加入和退出 | [SessionMenu](../Assets/_Project/Scripts/Bootstrap/SessionMenu.cs) → [SessionLauncher](../Assets/_Project/Scripts/Network/SessionLauncher.cs) | 注入路线、初始化目录、创建 Runner、处理关房及清理 |
-| 人数与出生 | [ForestAB](../Assets/_Project/Content/Config/ForestAB.asset) → [PlayerSpawner](../Assets/_Project/Scripts/Network/PlayerSpawner.cs) | 出生点数量决定房间人数，主机分配空位并发出入队事件 |
+| 开房、加入和退出 | [SessionMenu](../Assets/_Project/Scripts/Bootstrap/SessionMenu.cs) → [SessionLauncher](../Assets/_Project/Scripts/Network/SessionLauncher.cs) | 注入路线、校验三格目录、创建 Runner、处理关房及清理 |
+| 人数与出生 | [ForestRoute](../Assets/_Project/Content/Config/ForestRoute.asset) → [PlayerSpawner](../Assets/_Project/Scripts/Network/PlayerSpawner.cs) | 出生点数量决定房间人数，主机分配空位并发出入队事件 |
 | 预取和放行 | [ForestCellSeam](../Assets/_Project/Scripts/World/ForestCellSeam.cs)、[CellStreamingState](../Assets/_Project/Scripts/Network/CellStreamingState.cs)、[CellSceneManager](../Assets/_Project/Scripts/Network/CellSceneManager.cs) | 分别负责空间条件、主机状态与确认、各端场景操作与地面检测 |
 | 移动和救援 | [NetworkPlayerMotor](../Assets/_Project/Scripts/Gameplay/Player/NetworkPlayerMotor.cs) → [玩家组件](../Assets/_Project/Scripts/Gameplay/Player/) | 输入与移动按 tick 推进。生命、战斗、救援、表现分别维护 |
 | 交互和结算 | [NetworkPlayerInteraction](../Assets/_Project/Scripts/Gameplay/Interaction/NetworkPlayerInteraction.cs)、[GrayboxEncounter](../Assets/_Project/Scripts/Gameplay/Combat/GrayboxEncounter.cs) → [结果界面](../Assets/_Project/Scripts/UI/GrayboxRoundResultView.cs) | 主机校验开门、结算团灭。UI 读取结果并请求重试 |
