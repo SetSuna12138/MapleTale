@@ -1,35 +1,43 @@
+using System;
 using System.Collections.Generic;
 using Fusion;
 using UnityEngine;
 
 namespace Game.Network
 {
-    public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
+    public sealed class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
     {
         private NetworkObject _playerPrefab;
+        private ICellRoute _route;
         private bool _cellReady;
-        private readonly Dictionary<PlayerRef, NetworkCharacterController> _motors = new();
+        private readonly Dictionary<PlayerRef, NetworkCharacterController> _motors = new(4);
+        private readonly PlayerRef[] _slots = new PlayerRef[4];
 
-        public NetworkObject Encounter { get; private set; }
+        public event Action<PlayerRef> OnPlayerSpawned;
+        public event Action<PlayerRef> OnPlayerRemoved;
+        public Dictionary<PlayerRef, NetworkCharacterController>.KeyCollection Players => _motors.Keys;
         public Dictionary<PlayerRef, NetworkCharacterController>.ValueCollection Motors => _motors.Values;
 
-        public void Initialize(NetworkObject playerPrefab)
+        public void Initialize(NetworkObject playerPrefab, ICellRoute route)
         {
             _playerPrefab = playerPrefab;
+            _route = route;
         }
 
         public void PlayerJoined(PlayerRef player)
         {
             if (!Runner.IsServer || !_cellReady || Runner.TryGetPlayerObject(player, out _))
-            {
                 return;
-            }
 
-            float x = (player.AsIndex % 3 - 1) * 3f;
-            var position = new Vector3(x, 0.1f, 0f);
-            var avatar = Runner.Spawn(_playerPrefab, position, Quaternion.identity, player);
+            int slot = Array.IndexOf(_slots, PlayerRef.None, 0, _route.Capacity);
+            if (slot < 0)
+                throw new InvalidOperationException("No free player spawn slot.");
+
+            var avatar = Runner.Spawn(_playerPrefab, _route.SpawnPoint(slot), Quaternion.identity, player);
             Runner.SetPlayerObject(player, avatar);
+            _slots[slot] = player;
             _motors.Add(player, avatar.GetComponent<NetworkCharacterController>());
+            OnPlayerSpawned?.Invoke(player);
         }
 
         public void PlayerLeft(PlayerRef player)
@@ -37,7 +45,11 @@ namespace Game.Network
             if (!Runner.IsServer)
                 return;
 
-            _motors.Remove(player);
+            int slot = Array.IndexOf(_slots, player);
+            if (slot >= 0)
+                _slots[slot] = PlayerRef.None;
+            if (_motors.Remove(player))
+                OnPlayerRemoved?.Invoke(player);
             if (Runner.SceneManager is CellSceneManager scenes && scenes.State != null)
                 scenes.State.ForgetPlayer(player);
 
@@ -45,15 +57,11 @@ namespace Game.Network
                 Runner.Despawn(avatar);
         }
 
-        public void EnableSpawning(NetworkObject encounter)
+        public void EnableSpawning()
         {
-            Encounter = encounter;
             _cellReady = true;
-
             foreach (var player in Runner.CommittedPlayers)
-            {
                 PlayerJoined(player);
-            }
         }
     }
 }

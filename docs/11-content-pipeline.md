@@ -21,6 +21,8 @@
 - 运行时只用 Addressables，禁止 `Resources.Load`。
 - 句柄必须释放，泄漏检测纳入周检。
 - M2 首轮 B 在 `Region_Forest` 本地组，地址使用完整场景资产路径，附加 `FusionScenes` 标签。Addressables 随 Player Build 构建目录和场景包。进房前解析目录，常规卸载由 Fusion 调用 Addressables，退房时 Unity 的场景卸载事件释放 Addressables 场景句柄。
+- M2 双格灰盒在进房前通过 Addressables 异步打开 B 的本地依赖包，随即释放位置句柄。首次加载 B 交给场景持有依赖后，或提前退房时，释放预热句柄。这个步骤不加载场景，不改变接缝放行条件。扩区前重新评估预热成本，避免把全部区域塞进入房流程。
+- 保持远程目录关闭。远程目录的构建和加载字段保留 Profile 默认的 `Remote.BuildPath` 与 `Remote.LoadPath` 引用，避免构建报告读取空 ID。
 
 ## 2. 配置表
 

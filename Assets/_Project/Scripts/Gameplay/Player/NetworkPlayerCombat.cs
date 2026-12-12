@@ -31,8 +31,8 @@ namespace Game.Gameplay.Player
         private bool _hitThisAction;
 
         private int ActionElapsedTicks => Runner.Tick.Raw - ActionStartTick;
-        internal bool IsInvulnerable => CurrentAction == PlayerCombatAction.Dodge &&
-                                        ActionElapsedTicks < _dodge.InvulnerableTicks;
+        internal bool IsInvulnerable => _dodge != null &&
+            CombatRules.IsInvulnerable(CurrentAction, ActionElapsedTicks, _dodge.InvulnerableTicks);
 
         internal float DodgeSpeed => _dodge.Speed;
 
@@ -193,7 +193,8 @@ namespace Game.Gameplay.Player
             }
 
             int closeTick = _basicAttack.WindupTicks + _basicAttack.ActiveTicks;
-            if (Object.HasStateAuthority && !_hitThisAction && elapsed >= _basicAttack.WindupTicks && elapsed < closeTick)
+            if (Object.HasStateAuthority && !_hitThisAction &&
+                CombatRules.InHitWindow(elapsed, _basicAttack.WindupTicks, _basicAttack.ActiveTicks))
                 _hitThisAction = TryHitTarget(1, 1.5f);
 
             if (elapsed >= closeTick + _basicAttack.RecoveryTicks)

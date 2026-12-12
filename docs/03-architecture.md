@@ -41,12 +41,13 @@
 |---|---|---|
 | `Game.Foundation` | — | 工具、日志、事件、对象池、配置、存档基础 |
 | `Game.Core` | Foundation | 游戏循环、服务注册、场景流程、时间、输入抽象 |
-| `Game.Network` | Foundation, Core | Fusion 封装、会话、生成、预测、RPC 封装 |
+| `Game.Network` | Foundation, Core, Unity.Addressables, Unity.ResourceManager | Fusion 封装、会话、生成、预测、RPC 封装，以及入房前的场景依赖预热 |
 | `Game.World` | Foundation, Core, Network | 流式加载、Cell、世界状态、时间天气、刷怪 |
 | `Game.Gameplay` | Foundation, Core, Network, World | 玩家、战斗、交互、AI、任务、背包 |
 | `Game.UI` | Foundation, Core, Gameplay, Unity.TextMeshPro, UnityEngine.UI | 菜单、HUD、Lobby、设置 |
 | `Game.Bootstrap` | 全部 | 组合根、启动流程 |
 | `Game.Editor` | 全部 + Editor | 编辑器工具、校验、导出 |
+| `Game.Tests.EditMode` | Network, World, Gameplay, Fusion.Runtime, Fusion.Common, Unity Test Framework | 仅编辑器。验证接缝、加载时限、战斗和救援规则，使用工程已有的测试框架 |
 
 ### 3.2 硬性规则
 
@@ -109,6 +110,9 @@ D:\Unity\Projects\MapleTale\
           Game.Bootstrap.asmdef
         Editor/
           Game.Editor.asmdef
+      Tests/
+        EditMode/
+          Game.Tests.EditMode.asmdef
       Settings/
         URP/
         Input/
@@ -128,6 +132,7 @@ D:\Unity\Projects\MapleTale\
 - 不把玩法对象直接放在 Bootstrap 场景里。
 - Cell 场景只放静态内容 + 刷怪点，动态对象由主机生成。
 - M2 灰盒的接缝需求判断在 `Game.World`，Fusion 场景操作和就绪状态在 `Game.Network`。Bootstrap 负责装配需求判断，Gameplay 移动模拟读取接缝状态。
+- Bootstrap 把 World 中的森林路线资产注入 Network 定义的路线接口。场景管理、出生和移动共用同一份配置。玩家生成只通知加入与离开，Gameplay 内的遭遇负责胜负和重试。
 
 ## 6. 核心模块优先级
 

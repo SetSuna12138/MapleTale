@@ -7,7 +7,7 @@ namespace Game.UI
 {
     public sealed class GrayboxRoundResultView : MonoBehaviour
     {
-        [SerializeField] private GrayboxTarget _target;
+        [SerializeField] private GrayboxEncounter _encounter;
         [SerializeField] private GameObject _overlayPrefab;
 
         private GameObject _overlay;
@@ -24,14 +24,14 @@ namespace Game.UI
 
         private void OnEnable()
         {
-            _target.OnResultChanged += ApplyResult;
+            _encounter.OnResultChanged += ApplyResult;
             _retryButton.onClick.AddListener(OnRetryClicked);
-            ApplyResult(_target.PresentedResult);
+            ApplyResult(_encounter.PresentedResult);
         }
 
         private void OnDisable()
         {
-            _target.OnResultChanged -= ApplyResult;
+            _encounter.OnResultChanged -= ApplyResult;
             _retryButton.onClick.RemoveListener(OnRetryClicked);
             _overlay.SetActive(false);
         }
@@ -48,13 +48,13 @@ namespace Game.UI
 
             _label.SetText(result == GrayboxRoundResult.Victory ? "VICTORY" : "DEFEAT");
             _retryButton.interactable = true;
-            _retryButton.gameObject.SetActive(result == GrayboxRoundResult.Defeat && _target.CanRetry);
+            _retryButton.gameObject.SetActive(result == GrayboxRoundResult.Defeat && _encounter.CanRetry);
             _overlay.SetActive(true);
         }
 
         private void OnRetryClicked()
         {
-            if (_target.RequestRetry())
+            if (_encounter.RequestRetry())
                 _retryButton.interactable = false;
         }
     }

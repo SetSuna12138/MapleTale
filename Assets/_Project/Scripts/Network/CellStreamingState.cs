@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Fusion;
 using Fusion.Sockets;
 using UnityEngine;
@@ -15,7 +14,7 @@ namespace Game.Network
         [Networked] public int Revision { get; private set; }
         [Networked] public NetworkBool IsOpen { get; private set; }
 
-        private readonly HashSet<PlayerRef> _acknowledged = new();
+        private readonly CellConfirmations _confirmations = new();
         private CellSceneManager _scenes;
         private PlayerSpawner _spawner;
         private NetworkEvents _events;
@@ -23,7 +22,6 @@ namespace Game.Network
         private int _seenRevision;
         private int _sentRevision;
         private float _readyAt;
-        private bool _operationFailed;
 
         public bool CanEnterNextCell => IsOpen && _scenes.IsNextCellReady;
 
@@ -61,7 +59,7 @@ namespace Game.Network
 
             bool ready = revision > 0
                 ? _scenes.IsNextCellReady
-                : !SceneManager.GetSceneByPath(CellSceneManager.NextCellPath).isLoaded;
+                : !SceneManager.GetSceneByPath(_scenes.Route.NextCellPath).isLoaded;
             if (!ready)
                 return;
 
@@ -73,14 +71,14 @@ namespace Game.Network
             _sentRevision = revision;
             Log.Info($"[Cells] Local B {(revision > 0 ? "ready" : "unloaded")}, revision {revision}");
             if (HasStateAuthority)
-                _acknowledged.Add(Runner.LocalPlayer);
+                _confirmations.Acknowledge(Runner.LocalPlayer, revision);
             else
                 Runner.SendReliableDataToServer(ReliableKey.FromInts(ReadyMessage, revision, 0, 0), AcknowledgePayload);
         }
 
         public override void FixedUpdateNetwork()
         {
-            if (!HasStateAuthority || !Runner.IsForward || _operationFailed)
+            if (!HasStateAuthority || !Runner.IsForward)
                 return;
 
             if (_operation.IsValid)
@@ -90,8 +88,7 @@ namespace Game.Network
 
                 if (_operation.Error != null)
                 {
-                    _operationFailed = true;
-                    Log.Error($"[Cells] B operation failed at revision {Revision}: {_operation.Error}");
+                    _scenes.Fail($"B operation failed at revision {Revision}: {_operation.Error}");
                     return;
                 }
 
@@ -108,37 +105,61 @@ namespace Game.Network
             {
                 IsOpen = false;
                 Revision = -Revision;
-                _acknowledged.Clear();
-                _operation = Runner.UnloadScene(CellSceneManager.NextCell);
+                _confirmations.Begin(Revision);
+                _operation = Runner.UnloadScene(_scenes.NextCell);
                 Log.Info($"[Cells] B unloading, revision {Revision}");
             }
             else if (Revision <= 0 && (Revision == 0 || AllPlayersAcknowledged()) && HasDemand(retained: false))
             {
                 Revision = -Revision + 1;
-                _acknowledged.Clear();
-                _operation = Runner.LoadScene(CellSceneManager.NextCell, LoadSceneMode.Additive);
+                _confirmations.Begin(Revision);
+                _operation = Runner.LoadScene(_scenes.NextCell, LoadSceneMode.Additive);
                 Log.Info($"[Cells] B loading, revision {Revision}");
             }
         }
 
-        public void ForgetPlayer(PlayerRef player) => _acknowledged.Remove(player);
+        public void ForgetPlayer(PlayerRef player) => _confirmations.Forget(player);
 
         private bool AllPlayersAcknowledged()
         {
-            foreach (var player in Runner.CommittedPlayers)
+            bool ready = true;
+            double now = Time.realtimeSinceStartupAsDouble;
+            PlayerRef disconnect = PlayerRef.None;
+            // Enumerating Fusion's CommittedPlayers allocates on each check after unloading.
+            foreach (var player in _spawner.Players)
             {
-                if (!_acknowledged.Contains(player))
+                var status = _confirmations.Check(player, now);
+                if (status == CellConfirmations.Status.Ready)
+                    continue;
+
+                ready = false;
+                if (status == CellConfirmations.Status.Waiting)
+                    continue;
+
+                if (player == Runner.LocalPlayer || status == CellConfirmations.Status.Failed)
+                {
+                    _scenes.Fail($"Confirmation timed out for {player}, revision {Revision}.");
                     return false;
+                }
+
+                disconnect = player;
             }
 
-            return _acknowledged.Contains(Runner.LocalPlayer);
+            if (disconnect != PlayerRef.None)
+            {
+                _confirmations.MarkDisconnecting(disconnect, now);
+                Log.Warn($"[Cells] {disconnect} did not confirm revision {Revision} in time.");
+                Runner.Disconnect(disconnect);
+            }
+
+            return ready && _confirmations.IsReady(Runner.LocalPlayer);
         }
 
         private bool HasDemand(bool retained)
         {
             foreach (var motor in _spawner.Motors)
             {
-                if (motor != null && _scenes.WantsNextCell(motor.transform.position, motor.Velocity, retained))
+                if (motor != null && _scenes.Route.WantsNextCell(motor.transform.position, motor.Velocity, retained))
                     return true;
             }
 
@@ -151,7 +172,7 @@ namespace Game.Network
             if (message != ReadyMessage || revision != Revision || !runner.IsPlayerValid(player))
                 return;
 
-            _acknowledged.Add(player);
+            _confirmations.Acknowledge(player, revision);
             Log.Info($"[Cells] {player} acknowledged B revision {revision}");
         }
 

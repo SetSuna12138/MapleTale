@@ -1804,6 +1804,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc9cf090a40a2e64092475ee316c9e99, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Bootstrap::Game.Bootstrap.SessionMenu
+  _route: {fileID: 11400000, guid: 1b4507ded215c814e81a6138b6374238, type: 2}
   _launcher: {fileID: 1974931868}
   _onStatusChanged:
     m_PersistentCalls:

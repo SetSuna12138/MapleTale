@@ -780,6 +780,9 @@ GameObject:
   - component: {fileID: 7850784453485043553}
   - component: {fileID: 2264483009329522222}
   - component: {fileID: 7809140808492616903}
+  - component: {fileID: 1737345140178073744}
+  - component: {fileID: 6971366667732866202}
+  - component: {fileID: 5432170803983871018}
   m_Layer: 8
   m_Name: NetworkPlayer
   m_TagString: Player
@@ -903,6 +906,8 @@ MonoBehaviour:
   - {fileID: 7850784453485043553}
   - {fileID: 2264483009329522222}
   - {fileID: 7809140808492616903}
+  - {fileID: 1737345140178073744}
+  - {fileID: 6971366667732866202}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &79019155333077712
 MonoBehaviour:
@@ -938,11 +943,6 @@ MonoBehaviour:
   _view: {fileID: 368759865264698082}
   _walkSpeed: 6
   _sprintSpeed: 9
-  _maxHp: 2
-  _visual: {fileID: 6690818077145647903}
-  _rescueBar: {fileID: 3406760030458864892}
-  _Hp: 0
-  _RescueProgressTicks: 0
 --- !u!114 &2264483009329522222
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -975,3 +975,46 @@ MonoBehaviour:
     m_Bits: 512
   _skillCue: {fileID: 4745206722310923679}
   _CurrentAction: 0
+--- !u!114 &1737345140178073744
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7342784862231151598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa60fa4da9f59a941aac214c043bd90a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Player.NetworkPlayerHealth
+  _maxHp: 2
+  _Hp: 0
+  _RoundEnded:
+    RawValue: 0
+--- !u!114 &6971366667732866202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7342784862231151598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32ee9c0543d5e6840a9fa879dc31522b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Player.NetworkPlayerRevive
+  _RescueProgressTicks: 0
+--- !u!114 &5432170803983871018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7342784862231151598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03c834326ac34464bb45231965b79b13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Player.PlayerPresentation
+  _visual: {fileID: 6690818077145647903}
+  _rescueBar: {fileID: 3406760030458864892}

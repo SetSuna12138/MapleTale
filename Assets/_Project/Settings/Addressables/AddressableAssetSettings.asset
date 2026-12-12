@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: a549745440be24446b7f21029fde54ed
   m_currentHash:
     serializedVersion: 2
-    Hash: 00000000000000000000000000000000
+    Hash: dd5b5882b0c59543742afbd19e37d220
   m_ExtractTypeTreeData: 0
   m_DisableWriteTypeTree: 0
   m_OptimizeCatalogSize: 0
@@ -54,9 +54,9 @@ MonoBehaviour:
   m_CheckForContentUpdateRestrictionsOption: 0
   m_MonoScriptBundleCustomNaming: 
   m_RemoteCatalogBuildPath:
-    m_Id: 
+    m_Id: d01a7cd539169bc41ab47e73a395bfd3
   m_RemoteCatalogLoadPath:
-    m_Id: 
+    m_Id: de70f2ae7bf27374e80552f9728be54c
   m_ContentStateBuildPathProfileVariableName: 
   m_CustomContentStateBuildPath: 
   m_ContentStateBuildPath: 

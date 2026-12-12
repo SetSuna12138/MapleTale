@@ -9,11 +9,16 @@ namespace Game.Bootstrap
 {
     public sealed class SessionMenu : MonoBehaviour
     {
+        [SerializeField] private ForestCellSeam _route;
         [SerializeField] private SessionLauncher _launcher;
         [SerializeField] private UnityEvent<string> _onStatusChanged = new();
 
         private string _joinCode = string.Empty;
-        private void Awake() => _launcher.WantsNextCell = ForestCellSeam.WantsNextCell;
+        private void Awake() => _launcher.Route = _route;
+        private void OnEnable() => _launcher.OnCleanupDelayed += OnCleanupDelayed;
+        private void OnDisable() => _launcher.OnCleanupDelayed -= OnCleanupDelayed;
+        private void OnCleanupDelayed() =>
+            _onStatusChanged.Invoke("Map cleanup is taking longer than expected. Please wait or restart.");
         public void SetJoinCode(string value) => _joinCode = value;
         public void Host() => StartSession(true);
         public void Join() => StartSession(false);
@@ -48,7 +53,7 @@ namespace Game.Bootstrap
                 var shutdownReason = await _launcher.SessionEnded;
                 if (this != null)
                 {
-                    _onStatusChanged.Invoke(
+                    _onStatusChanged.Invoke(_launcher.FailureMessage ??
                         $"Session ended ({shutdownReason}). Enter a new join code.");
                 }
                 return;
@@ -61,7 +66,7 @@ namespace Game.Bootstrap
                 return;
             }
             var action = isHost ? "Host" : "Join";
-            _onStatusChanged.Invoke($"{action} failed: {reason}");
+            _onStatusChanged.Invoke(_launcher.FailureMessage ?? $"{action} failed: {reason}");
         }
     }
 }

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5255021787527641219}
   - component: {fileID: 8336724257963576995}
   - component: {fileID: 2367035575183949019}
+  - component: {fileID: 7470389951042631058}
   m_Layer: 9
   m_Name: GrayboxTarget
   m_TagString: Untagged
@@ -77,6 +78,7 @@ MonoBehaviour:
   NestedObjects: []
   NetworkedBehaviours:
   - {fileID: 8336724257963576995}
+  - {fileID: 7470389951042631058}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &8336724257963576995
 MonoBehaviour:
@@ -90,6 +92,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40e8a1cb79f068c4cb37c9b45e88d0ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Combat.GrayboxTarget
+  _initialHp: 2
   _visual: {fileID: 5523498615284054175}
   _attack: {fileID: 11400000, guid: 5179235565bc4dd6bd5f5ada2173094a, type: 2}
   _playerMask:
@@ -97,7 +100,6 @@ MonoBehaviour:
     m_Bits: 256
   _attackWarning: {fileID: 7806224366270853329}
   _Hp: 0
-  _Result: 0
 --- !u!114 &2367035575183949019
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -110,8 +112,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c91b0e7dde6265e4ab1812ceee36594e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.UI::Game.UI.GrayboxRoundResultView
-  _target: {fileID: 8336724257963576995}
+  _encounter: {fileID: 7470389951042631058}
   _overlayPrefab: {fileID: 2745052768498084118, guid: a89aa58d160dc7e419f7fdf44ee9fc83, type: 3}
+--- !u!114 &7470389951042631058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3349008330702823548}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1866b9347b35a94479e9878ef000ef2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Combat.GrayboxEncounter
+  _Result: 0
 --- !u!1 &5523498615284054174
 GameObject:
   m_ObjectHideFlags: 0

@@ -9,10 +9,12 @@ namespace Game.Gameplay.Interaction
         private readonly Collider[] _hits = new Collider[4];
 
         private PlayerInputReader _reader;
+        private NetworkPlayerHealth _health;
         private int _interactableMask;
 
         public override void Spawned()
         {
+            _health = GetComponent<NetworkPlayerHealth>();
             if (Object.HasInputAuthority)
             {
                 _reader = GetComponent<PlayerInputReader>();
@@ -26,7 +28,7 @@ namespace Game.Gameplay.Interaction
 
         private void Update()
         {
-            if (_reader != null && _reader.InteractPressedThisFrame)
+            if (_reader != null && _health.CanAct && _reader.InteractPressedThisFrame)
             {
                 RPC_RequestOpenDoor();
             }
@@ -35,7 +37,7 @@ namespace Game.Gameplay.Interaction
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
         private void RPC_RequestOpenDoor()
         {
-            if (!Runner.SceneManager.TryGetPhysicsScene3D(out var physicsScene))
+            if (!_health.CanAct || !Runner.SceneManager.TryGetPhysicsScene3D(out var physicsScene))
             {
                 return;
             }

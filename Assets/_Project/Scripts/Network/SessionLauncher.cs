@@ -25,7 +25,9 @@ namespace Game.Network
         private bool _returningToMenu;
         private bool _connected;
 
-        public Func<Vector3, Vector3, bool, bool> WantsNextCell { get; set; }
+        public ICellRoute Route { get; set; }
+        public event Action OnCleanupDelayed;
+        public string FailureMessage { get; private set; }
         public bool HasRunner => _scenes != null || _returningToMenu;
         public Task<ShutdownReason> SessionEnded => _sessionEnded.Task;
         public Task<ShutdownReason> HostAsync(string code) => StartSessionAsync(GameMode.Host, code);
@@ -42,23 +44,37 @@ namespace Game.Network
             if (HasRunner)
                 return ShutdownReason.AlreadyRunning;
 
+            FailureMessage = null;
+            if (Route == null || !Route.IsValid)
+            {
+                FailureMessage = "Invalid map settings. Check the forest route.";
+                return ShutdownReason.Error;
+            }
+
             var sceneObject = new GameObject("Session Cell Scenes");
             sceneObject.transform.SetParent(transform, false);
             _scenes = sceneObject.AddComponent<CellSceneManager>();
-            _scenes.WantsNextCell = WantsNextCell;
+            _scenes.InitializeRoute(Route);
+            _scenes.OnFailed += OnCellFailed;
             _scenes.ReadyDelay = ReadReadyDelay();
             _sessionEnded = new TaskCompletionSource<ShutdownReason>();
 
             try
             {
-                await _scenes.LoadAddressableScenePathsAsync();
-                if (_scenes.GetSceneRef(CellSceneManager.NextCellPath) != CellSceneManager.NextCell)
-                    throw new InvalidOperationException("Cell B is missing from the FusionScenes Addressables catalog.");
+                var preparation = _scenes.PrepareRouteAsync();
+                if (await Task.WhenAny(preparation, Task.Delay(TimeSpan.FromSeconds(30))) != preparation)
+                {
+                    FailureMessage = "Map setup timed out. Host or join again.";
+                    BeginCleanup(null, ShutdownReason.Error);
+                    return await SessionEnded;
+                }
+
+                await preparation;
 
                 var runnerObject = new GameObject("FusionRunner");
                 var runner = _runner = runnerObject.AddComponent<NetworkRunner>();
                 var spawner = runnerObject.AddComponent<PlayerSpawner>();
-                spawner.Initialize(_playerPrefab);
+                spawner.Initialize(_playerPrefab, Route);
                 runner.ProvideInput = true;
 
                 _shutdownEvents = runnerObject.AddComponent<NetworkEvents>();
@@ -72,7 +88,7 @@ namespace Game.Network
                     SceneManager = _scenes,
                     GameMode = mode,
                     SessionName = code,
-                    PlayerCount = 3,
+                    PlayerCount = Route.Capacity,
                     EnableClientSessionCreation = false
                 });
 
@@ -85,14 +101,14 @@ namespace Game.Network
 
                 if (mode == GameMode.Host)
                 {
-                    await runner.LoadScene(SceneRef.FromIndex(CellSceneManager.StartCellIndex), LoadSceneMode.Additive);
+                    await runner.LoadScene(SceneRef.FromIndex(Route.StartCellIndex), LoadSceneMode.Additive);
                     if (_returningToMenu || !runner.IsRunning)
                         return await SessionEnded;
 
                     runner.Spawn(_cellStatePrefab);
                     runner.Spawn(_doorPrefab, _doorPosition, Quaternion.identity);
-                    var encounter = runner.Spawn(_targetPrefab, _targetPosition, Quaternion.identity);
-                    spawner.EnableSpawning(encounter);
+                    runner.Spawn(_targetPrefab, _targetPosition, Quaternion.identity);
+                    spawner.EnableSpawning();
                 }
 
                 if (_returningToMenu || !runner.IsRunning)
@@ -112,6 +128,13 @@ namespace Game.Network
                     BeginCleanup(_runner, ShutdownReason.Error);
                 return await SessionEnded;
             }
+        }
+
+        private void OnCellFailed(string message)
+        {
+            FailureMessage = message;
+            if (_runner != null && _runner.IsRunning && !_returningToMenu)
+                _ = _runner.Shutdown(shutdownReason: ShutdownReason.Error);
         }
 
         private void OnRunnerShutdown(NetworkRunner runner, ShutdownReason reason)
@@ -142,7 +165,11 @@ namespace Game.Network
 
             if (_scenes != null)
             {
+                _scenes.OnFailed -= OnCellFailed;
+                // Do not start another runner while Unity may still activate an old scene.
+                var notice = StartCoroutine(ReportSlowCleanup());
                 yield return _scenes.ClearSessionScenes();
+                StopCoroutine(notice);
                 Destroy(_scenes.gameObject);
                 _scenes = null;
             }
@@ -151,6 +178,12 @@ namespace Game.Network
             _returningToMenu = false;
             Log.Info($"[Session] Local Cells cleared ({reason}).");
             _sessionEnded.TrySetResult(reason);
+        }
+
+        private IEnumerator ReportSlowCleanup()
+        {
+            yield return new WaitForSecondsRealtime(10f);
+            OnCleanupDelayed?.Invoke();
         }
 
         private static float ReadReadyDelay()
@@ -168,9 +201,10 @@ namespace Game.Network
 
         private void OnDestroy()
         {
+            if (_scenes != null)
+                _scenes.OnFailed -= OnCellFailed;
             if (_shutdownEvents != null)
                 _shutdownEvents.OnShutdown.RemoveListener(OnRunnerShutdown);
         }
     }
 }
-

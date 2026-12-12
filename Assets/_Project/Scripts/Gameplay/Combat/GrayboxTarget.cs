@@ -1,18 +1,15 @@
 using Fusion;
 using Game.Gameplay.Player;
-using System;
-using System.Collections.Generic;
 using UnityEngine;
-using Log = Game.Foundation.Log;
 
 namespace Game.Gameplay.Combat
 {
-    public sealed class GrayboxTarget : NetworkBehaviour, IAfterTick
+    public sealed class GrayboxTarget : NetworkBehaviour
     {
         private const double HitstopSeconds = 0.065;
-        private const int InitialHp = 2;
         private const int WarningSegments = 48;
 
+        [SerializeField, Min(1)] private int _initialHp = 2;
         [SerializeField] private Transform _visual;
         [SerializeField] private GrayboxEnemyAttackDefinition _attack;
         [SerializeField] private LayerMask _playerMask;
@@ -21,24 +18,14 @@ namespace Game.Gameplay.Combat
         [Networked, OnChangedRender(nameof(ReportHp))]
         public int Hp { get; private set; }
 
-        [Networked, OnChangedRender(nameof(ReportResult))]
-        public GrayboxRoundResult Result { get; private set; }
-
         [Networked, OnChangedRender(nameof(ApplyAttackWarning))]
         public TickTimer AttackWarning { get; private set; }
-        public GrayboxRoundResult PresentedResult { get; private set; }
-        public bool CanRetry => Object != null && Object.IsValid && Object.HasStateAuthority &&
-                                Result == GrayboxRoundResult.Defeat && !_retryRequested;
 
-        private readonly List<NetworkPlayerMotor> _players = new(4);
         private Vector3 _restScale;
         private readonly Collider[] _nearbyPlayers = new Collider[4];
         private TickTimer _attackTimer;
         private int _lastRenderedHp;
         private double _hitstopUntil;
-        private bool _retryRequested;
-
-        public event Action<GrayboxRoundResult> OnResultChanged;
 
         public override void Spawned()
         {
@@ -49,93 +36,37 @@ namespace Game.Gameplay.Combat
             _lastRenderedHp = Hp;
             ConfigureAttackWarning();
             ApplyAttackWarning();
-            ReportResult();
         }
 
         public override void FixedUpdateNetwork()
         {
-            if (!Object.HasStateAuthority || Result != GrayboxRoundResult.InProgress ||
-                Hp <= 0 || !_attackTimer.IsRunning || AttackWarning.IsRunning)
+            if (!HasStateAuthority || Hp <= 0 || !_attackTimer.IsRunning || AttackWarning.IsRunning)
                 return;
 
             if (_attackTimer.RemainingTicks(Runner) <= _attack.WindupTicks)
                 AttackWarning = _attackTimer;
         }
 
-        internal void RegisterPlayer(NetworkPlayerMotor player) => _players.Add(player);
-
-        internal void UnregisterPlayer(NetworkPlayerMotor player) => _players.Remove(player);
-
-        public bool RequestRetry()
+        internal void ResolveAttack()
         {
-            if (!CanRetry)
-                return false;
-
-            _retryRequested = true;
-            return true;
-        }
-
-        void IAfterTick.AfterTick()
-        {
-            if (!Object.HasStateAuthority)
-                return;
-
-            if (_retryRequested && Result == GrayboxRoundResult.Defeat)
-            {
-                foreach (var player in _players)
-                    player.ResetForRetry();
-
-                StartRound();
-                return;
-            }
-
-            if (Result != GrayboxRoundResult.InProgress)
-                return;
-
-            if (Hp == 0)
-            {
-                EndRound(GrayboxRoundResult.Victory);
-                return;
-            }
-
-            // Players have consumed this tick's dodge input before a hit is resolved.
-            if (_attackTimer.Expired(Runner))
+            // The players have already simulated their dodge input for this tick.
+            if (Hp > 0 && _attackTimer.Expired(Runner))
             {
                 AttackClosestPlayer();
                 ScheduleAttack();
             }
-
-            int tick = Runner.Tick.Raw;
-            bool hasParticipants = false;
-            foreach (var player in _players)
-            {
-                // A player spawned during this tick participates from the next tick.
-                if (player.EncounterEntryTick == tick)
-                    continue;
-
-                if (!player.IsDowned)
-                    return;
-
-                hasParticipants = true;
-            }
-
-            if (hasParticipants)
-                EndRound(GrayboxRoundResult.Defeat);
         }
 
-        private void StartRound()
+        internal void StartRound()
         {
-            _retryRequested = false;
-            Hp = InitialHp;
+            Hp = _initialHp;
             ScheduleAttack();
-            Result = GrayboxRoundResult.InProgress;
         }
 
-        private void EndRound(GrayboxRoundResult result)
+        internal void StopAttacks()
         {
             _attackTimer = default;
             AttackWarning = default;
-            Result = result;
         }
 
         private void ScheduleAttack()
@@ -169,13 +100,13 @@ namespace Game.Gameplay.Combat
             Vector3 center = transform.position;
             int count = Runner.GetPhysicsScene().OverlapSphere(
                 center, _attack.Radius, _nearbyPlayers, _playerMask, QueryTriggerInteraction.Ignore);
-            NetworkPlayerMotor closest = null;
+            NetworkPlayerHealth closest = null;
             float closestDistanceSquared = float.PositiveInfinity;
             for (int i = 0; i < count; i++)
             {
                 Collider hit = _nearbyPlayers[i];
-                if (!hit.TryGetComponent<NetworkPlayerMotor>(out var player) ||
-                    player.Runner != Runner || player.IsDowned || player.EncounterEntryTick == Runner.Tick.Raw)
+                if (!hit.TryGetComponent<NetworkPlayerHealth>(out var player) ||
+                    player.Runner != Runner || player.IsDowned || player.EntryTick == Runner.Tick.Raw)
                     continue;
 
                 float distanceSquared = (hit.bounds.center - center).sqrMagnitude;
@@ -201,15 +132,16 @@ namespace Game.Gameplay.Combat
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
             RestoreVisual();
-            _players.Clear();
         }
 
         internal bool TryTakeHit(int damage)
         {
-            if (!Object.HasStateAuthority || Result != GrayboxRoundResult.InProgress || Hp <= 0)
+            if (!HasStateAuthority || Hp <= 0 || damage <= 0)
                 return false;
 
             Hp = Mathf.Max(0, Hp - damage);
+            if (Hp == 0)
+                StopAttacks();
             return true;
         }
 
@@ -223,19 +155,6 @@ namespace Game.Gameplay.Combat
             }
 
             _lastRenderedHp = hp;
-        }
-
-        private void ReportResult()
-        {
-            if (PresentedResult == Result)
-                return;
-
-            PresentedResult = Result;
-            if (PresentedResult == GrayboxRoundResult.InProgress)
-                RestoreVisual();
-
-            OnResultChanged?.Invoke(PresentedResult);
-            Log.Info($"[M1 Result] {PresentedResult} id={Object.Id} authority={Object.HasStateAuthority}");
         }
 
         private void RestoreVisual()
