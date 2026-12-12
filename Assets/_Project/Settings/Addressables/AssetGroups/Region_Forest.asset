@@ -21,6 +21,18 @@ MonoBehaviour:
     m_SerializedLabels:
     - FusionScenes
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9fdd4d66fc5fa704ea429f09fc2c62ca
+    m_Address: Assets/_Project/Scenes/Cells/Cell_Forest_03.unity
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - FusionScenes
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a8d7cae86484664419ad98f32ea5e168
+    m_Address: Assets/_Project/Scenes/Cells/Cell_Forest_01.unity
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - FusionScenes
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: e036569a8d585224196fee92e2e5dd17, type: 2}
   m_SchemaSet:

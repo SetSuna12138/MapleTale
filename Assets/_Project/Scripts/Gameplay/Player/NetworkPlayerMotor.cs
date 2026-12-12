@@ -8,7 +8,7 @@ namespace Game.Gameplay.Player
 {
     [RequireComponent(typeof(NetworkCharacterController), typeof(PlayerInputReader), typeof(NetworkPlayerCombat))]
     [RequireComponent(typeof(NetworkPlayerHealth), typeof(NetworkPlayerRevive), typeof(PlayerPresentation))]
-    public sealed class NetworkPlayerMotor : NetworkBehaviour
+    public sealed class NetworkPlayerMotor : NetworkBehaviour, ICellActivity
     {
         [SerializeField] private Transform _view;
         [SerializeField] private float _walkSpeed = 6f;
@@ -17,6 +17,7 @@ namespace Game.Gameplay.Player
         [Networked] private TickTimer JumpBuffer { get; set; }
         [Networked] private TickTimer GroundGrace { get; set; }
 
+        public int RetainedCell { get; private set; }
         private NetworkPlayerHealth _health;
         private NetworkPlayerRevive _revive;
         private NetworkCharacterController _motor;
@@ -42,6 +43,7 @@ namespace Game.Gameplay.Player
             _revive = GetComponent<NetworkPlayerRevive>();
             if (Object.HasStateAuthority)
             {
+                _cells?.RegisterActivity(this);
                 _spawnPosition = transform.position;
                 _spawnRotation = transform.rotation;
             }
@@ -100,6 +102,13 @@ namespace Game.Gameplay.Player
             bool hasInput = GetInput(out PlayerTickInput input);
             _combat.Simulate(_health.CanAct, hasInput, input);
 
+            if (HasStateAuthority && _cells != null)
+            {
+                bool pending = _health.IsDowned || _combat.CurrentAction == PlayerCombatAction.BasicAttack ||
+                               _combat.CurrentAction == PlayerCombatAction.Skill;
+                RetainedCell = pending ? Mathf.Max(RetainedCell, _cells.Route.CellAt(transform.position.z)) : 0;
+            }
+
             if (_health.IsDowned)
             {
                 if (hasInput)
@@ -153,13 +162,15 @@ namespace Game.Gameplay.Player
             float previousZ = transform.position.z;
             _motor.Move(direction);
 
-            if (_cells == null || previousZ >= _cells.Route.BoundaryZ ||
-                transform.position.z <= _cells.Route.HoldZ ||
-                (_cells.State != null && _cells.State.CanEnterNextCell))
+            if (_cells == null)
                 return;
 
             var position = transform.position;
-            position.z = _cells.Route.HoldZ;
+            float limited = _cells.LimitZ(previousZ, position.z);
+            if (limited >= position.z)
+                return;
+
+            position.z = limited;
             _controller.enabled = false;
             transform.position = position;
             _controller.enabled = true;
@@ -187,6 +198,7 @@ namespace Game.Gameplay.Player
 
             _combat.ResetForRetry(hasInput, input);
             _revive.Clear();
+            RetainedCell = 0;
             JumpBuffer = default;
             GroundGrace = default;
             _motor.Velocity = Vector3.zero;
@@ -199,6 +211,8 @@ namespace Game.Gameplay.Player
 
         private void OnDisable()
         {
+            if (_cells != null)
+                _cells.UnregisterActivity(this);
             if (_events != null)
                 _events.OnInput.RemoveListener(CollectInput);
         }

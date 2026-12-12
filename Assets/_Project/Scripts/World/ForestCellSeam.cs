@@ -7,43 +7,61 @@ namespace Game.World
     [CreateAssetMenu(menuName = "MapleTale/World/Forest Cell Seam")]
     public sealed class ForestCellSeam : ScriptableObject, ICellRoute
     {
-        [SerializeField, Min(1)] private int _startCellIndex = 1;
-        [SerializeField] private string _nextCellPath = "Assets/_Project/Scenes/Cells/Cell_Forest_02.unity";
+        [SerializeField] private string[] _paths =
+        {
+            "Assets/_Project/Scenes/Cells/Cell_Forest_01.unity",
+            "Assets/_Project/Scenes/Cells/Cell_Forest_02.unity",
+            "Assets/_Project/Scenes/Cells/Cell_Forest_03.unity"
+        };
+        [SerializeField] private float[] _boundaries = { 50f, 95f };
         [SerializeField] private Vector3[] _spawnPoints =
         {
             new(-3f, 0.1f, 0f), new(0f, 0.1f, 0f), new(3f, 0.1f, 0f), new(6f, 0.1f, 0f)
         };
-        [SerializeField] private float _boundaryZ = 50f;
         [SerializeField, Min(0.1f)] private float _holdDistance = 0.6f;
         [SerializeField, Min(1f)] private float _prefetchDistance = 12f;
         [SerializeField, Min(1.01f)] private float _releaseMultiplier = 1.3f;
         [SerializeField] private Vector3 _landingOffset = new(0f, 2f, 4f);
         [SerializeField, Min(0.1f)] private float _sampleSpacing = 2f;
         [SerializeField, Min(0.1f)] private float _sampleDepth = 3f;
-        [SerializeField] private LayerMask _groundMask = 1;
+        [SerializeField] private LayerMask _groundMask = 4097;
 
-        public int StartCellIndex => _startCellIndex;
-        public string NextCellPath => _nextCellPath;
+        public int CellCount => _paths.Length;
+        public string ScenePath(int cell) => _paths[cell];
         public int Capacity => _spawnPoints.Length;
-        public float BoundaryZ => _boundaryZ;
-        public float HoldZ => _boundaryZ - _holdDistance;
-        public float PrefetchZ => _boundaryZ - _prefetchDistance;
-        public float ReleaseZ => _boundaryZ - _prefetchDistance * _releaseMultiplier;
         public Vector3 SpawnPoint(int slot) => _spawnPoints[slot];
+
+        // A is cell zero. Each boundary is indexed by the cell it leads into.
+        public float BoundaryZ(int cell) => _boundaries[cell - 1];
+        public float HoldZ(int cell) => BoundaryZ(cell) - _holdDistance;
+        public float PrefetchZ(int cell) => BoundaryZ(cell) - _prefetchDistance;
+        public float ReleaseZ(int cell) => BoundaryZ(cell) - _prefetchDistance * _releaseMultiplier;
 
         public bool IsValid
         {
             get
             {
-                if (_startCellIndex < 1 || string.IsNullOrWhiteSpace(_nextCellPath) ||
+                if (_paths == null || CellCount != 3 || _boundaries == null || _boundaries.Length != CellCount - 1 ||
                     _spawnPoints == null || Capacity < 2 || Capacity > 4 ||
                     _holdDistance <= 0 || _prefetchDistance <= _holdDistance || _releaseMultiplier <= 1 ||
                     _landingOffset.z <= 0 || _sampleSpacing <= 0 || _sampleDepth <= 0 || _groundMask.value == 0)
                     return false;
 
+                for (int i = 0; i < CellCount; i++)
+                {
+                    if (string.IsNullOrWhiteSpace(_paths[i]))
+                        return false;
+                    for (int j = 0; j < i; j++)
+                        if (_paths[i] == _paths[j])
+                            return false;
+                    if (i > 1 && (ReleaseZ(i) <= BoundaryZ(i - 1) ||
+                                  BoundaryZ(i - 1) + _landingOffset.z >= BoundaryZ(i)))
+                        return false;
+                }
+
                 for (int i = 0; i < Capacity; i++)
                 {
-                    if (_spawnPoints[i].z >= HoldZ)
+                    if (_spawnPoints[i].z >= HoldZ(1))
                         return false;
                     for (int j = 0; j < i; j++)
                         if ((_spawnPoints[i] - _spawnPoints[j]).sqrMagnitude < 1f)
@@ -54,32 +72,50 @@ namespace Game.World
             }
         }
 
-        public bool WantsNextCell(Vector3 position, Vector3 velocity, bool retained)
+        public int CellAt(float z)
         {
-            return retained
-                ? position.z >= ReleaseZ
-                : position.z >= PrefetchZ && (velocity.z > 0f || position.z >= HoldZ);
+            for (int i = CellCount - 1; i > 0; i--)
+                if (z >= BoundaryZ(i))
+                    return i;
+            return 0;
         }
 
-        public bool HasLandingGround(Scene scene, RaycastHit[] hits)
+        public bool WantsCell(int cell, Vector3 position, Vector3 velocity, bool retained)
+        {
+            return retained
+                ? position.z >= ReleaseZ(cell)
+                : position.z >= PrefetchZ(cell) && (velocity.z > 0f || position.z >= HoldZ(cell));
+        }
+
+        public float LimitZ(int openThrough, float previousZ, float desiredZ)
+        {
+            int next = openThrough + 1;
+            if (next >= CellCount || previousZ >= BoundaryZ(next) || desiredZ <= previousZ)
+                return desiredZ;
+            return Mathf.Min(desiredZ, HoldZ(next));
+        }
+
+        public bool HasLandingGround(int cell, Scene scene, RaycastHit[] hits)
         {
             var physics = scene.GetPhysicsScene();
-            for (int i = -1; i <= 1; i++)
+            int count = cell == 0 ? Capacity : 3;
+            for (int i = 0; i < count; i++)
             {
-                Vector3 origin = _landingOffset + new Vector3(i * _sampleSpacing, 0f, BoundaryZ);
-                int count = physics.Raycast(origin, Vector3.down, hits, _sampleDepth, _groundMask,
+                Vector3 origin = cell == 0
+                    ? SpawnPoint(i) + Vector3.up * _landingOffset.y
+                    : _landingOffset + new Vector3((i - 1) * _sampleSpacing, 0f, BoundaryZ(cell));
+                int found = physics.Raycast(origin, Vector3.down, hits, _sampleDepth, _groundMask,
                     QueryTriggerInteraction.Ignore);
-                bool found = false;
-                for (int j = 0; j < count; j++)
+                bool safe = false;
+                for (int hit = 0; hit < found; hit++)
                 {
-                    if (hits[j].collider.gameObject.scene == scene && hits[j].normal.y > 0.7f)
+                    if (hits[hit].collider.gameObject.scene == scene && hits[hit].normal.y > 0.7f)
                     {
-                        found = true;
+                        safe = true;
                         break;
                     }
                 }
-
-                if (!found)
+                if (!safe)
                     return false;
             }
 

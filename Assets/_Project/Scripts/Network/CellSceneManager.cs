@@ -1,11 +1,9 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Fusion;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
-using UnityEngine.ResourceManagement.AsyncOperations;
-using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 using Log = Game.Foundation.Log;
 
@@ -16,24 +14,31 @@ namespace Game.Network
         private const int GroundAttempts = 5;
         private const double OperationTimeout = 30;
         private readonly RaycastHit[] _groundHits = new RaycastHit[8];
-        private AsyncOperationHandle _warmBundles;
+        private readonly HashSet<ICellActivity> _activities = new(4);
+        private SceneRef[] _cells;
+        private bool[] _ready;
         private NetworkSceneAsyncOp _lastOperation;
         private double _operationDeadline;
         private string _failure;
         private bool _closing;
 
         public event Action<string> OnFailed;
+        public event Action<int, bool> OnCellReadinessChanged;
         public ICellRoute Route { get; private set; }
-        public SceneRef NextCell { get; private set; }
         public CellStreamingState State { get; set; }
-        public bool IsNextCellReady { get; private set; }
         public float ReadyDelay { get; set; }
         public bool IsDraining => _lastOperation.IsValid && !_lastOperation.IsDone;
+        public bool HasFailed => _closing || _failure != null;
+        public SceneRef Cell(int index) => _cells[index];
+        public bool IsReady(int index) => _ready[index];
 
         public void InitializeRoute(ICellRoute route)
         {
             Route = route;
-            NextCell = SceneRef.FromPath(route.NextCellPath);
+            _cells = new SceneRef[route.CellCount];
+            _ready = new bool[route.CellCount];
+            for (int i = 0; i < _cells.Length; i++)
+                _cells[i] = SceneRef.FromPath(route.ScenePath(i));
         }
 
         public async Task PrepareRouteAsync()
@@ -41,43 +46,31 @@ namespace Game.Network
             await LoadAddressableScenePathsAsync();
             if (_closing)
                 return;
-            if (GetSceneRef(Route.NextCellPath) != NextCell)
-                throw new InvalidOperationException("Cell B is missing from the FusionScenes catalog.");
 
-            // Warm the local bundle provider before play. Fusion still owns all scene loads.
-            var locations = Addressables.LoadResourceLocationsAsync(Route.NextCellPath, typeof(SceneInstance));
-            try
-            {
-                var scenes = await locations.Task;
-                if (_closing)
-                    return;
-                if (locations.Status != AsyncOperationStatus.Succeeded || scenes.Count != 1)
-                    throw new InvalidOperationException("Expected a single address for Cell B.");
-                if (!scenes[0].HasDependencies)
-                    return;
-
-                _warmBundles = Addressables.LoadAssetsAsync<IAssetBundleResource>(scenes[0].Dependencies, null);
-                await _warmBundles.Task;
-                if (!_closing && _warmBundles.Status != AsyncOperationStatus.Succeeded)
-                    throw new InvalidOperationException("Cell B dependencies could not be loaded.");
-            }
-            finally
-            {
-                Addressables.Release(locations);
-            }
+            for (int i = 0; i < _cells.Length; i++)
+                if (GetSceneRef(Route.ScenePath(i)) != Cell(i))
+                    throw new InvalidOperationException($"Missing FusionScenes entry for {Route.ScenePath(i)}.");
         }
 
-        private void ReleaseWarmBundles()
+        public void RegisterActivity(ICellActivity activity) => _activities.Add(activity);
+        public void UnregisterActivity(ICellActivity activity) => _activities.Remove(activity);
+
+        internal bool HasActivity(int cell)
         {
-            if (_warmBundles.IsValid())
-                Addressables.Release(_warmBundles);
-            _warmBundles = default;
+            foreach (var activity in _activities)
+                if (activity.RetainedCell >= cell)
+                    return true;
+            return false;
         }
 
-        private void OnDestroy()
+        public float LimitZ(float previous, float desired)
         {
-            _closing = true;
-            ReleaseWarmBundles();
+            int open = State != null ? State.OpenThrough : 0;
+            for (int cell = 1; cell <= open; cell++)
+                if (!_ready[cell])
+                    return Route.LimitZ(cell - 1, previous, desired);
+
+            return Route.LimitZ(open, previous, desired);
         }
 
         public override NetworkSceneAsyncOp LoadScene(SceneRef sceneRef, NetworkLoadSceneParameters parameters)
@@ -94,7 +87,7 @@ namespace Game.Network
             return _lastOperation;
         }
 
-        // A scene operation can suspend simulation. Keep its timeout outside the tick loop.
+        // Fusion can suspend simulation during scene loading. The timeout must run outside ticks.
         private void Update()
         {
             if (_closing)
@@ -121,18 +114,17 @@ namespace Game.Network
 
         internal void Fail(string detail)
         {
-            if (_closing || _failure != null)
+            if (HasFailed)
                 return;
 
             Log.Warn($"[Cells] {detail}");
-            IsNextCellReady = false;
             _failure = "Map loading failed. Host or join again.";
         }
 
         public override void Shutdown()
         {
             _closing = true;
-            IsNextCellReady = false;
+            _activities.Clear();
             base.Shutdown();
         }
 
@@ -141,10 +133,11 @@ namespace Game.Network
             if (_closing)
                 yield break;
 
-            double startedAt = Time.realtimeSinceStartupAsDouble;
-            yield return base.LoadSceneCoroutine(sceneRef, parameters);
-            if (sceneRef == NextCell && IsNextCellReady)
-                Log.Info($"[Cells] B scene and ground ready in {(Time.realtimeSinceStartupAsDouble - startedAt) * 1000:F0} ms");
+            double start = Time.realtimeSinceStartupAsDouble;
+            yield return CellProfiling.MeasureSteps(base.LoadSceneCoroutine(sceneRef, parameters), CellProfiling.LoadStep);
+            int cell = Array.IndexOf(_cells, sceneRef);
+            if (cell >= 0 && _ready[cell])
+                Log.Info($"[Cells] {cell} ground ready in {(Time.realtimeSinceStartupAsDouble - start) * 1000:F0} ms");
         }
 
         protected override IEnumerator UnloadSceneCoroutine(SceneRef sceneRef)
@@ -152,10 +145,11 @@ namespace Game.Network
             if (_closing)
                 yield break;
 
-            if (sceneRef == NextCell)
-                IsNextCellReady = false;
+            int cell = Array.IndexOf(_cells, sceneRef);
+            if (cell >= 0)
+                SetReady(cell, false);
 
-            yield return base.UnloadSceneCoroutine(sceneRef);
+            yield return CellProfiling.MeasureSteps(base.UnloadSceneCoroutine(sceneRef), CellProfiling.UnloadStep);
         }
 
         protected override IEnumerator OnSceneLoaded(SceneRef sceneRef, Scene scene, NetworkLoadSceneParameters parameters)
@@ -163,40 +157,46 @@ namespace Game.Network
             if (_closing)
                 yield break;
 
-            yield return base.OnSceneLoaded(sceneRef, scene, parameters);
-            if (_closing || sceneRef != NextCell)
+            yield return CellProfiling.MeasureSteps(base.OnSceneLoaded(sceneRef, scene, parameters), CellProfiling.Register);
+            int cell = Array.IndexOf(_cells, sceneRef);
+            if (_closing || cell < 0)
                 yield break;
 
-            // The scene now holds its own references. Unloads can evict the bundles as usual.
-            ReleaseWarmBundles();
             for (int attempt = 0; attempt < GroundAttempts && !_closing; attempt++)
             {
-                if (scene.isLoaded && Route.HasLandingGround(scene, _groundHits))
+                bool valid;
+                using (CellProfiling.Ground.Auto())
+                    valid = scene.isLoaded && Route.HasLandingGround(cell, scene, _groundHits);
+                if (valid)
                 {
-                    IsNextCellReady = true;
+                    SetReady(cell, true);
                     yield break;
                 }
-
                 yield return null;
             }
 
-            Fail("Ground collision missing after scene activation.");
+            Fail($"Ground collision missing in cell {cell} after scene activation.");
+        }
+
+        private void SetReady(int cell, bool ready)
+        {
+            _ready[cell] = ready;
+            using (CellProfiling.Objects.Auto())
+                OnCellReadinessChanged?.Invoke(cell, ready);
         }
 
         public IEnumerator ClearSessionScenes()
         {
             _closing = true;
-            ReleaseWarmBundles();
             while (IsDraining)
                 yield return null;
 
-            var next = SceneManager.GetSceneByPath(Route.NextCellPath);
-            if (next.isLoaded)
-                yield return SceneManager.UnloadSceneAsync(next);
-
-            var start = SceneManager.GetSceneByBuildIndex(Route.StartCellIndex);
-            if (start.isLoaded)
-                yield return SceneManager.UnloadSceneAsync(start);
+            for (int cell = _cells.Length - 1; cell >= 0; cell--)
+            {
+                var scene = SceneManager.GetSceneByPath(Route.ScenePath(cell));
+                if (scene.isLoaded)
+                    yield return SceneManager.UnloadSceneAsync(scene);
+            }
         }
     }
 }

@@ -110,7 +110,20 @@ namespace Game.Editor
                 var player = CheckSpawn<NetworkPlayerMotor>(session, "_playerPrefab", issues);
                 CheckSpawn<NetworkDoor>(session, "_doorPrefab", issues);
                 CheckSpawn<GrayboxEncounter>(session, "_targetPrefab", issues);
-                CheckSpawn<CellStreamingState>(session, "_cellStatePrefab", issues);
+                var state = CheckSpawn<CellStreamingState>(session, "_cellStatePrefab", issues);
+                if (state != null)
+                {
+                    if (!state.TryGetComponent<NetworkDoor>(out var gate) || !gate.enabled)
+                        issues.Add("跨格状态预制体缺少 NetworkDoor。");
+                    else
+                    {
+                        using var config = new SerializedObject(gate);
+                        var panel = config.FindProperty("_closedPanel")?.objectReferenceValue as GameObject;
+                        if (panel == null || !panel.TryGetComponent<Collider>(out _) || panel.activeSelf ||
+                            (route != null && route.IsValid && route.CellAt(panel.transform.position.z) != 2))
+                            issues.Add("石门需要带碰撞体，位于 C 格，并在场景就绪前保持停用。");
+                    }
+                }
                 if (player != null)
                     CheckPlayer(player, issues);
             }
@@ -128,7 +141,7 @@ namespace Game.Editor
                 prefab.TryGetComponent<T>(out var behaviour) && behaviour.enabled)
                 return behaviour;
 
-            issues.Add($"SessionLauncher 的 {field} 需要带有已启用 {typeof(T).Name} 的网络预制体。");
+            issues.Add($"{session.targetObject.name} 的 {field} 需要带有已启用 {typeof(T).Name} 的网络预制体。");
             return null;
         }
 
@@ -159,14 +172,6 @@ namespace Game.Editor
 
         private static void CheckRoute(string[] paths, ForestCellSeam route, List<string> issues)
         {
-            if (route.StartCellIndex >= paths.Length ||
-                AssetDatabase.LoadAssetAtPath<SceneAsset>(paths[route.StartCellIndex]) == null)
-                issues.Add($"场景列表缺少起始格，Build Index 为 {route.StartCellIndex}。");
-
-            string next = route.NextCellPath;
-            if (paths.Contains(next))
-                issues.Add($"{next} 同时进入了场景列表和 Addressables 路线。");
-
             var settings = AddressableAssetSettingsDefaultObject.Settings;
             if (!settings)
             {
@@ -176,9 +181,18 @@ namespace Game.Editor
 
             if (settings.BuildAddressablesWithPlayerBuild != AddressableAssetSettings.PlayerBuildOption.BuildWithPlayer)
                 issues.Add("Addressables 应随 Player Build 构建。");
+            for (int cell = 0; cell < route.CellCount; cell++)
+                CheckEntry(settings, paths, route.ScenePath(cell), issues);
+        }
+
+        private static void CheckEntry(AddressableAssetSettings settings, string[] paths, string next,
+            List<string> issues)
+        {
+            if (paths.Contains(next))
+                issues.Add($"{next} 同时进入了场景列表和 Addressables 路线。");
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(next) == null)
             {
-                issues.Add($"找不到下一格 {next}。");
+                issues.Add($"找不到场景 {next}。");
                 return;
             }
 

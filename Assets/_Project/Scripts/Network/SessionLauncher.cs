@@ -101,9 +101,31 @@ namespace Game.Network
 
                 if (mode == GameMode.Host)
                 {
-                    await runner.LoadScene(SceneRef.FromIndex(Route.StartCellIndex), LoadSceneMode.Additive);
+                    await runner.LoadScene(_scenes.Cell(0), LoadSceneMode.Additive);
                     if (_returningToMenu || !runner.IsRunning)
                         return await SessionEnded;
+
+                    if (!_scenes.IsReady(0))
+                    {
+                        _scenes.Fail("Start cell ground not ready.");
+                        return await SessionEnded;
+                    }
+
+                    // Exercise the first seam before publishing the code. A remains the spawn anchor.
+                    double checkStart = Time.realtimeSinceStartupAsDouble;
+                    await runner.LoadScene(_scenes.Cell(1), LoadSceneMode.Additive);
+                    if (_returningToMenu || !runner.IsRunning || _scenes.HasFailed)
+                        return await SessionEnded;
+                    if (!_scenes.IsReady(1))
+                    {
+                        _scenes.Fail("First seam ground not ready.");
+                        return await SessionEnded;
+                    }
+
+                    await runner.UnloadScene(_scenes.Cell(1));
+                    if (_returningToMenu || !runner.IsRunning || _scenes.HasFailed)
+                        return await SessionEnded;
+                    Log.Info($"[Cells] First seam checked in {(Time.realtimeSinceStartupAsDouble - checkStart) * 1000:F0} ms");
 
                     runner.Spawn(_cellStatePrefab);
                     runner.Spawn(_doorPrefab, _doorPosition, Quaternion.identity);

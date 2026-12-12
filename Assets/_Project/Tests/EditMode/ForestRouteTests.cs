@@ -15,7 +15,7 @@ namespace Game.Tests
         [SetUp]
         public void LoadRoute()
         {
-            _route = AssetDatabase.LoadAssetAtPath<ForestCellSeam>("Assets/_Project/Content/Config/ForestAB.asset");
+            _route = AssetDatabase.LoadAssetAtPath<ForestCellSeam>("Assets/_Project/Content/Config/ForestRoute.asset");
             Assert.That(_route, Is.Not.Null);
         }
 
@@ -24,11 +24,15 @@ namespace Game.Tests
         {
             Assert.That(_route.IsValid, Is.True);
             Assert.That(_route.Capacity, Is.EqualTo(4));
-            Assert.That(SceneUtility.GetScenePathByBuildIndex(_route.StartCellIndex), Does.EndWith("Cell_Forest_01.unity"));
-            Assert.That(AssetDatabase.LoadAssetAtPath<SceneAsset>(_route.NextCellPath), Is.Not.Null);
-            Assert.That(_route.HoldZ, Is.EqualTo(49.4f).Within(0.001f));
-            Assert.That(_route.PrefetchZ, Is.EqualTo(38f).Within(0.001f));
-            Assert.That(_route.ReleaseZ, Is.EqualTo(34.4f).Within(0.001f));
+            Assert.That(_route.CellCount, Is.EqualTo(3));
+            for (int cell = 0; cell < 3; cell++)
+            {
+                string path = _route.ScenePath(cell);
+                Assert.That(AssetDatabase.LoadAssetAtPath<SceneAsset>(path), Is.Not.Null);
+                Assert.That(SceneUtility.GetBuildIndexByScenePath(path), Is.EqualTo(-1));
+            }
+            Assert.That(_route.HoldZ(1), Is.EqualTo(49.4f).Within(0.001f));
+            Assert.That(_route.HoldZ(2), Is.EqualTo(94.4f).Within(0.001f));
         }
 
         [TestCase(1)]
@@ -64,8 +68,36 @@ namespace Game.Tests
         [TestCase(62f, 0, true, true)]
         public void PrefetchAndRetention(float z, float speed, bool retained, bool expected)
         {
-            Assert.That(_route.WantsNextCell(Vector3.forward * z, Vector3.forward * speed, retained),
+            Assert.That(_route.WantsCell(1, Vector3.forward * z, Vector3.forward * speed, retained),
                 Is.EqualTo(expected));
+        }
+
+        [TestCase(82.99f, 1, false, false)]
+        [TestCase(83f, 1, false, true)]
+        [TestCase(83f, -1, false, false)]
+        [TestCase(79.41f, -1, true, true)]
+        [TestCase(79.39f, -1, true, false)]
+        public void SecondSeamHasIndependentThresholds(float z, float speed, bool retained, bool expected)
+        {
+            Assert.That(_route.WantsCell(2, Vector3.forward * z, Vector3.forward * speed, retained), Is.EqualTo(expected));
+        }
+
+        [TestCase(0, 49f, 103f, 49.4f)]
+        [TestCase(1, 49f, 58f, 58f)]
+        [TestCase(1, 94f, 110f, 94.4f)]
+        [TestCase(2, 94f, 110f, 110f)]
+        [TestCase(1, 94.4f, 80f, 80f)]
+        public void CrossingAndTurningBack(int opened, float previous, float desired, float expected)
+        {
+            Assert.That(_route.LimitZ(opened, previous, desired), Is.EqualTo(expected).Within(0.001f));
+        }
+
+        [TestCase(49.9f, 0)]
+        [TestCase(50f, 1)]
+        [TestCase(95f, 2)]
+        public void CellOwnershipAtSeam(float z, int expected)
+        {
+            Assert.That(_route.CellAt(z), Is.EqualTo(expected));
         }
 
         [Test]

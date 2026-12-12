@@ -10,16 +10,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 121a794df555f3942a8026bbc5aa0d43, type: 3}
-  m_Name: ForestAB
+  m_Name: ForestRoute
   m_EditorClassIdentifier: Game.World::Game.World.ForestCellSeam
-  _startCellIndex: 1
-  _nextCellPath: Assets/_Project/Scenes/Cells/Cell_Forest_02.unity
+  _paths:
+  - Assets/_Project/Scenes/Cells/Cell_Forest_01.unity
+  - Assets/_Project/Scenes/Cells/Cell_Forest_02.unity
+  - Assets/_Project/Scenes/Cells/Cell_Forest_03.unity
+  _boundaries:
+  - 50
+  - 95
   _spawnPoints:
   - {x: -3, y: 0.1, z: 0}
   - {x: 0, y: 0.1, z: 0}
   - {x: 3, y: 0.1, z: 0}
   - {x: 6, y: 0.1, z: 0}
-  _boundaryZ: 50
   _holdDistance: 0.6
   _prefetchDistance: 12
   _releaseMultiplier: 1.3
@@ -28,4 +32,4 @@ MonoBehaviour:
   _sampleDepth: 3
   _groundMask:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 4097

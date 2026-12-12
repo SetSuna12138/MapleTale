@@ -4,9 +4,7 @@
     "references": [
         "Game.Foundation",
         "Game.Core",
-        "Fusion.Unity",
-        "Unity.Addressables",
-        "Unity.ResourceManager"
+        "Fusion.Unity"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -5,14 +5,14 @@ namespace Game.Network
 {
     public interface ICellRoute
     {
-        int StartCellIndex { get; }
-        string NextCellPath { get; }
+        int CellCount { get; }
+        string ScenePath(int cell);
         int Capacity { get; }
         Vector3 SpawnPoint(int slot);
-        float BoundaryZ { get; }
-        float HoldZ { get; }
         bool IsValid { get; }
-        bool WantsNextCell(Vector3 position, Vector3 velocity, bool retained);
-        bool HasLandingGround(Scene scene, RaycastHit[] hits);
+        int CellAt(float z);
+        bool WantsCell(int cell, Vector3 position, Vector3 velocity, bool retained);
+        float LimitZ(int openThrough, float previousZ, float desiredZ);
+        bool HasLandingGround(int cell, Scene scene, RaycastHit[] hits);
     }
 }
