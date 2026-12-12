@@ -39,15 +39,15 @@
 
 | 程序集 | 依赖 | 职责 |
 |---|---|---|
-| `Game.Foundation` | — | 工具、日志、事件、对象池、配置、存档基础 |
-| `Game.Core` | Foundation | 游戏循环、服务注册、场景流程、时间、输入抽象 |
-| `Game.Network` | Foundation, Core, Unity.Addressables, Unity.ResourceManager | Fusion 封装、会话、生成、预测、RPC 封装，以及入房前的场景依赖预热 |
-| `Game.World` | Foundation, Core, Network | 流式加载、Cell、世界状态、时间天气、刷怪 |
-| `Game.Gameplay` | Foundation, Core, Network, World | 玩家、战斗、交互、AI、任务、背包 |
-| `Game.UI` | Foundation, Core, Gameplay, Unity.TextMeshPro, UnityEngine.UI | 菜单、HUD、Lobby、设置 |
-| `Game.Bootstrap` | 全部 | 组合根、启动流程 |
-| `Game.Editor` | 全部 + Editor | 编辑器工具、校验、导出 |
-| `Game.Tests.EditMode` | Network, World, Gameplay, Fusion.Runtime, Fusion.Common, Unity Test Framework | 仅编辑器。验证接缝、加载时限、战斗和救援规则，使用工程已有的测试框架 |
+| `Game.Foundation` | — | 当前提供统一日志，后续承载基础工具和对象池 |
+| `Game.Core` | Foundation | 当前提供服务注册表，后续承载通用游戏流程 |
+| `Game.Network` | Foundation, Core, Fusion.Unity, Unity.Addressables, Unity.ResourceManager | Fusion 封装、会话、生成、预测、RPC 封装，以及入房前的场景依赖预热 |
+| `Game.World` | Foundation, Core, Network | 当前提供灰盒路线、空间条件和地面检测。后续接入世界状态 |
+| `Game.Gameplay` | Foundation, Core, Network, World, Unity.InputSystem, Fusion.Unity | 玩家、战斗、交互。AI、任务、背包按里程碑接入 |
+| `Game.UI` | Foundation, Core, Gameplay, Unity.TextMeshPro, UnityEngine.UI | 当前提供灰盒结果界面。HUD、Lobby、设置按阶段接入 |
+| `Game.Bootstrap` | 其余六个运行时程序集 | 组合根、启动流程、入房菜单和路线装配 |
+| `Game.Editor` | 七个运行时程序集、Unity.Addressables.Editor、Unity.Addressables、Unity.InputSystem | 仅编辑器。路线 Inspector 和启动资源检查，使用工程已有的包 |
+| `Game.Tests.EditMode` | Network, World, Gameplay, Editor, Fusion.Runtime, Fusion.Common, Unity Test Framework | 仅编辑器。验证程序集依赖、资源装配、接缝、加载时限、战斗和救援规则 |
 
 ### 3.2 硬性规则
 
@@ -58,14 +58,12 @@
 - 编辑器代码必须放在 `Game.Editor`，或用 `#if UNITY_EDITOR` 包裹。
 - 不允许用 `Assembly-CSharp` 写业务代码。
 - 新增程序集必须更新本文档。
+- 编辑器测试通过 Unity 编译结果核对运行时程序集依赖方向、业务脚本归属、编辑器隔离与 Fusion 同步代码生成名单。检查入口见[测试说明](14-testing-build.md)。
 - 在业务 asmdef 中新增 Fusion 网络属性或 RPC 时，将声明它们的程序集列入 `NetworkProjectConfig.fusion` 的 `AssembliesToWeave`，使 Fusion 为该程序集生成同步代码。联机验收见 [网络测试要求](05-network.md)。
 
 ## 4. 目录结构
 
-Unity 工程根目录：`D:\Unity\Projects\MapleTale`
-
-> 当前工程：Unity 6000.6.7f1 + URP 模板。模板自带的 `Assets/TutorialInfo`、`Readme.asset` 等示例内容可以删除。
-> 新内容统一放 `Assets/_Project/`，不要散落在 `Assets/` 根目录。
+以下是项目的目录约定。新内容统一放在 `Assets/_Project/`。Hub、配置导出和构建工具等目录随对应功能落地。实际运行入口见第 5 节。
 
 ```
 D:\Unity\Projects\MapleTale\
@@ -90,7 +88,7 @@ D:\Unity\Projects\MapleTale\
       Scenes/
         Bootstrap.unity      # 唯一常驻场景
         Cells/
-          Cell_Hub_01.unity
+          Cell_Hub_01.unity  # 规划
           Cell_Forest_01.unity
           Cell_Forest_02.unity
       Scripts/
@@ -119,7 +117,7 @@ D:\Unity\Projects\MapleTale\
         Addressables/
   Packages/
   ProjectSettings/
-  Tools/
+  Tools/                     # 规划
     Build/
     ConfigExport/
   .gitignore
@@ -127,14 +125,26 @@ D:\Unity\Projects\MapleTale\
 
 ## 5. 场景组织
 
-- `Bootstrap.unity`：唯一常驻场景，包含 `GameBootstrap`、`NetworkRunner`、全局 UI。
+- [Bootstrap.unity](../Assets/_Project/Scenes/Bootstrap.unity) 为常驻入口，包含 `GameBootstrap`、`SessionMenu`、`SessionLauncher` 与菜单。启动时没有常驻 Runner。每次入房创建一个 `NetworkRunner`，清理完成后才能再次入房。
 - `Cells/`：一个区域由一个或多个 Cell 组成，每个 Cell 对应一个 additive 场景，命名 `Cell_<区域>_<编号>`。
 - 不把玩法对象直接放在 Bootstrap 场景里。
 - Cell 场景只放静态内容 + 刷怪点，动态对象由主机生成。
 - M2 灰盒的接缝需求判断在 `Game.World`，Fusion 场景操作和就绪状态在 `Game.Network`。Bootstrap 负责装配需求判断，Gameplay 移动模拟读取接缝状态。
 - Bootstrap 把 World 中的森林路线资产注入 Network 定义的路线接口。场景管理、出生和移动共用同一份配置。玩家生成只通知加入与离开，Gameplay 内的遭遇负责胜负和重试。
 
+### 5.1 当前双格灰盒的代码入口
+
+| 要改的行为 | 从这里读起 | 关注点 |
+|---|---|---|
+| 开房、加入和退出 | [SessionMenu](../Assets/_Project/Scripts/Bootstrap/SessionMenu.cs) → [SessionLauncher](../Assets/_Project/Scripts/Network/SessionLauncher.cs) | 注入路线、初始化目录、创建 Runner、处理关房及清理 |
+| 人数与出生 | [ForestAB](../Assets/_Project/Content/Config/ForestAB.asset) → [PlayerSpawner](../Assets/_Project/Scripts/Network/PlayerSpawner.cs) | 出生点数量决定房间人数，主机分配空位并发出入队事件 |
+| 预取和放行 | [ForestCellSeam](../Assets/_Project/Scripts/World/ForestCellSeam.cs)、[CellStreamingState](../Assets/_Project/Scripts/Network/CellStreamingState.cs)、[CellSceneManager](../Assets/_Project/Scripts/Network/CellSceneManager.cs) | 分别负责空间条件、主机状态与确认、各端场景操作与地面检测 |
+| 移动和救援 | [NetworkPlayerMotor](../Assets/_Project/Scripts/Gameplay/Player/NetworkPlayerMotor.cs) → [玩家组件](../Assets/_Project/Scripts/Gameplay/Player/) | 输入与移动按 tick 推进。生命、战斗、救援、表现分别维护 |
+| 交互和结算 | [NetworkPlayerInteraction](../Assets/_Project/Scripts/Gameplay/Interaction/NetworkPlayerInteraction.cs)、[GrayboxEncounter](../Assets/_Project/Scripts/Gameplay/Combat/GrayboxEncounter.cs) → [结果界面](../Assets/_Project/Scripts/UI/GrayboxRoundResultView.cs) | 主机校验开门、结算团灭。UI 读取结果并请求重试 |
+
 ## 6. 核心模块优先级
+
+下表表示开发优先级。当前实现和规划的区别见[玩法流程](06-gameplay.md)及[当前计划](../plan/README.md)。
 
 | 模块 | 优先级 | 职责 |
 |---|---|---|

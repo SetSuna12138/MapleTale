@@ -2,6 +2,8 @@
 
 MapleTale 是一款 2–4 人合作探索的第三人称 PvE 动作冒险游戏。当前为 [M2 双格灰盒](plan/M2/M2.md)，测试房间可容纳 1 名主机和 3 名客户端。M0、M1 的验收记录保留在 [归档](plan/archive/README.md)。
 
+开发前可以查阅[工程依赖与环境准备](docs/02-tech-stack.md)、[代码入口](docs/03-architecture.md#51-当前双格灰盒的代码入口)和[当前技术任务](plan/README.md)。
+
 ## 启动与入房
 
 1. 使用 Unity `6000.6.7f1` 打开项目。在编辑器测试时，只打开 `Assets/_Project/Scenes/Bootstrap.unity` 后进入 Play Mode。
@@ -12,6 +14,7 @@ MapleTale 是一款 2–4 人合作探索的第三人称 PvE 动作冒险游戏�
 
 ## 构建与自动化测试
 
+- 先运行 `Tools/Project/Validate Assets`，从 Console 查看启动场景、输入、预制体和分区配置的检查结果。[检查范围](docs/11-content-pipeline.md#5-资源校验)
 - 在 Build Profiles 的 Scene List 中只启用 `Bootstrap` 和 `Cell_Forest_01`，顺序为 0 和 1。B 随 Player Build 构建 Addressables，保留 `Region_Forest` 组和 `FusionScenes` 标签。
 - 选中 `Assets/_Project/Content/Config/ForestAB.asset` 配置场景、出生点、接缝和落脚检测。在 Inspector 下方核对房间容量与预取、等待、卸载的 Z 坐标。出生点数量决定房间容量。
 - 在 Unity Test Runner 的 EditMode 中运行 `Game.Tests.EditMode`。联机回归另外用独立进程。给一端加 `-cell-ready-delay 18` 可模拟迟到的就绪确认。

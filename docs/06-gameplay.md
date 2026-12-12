@@ -4,36 +4,30 @@
 
 ## 1. Bootstrap
 
-- 唯一组合根，负责注册所有服务。
-- 服务通过接口注册到 `Game.Core.Services`，禁止业务代码用 `FindObjectOfType` 找服务。
-- 启动顺序：配置 → 资源 → 网络 → UI → 进入主菜单。
-- `DontDestroyOnLoad` 只允许 Bootstrap 使用。
+[GameBootstrap](../Assets/_Project/Scripts/Bootstrap/GameBootstrap.cs) 保持启动对象常驻，设置 60 FPS 目标，销毁时清理 `Game.Core.Services`。现有灰盒通过场景序列化引用和 `SessionMenu.Awake` 装配路线。服务注册表已提供，但当前会话无需先从注册表取服务。
+
+后续新增共享服务由 Bootstrap 注册，业务代码通过接口读取。只有 Bootstrap 可以使用 `DontDestroyOnLoad`。
 
 ## 2. Session
 
-- 主菜单：Host / Join / 单人。
-- Host 创建 Fusion Session，生成加入码。
-- Join 通过加入码连接主机所在的 Region 和房间。M0 双端使用同一固定测试 Region，见 [网络架构](05-network.md)。
-- 版本校验：客户端与主机的内容版本/哈希必须一致，不一致拒绝加入。
-- 玩家列表、准备状态、开始游戏。
-- 断线：客户端断线回主菜单；主机断线结束会话。
-- 不做 Host Migration。
+- 主机点 Host 后创建 8 位加入码，客人点 Join 连接相同 Region 和加入码的房间。主机可独自进房。独立的单人模式、准备大厅和自动内容版本校验尚未接入，联机前手动统一包版本。
+- 先解析目录并预热 B 依赖，再创建 Runner。Host 启动后显式加载 A，生成跨格状态、门、靶标并开启玩家生成。Join 端跟随房间场景。Runner 启动时未传入初始场景，Fusion 可能记录 `StartGameArgs.Scene` 为空的提示。以随后能否加载 A、生成玩家和清理会话判断启动结果。
+- 主机使用 `StartGameArgs.PlayerCount = Route.Capacity` 指定本房间容量。四个出生点决定当前上限。不要通过修改 SDK 全局默认值来调整这条路线。
+- 退房后清理本轮场景和连接。主机退出时会话结束，所有客人退回菜单。详见[加载和断线处理](05-network.md#5-场景与流式加载)。
 
 ## 3. Player
 
 - 移动由代码驱动，动画只做表现（避免 Root Motion 与网络预测冲突）。
-- 使用 CharacterController 或自定义运动求解，不用纯 Rigidbody 做角色移动。
-- 本地相机和输入只绑定拥有输入权威的玩家。移动预测与主机使用同一套按 tick 执行的逻辑，见 [网络架构第 4 节](05-network.md)。
-- 远程玩家：插值 + 动画同步。
-- 玩家数据：昵称、颜色、外观 ID、队伍。
+- `NetworkPlayerMotor` 驱动 Fusion 的 `NetworkCharacterController`。Bootstrap 内的旧单机玩家对象、网络玩家预制体上的旧 `PlayerMotor` 都保持停用，防止重复移动。
+- `LocalPlayerCamera` 只启用本地玩家的 Cinemachine 相机。`PlayerInputReader` 读取 Player 动作表。网络输入结构见 [PlayerTickInput](../Assets/_Project/Scripts/Gameplay/Player/PlayerTickInput.cs)，预测与纠正见[网络规范](05-network.md#4-预测与手感)。
+- 远端玩家通过网络状态呈现。昵称、颜色、外观、队伍信息和角色动画接入属于后续工作。
 - 灰盒玩家的 HP 由主机写入并通过 Fusion 同步。HP 归零时，移动模拟阻止主动移动和跳跃，战斗模拟打断当前动作并清空输入缓冲。各端使用同一 HP 判断是否显示倒地姿态。
 - `NetworkPlayerMotor` 采集输入并在模拟 tick 驱动移动和战斗。`NetworkPlayerCombat` 推进普攻、主动技能和冷却。`NetworkPlayerHealth` 负责生命和回合行动限制，`NetworkPlayerRevive` 校验救援并同步进度，`PlayerPresentation` 根据同步结果更新姿态与进度条。
-- 动画状态用参数/状态哈希同步，不用每帧 RPC。
-- 输入缓冲 100–150 ms，提升联机手感。
+- 正式角色动画按状态或参数驱动，禁止每帧 RPC。战斗输入缓冲按[战斗规范](07-combat.md)与动作配置执行。
 
 ## 4. Interaction
 
-- `IInteractable` 接口：`CanInteract`、`Interact`、`GetPrompt`。
+- 当前开门入口为 `NetworkPlayerInteraction`，救援由 `NetworkPlayerRevive` 处理。接入更多交互对象时再评估通用 `IInteractable` 的距离检查、触发和提示接口。
 - 客户端发送交互请求，主机校验距离与当前状态，再写入结果。M0 由主机生成的网络对象保存门的 `[Networked] IsOpen`。场景里的门模型与碰撞体在首次获得状态和后续状态变化时都应用该值。
 - 已开门再次收到开门请求时保持打开。晚加入者应能看见已开的门并直接走过。扩展到多 Cell 时用稳定的交互物 ID 恢复该 Cell 的状态。
 - 禁止用 `SendMessage`。
@@ -46,17 +40,17 @@
 
 ## 5. 会话流程
 
+双格灰盒已有的流程如下。
+
 ```
-MainMenu → Lobby → Loading → Game → Results → Lobby
+Bootstrap 菜单 → Host / Join → 进入 A → 全队探索 A、B → Leave → 返回菜单
+                                      ├─ 局部遭遇获胜 → 继续探索
+                                      └─ 全队倒地 → 主机 Retry → 回到起点
 ```
 
-- 主菜单：Host / Join / 单人 / 设置 / 退出。
-- Lobby：玩家列表、准备、开始；主机可以踢人。
-- Loading：加载 Bootstrap 常驻内容 + 初始 Cell。
-- Game：玩家可中途加入。M1 灰盒遭遇以清除目标敌人为胜利条件。一人倒地时队友可救援，所有在场队员倒地时主机判负。
-- Results：灰盒界面读取主机同步的本轮状态，按结果显示 `VICTORY` 或 `DEFEAT`，晚加入也显示相同结果。失败界面仅向主机显示 `Retry`，点击后让全队在当前房间回到遭遇起点。正式胜利流程随后返回 Lobby。接入奖励后，结果页展示本轮所得，拾取和通关各自在主机确认时入账一次，规则见 [存档](09-save.md)。
-- 联机中“暂停”只打开本地菜单，**不暂停游戏世界**。
-- 不做内置语音，语音走 Discord/Steam。
+- 结果界面读取主机同步状态，晚加入者也显示当前结果。仅主机能在失败后重试。M1 回归模式额外显示全队胜利。
+- 后续流程计划增加 Lobby、玩家列表、准备与开始、设置和正式通关结算。拾取和奖励在主机确认时入账，归属见[存档规范](09-save.md)。
+- 联机暂停只打开本地菜单，世界继续推进。语音使用外部工具。
 
 ## 相关文档
 

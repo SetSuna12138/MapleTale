@@ -2,29 +2,23 @@
 
 > 引擎、包与工具的选型依据。新增包、升级引擎或更换关键技术前必须读本文并更新。
 
-## 1. 核心选型
+## 1. 当前工程
 
-| 类别 | 选择 | 说明 |
+先看 [Unity 版本](../ProjectSettings/ProjectVersion.txt)、[直接依赖](../Packages/manifest.json)和[锁定依赖](../Packages/packages-lock.json)。这里记录 M2 双格灰盒实际使用的技术。功能入口见[运行时模块](03-architecture.md#51-当前双格灰盒的代码入口)。
+
+| 用途 | 工程版本或配置 | 当前用法 |
 |---|---|---|
-| 引擎 | Unity 6000.6.7f1 | 与工程版本一致，不随意升级 |
-| 渲染管线 | URP | Forward+，卡通风格首选 |
-| 输入 | Input System | 键鼠 + 手柄 |
-| 相机 | Cinemachine 6.6.0（Unity 6000.6 内置，3.x API） | 第三人称跟随、震屏、切镜 |
-| 网络 | **Photon Fusion 2** | Host Mode，内置客户端预测与纠正能力 |
-| 资源 | Addressables 2.11.2 | Unity 6000.6 发布版本，按区域分包 |
-| 着色 | Shader Graph + 自定义 HLSL | 卡通渲染 |
-| 特效 | VFX Graph | GPU 粒子 |
-| 动画 | Animator + PlayableGraph | 位移由代码驱动，避免 Root Motion 与预测冲突 |
-| UI | UGUI + TextMeshPro | Unity 6 已整合 |
-| 音频 | Unity Audio | 音频需求复杂后再评估 FMOD |
-| 序列化 | Newtonsoft.Json | 存档、配置导出 |
-| 异步 | Unity Awaitable / 协程 | 不引入 UniTask，除非有明确收益 |
-| 补间 | DOTween | UI / 表现层 |
-| 测试 | Unity Test Framework | EditMode + PlayMode |
-| 多开 | ParrelSync | 一个编辑器模拟多个客户端 |
-| 版本控制 | Git + LFS | 美术资源必须 LFS |
-| CI | GitHub Actions + GameCI（可选） | 至少保证本地能出包 |
-| Steam | Steamworks.NET（后期） | 成就、好友、邀请 |
+| 开发和出包 | Unity 6000.6.7f1 | Windows x64 开发包。维持当前引擎版本 |
+| 渲染 | URP 17.6.0 | PC 使用 [Forward+](../Assets/_Project/Settings/URP/PC_Renderer.asset)，Shader Graph 随 URP 解析 |
+| 输入 | Input System 1.20.1 | [GameControls](../Assets/_Project/Settings/Input/GameControls.inputactions) 的 Player 动作表。已验证键鼠，手柄全流程待验 |
+| 相机 | Cinemachine 6.6.0 | 网络玩家预制体上的第三人称相机只对本地输入权威启用 |
+| 联机 | Photon Fusion 2.1.4.2500 | Host Mode。SDK 在 `Assets/Photon/Fusion/`，程序集配置见 [NetworkProjectConfig](../Assets/Photon/Fusion/Resources/NetworkProjectConfig.fusion) |
+| 资源 | Addressables 2.11.2 | A 使用场景列表，B 使用本地 `Region_Forest` 组。两者的装配方式见[内容管线](11-content-pipeline.md) |
+| 界面 | UGUI 2.6.0 和 TextMeshPro | 入房菜单和灰盒结算。救援进度由角色表现组件更新 |
+| 异步 | C# Task、Unity 协程 | 会话创建和目录解析使用 Task，场景就绪与退房清理由协程推进 |
+| 测试 | Unity Test Framework 1.8.0 | EditMode 回归。联机用独立 Player 进程或多台机器 |
+| 编辑器自动化 | Unity Pipeline 1.0.1 | 可通过本机 Unity CLI 调用。常规操作也可在编辑器里完成 |
+| 版本管理 | Git 和 Git LFS | 文本资产保留 YAML，大型二进制资源按 [.gitattributes](../.gitattributes) 管理 |
 
 ## 2. 为什么选 Fusion 2
 
@@ -35,43 +29,20 @@
 
 M1 冻结 M0 已验证的 Fusion 2 Host Mode，沿用 SDK `2.1.4.2500`。公开测试或商用发布前复核档位，见 [ADR-002](04-adr.md#adr-002m1-网络层)。
 
-## 3. 包清单
+## 3. 依赖边界
 
-| 包 | 用途 |
-|---|---|
-| `com.unity.render-pipelines.universal` | URP |
-| `com.unity.inputsystem` | 输入 |
-| `com.unity.cinemachine` | 相机 |
-| `com.unity.addressables` | 资源 |
-| `com.unity.nuget.newtonsoft-json` | JSON |
-| `com.unity.test-framework` | 测试 |
-| `com.unity.probuilder` | 灰盒 |
-| `com.unity.terrain-tools` | 地形 |
-| `com.unity.timeline` | 过场 |
-| `com.unity.visualeffectgraph` | VFX |
-| `com.unity.ugui` | UI |
-| Photon Fusion 2 | 网络（Asset Store / Photon） |
-| DOTween | 补间（Asset Store） |
-| ParrelSync | 多开测试（Git URL） |
-| Odin Inspector（可选） | 编辑器效率 |
-| Steamworks.NET（后期） | Steam 接入 |
+- **直接依赖**以 `manifest.json` 为准。修改包时一并核对锁文件。Fusion 等随仓库导入的 SDK 单独跟踪版本。
+- **间接依赖**包括 Shader Graph 17.6.0、Newtonsoft.Json 3.2.2 和 Test Framework 1.8.0。测试框架已有实际用途。JSON 包的存在不代表磁盘存档已实现。
+- **后续候选**包括 Terrain Tools、ProBuilder、Timeline、VFX Graph、DOTween、ParrelSync、Odin Inspector、Steamworks.NET 和 GameCI。当前搭环境、开发或联机均无需先安装这些工具。基础地形模块与 Terrain Tools 是两个不同的依赖。
+- **后续功能**包括角色 Animator 与动画接入、音频混音、补间、存档序列化和 Steam 联机邀请。结合对应阶段评估，优先复用现有能力。
+- 引入新包或升级引擎前按项目规则说明收益，更新本页与[变更记录](CHANGELOG.md)。关键方案写入 [ADR](04-adr.md)。预览包须记录采用理由。
 
-当前工程的 UPM 依赖包括 URP 17.6.0、Input System 1.20.1、Cinemachine 6.6.0、UGUI 2.6.0。Photon Fusion 2 SDK 已导入 `Assets/Photon/Fusion/`。Host/Join 与双机验收结果见 [M0 归档](../plan/archive/M0.md)。
+## 4. 新检出工程的验证顺序
 
-**包管理规则**：
-
-- UPM 直接依赖在 `Packages/manifest.json` 固定版本。像 Fusion 这样导入 `Assets/` 的 SDK，升级时在变更记录注明版本。
-- 不引入 preview 包，除非在本文档记录理由。
-- 新增包必须更新本文档，并在 [CHANGELOG.md](CHANGELOG.md) 记一笔。
-
-## 4. 环境准备
-
-1. 安装 Unity Hub + Unity 6000.6.7f1（与工程版本一致）。
-2. 安装 Git + Git LFS，执行 `git lfs install`。
-3. 用 Unity Hub 打开 `D:\Unity\Projects\MapleTale`。
-4. 安装 ParrelSync，用于多客户端测试。
-5. 首次打开后，确认 URP Asset、Input Actions 配置已生效。
-6. 创建并打开 `Assets/_Project/Scenes/Bootstrap.unity` 运行。
+1. 安装对应版本的 Unity 和 Git LFS。在仓库根目录执行 `git lfs install`、`git lfs pull`。制作 Windows 包时确认本机有对应 Build Support。
+2. 用 Unity Hub 打开仓库根目录。等包解析和编译完成，在本机设置 Photon AppId 和团队统一的测试 Region。保留 [Photon 本机配置排除项](../.gitignore)。
+3. 运行 `Tools/Project/Validate Assets`，再从 Test Runner 的 EditMode 运行 `Game.Tests.EditMode`。检查范围见[测试说明](14-testing-build.md)。
+4. 打开仓库现有的 [Bootstrap.unity](../Assets/_Project/Scenes/Bootstrap.unity)，进入 Play Mode。开房、加入、联机回归和出包步骤见 [README](../README.md)。
 
 ## 相关文档
 
