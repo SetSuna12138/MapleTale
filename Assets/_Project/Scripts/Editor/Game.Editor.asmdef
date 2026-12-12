@@ -8,7 +8,10 @@
         "Game.World",
         "Game.Gameplay",
         "Game.UI",
-        "Game.Bootstrap"
+        "Game.Bootstrap",
+        "Unity.Addressables.Editor",
+        "Unity.Addressables",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

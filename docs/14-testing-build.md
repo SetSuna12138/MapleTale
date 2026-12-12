@@ -4,11 +4,13 @@
 
 ## 1. 测试
 
-- **EditMode**：伤害公式、近战命中窗口的首末 tick、单次挥击去重、背包、存档迁移、配置解析。
-- **PlayMode**：Bootstrap 启动、场景加载、对象池。
-- **网络**：手动清单（见 [05-network.md](05-network.md) 第 7 节），暂不追求自动化。
-- 每个 Bug 修复尽量补一个测试。
-- `Assets/_Project/Tests/EditMode` 使用已有 Unity Test Framework，在 Test Runner 中运行 `Game.Tests.EditMode`。覆盖规则边界和实际配置引用。跨进程同步、场景切换和弱网仍按网络清单另测。
+### 当前可执行的检查
+
+1. 在编辑器中运行 [Tools/Project/Validate Assets](11-content-pipeline.md#5-资源校验)，核对已保存的启动与资源配置。
+2. 在 Test Runner 的 EditMode 运行 [Game.Tests.EditMode](../Assets/_Project/Tests/EditMode/)。`ProjectSetupTests` 检查运行时依赖方向、业务脚本归属、Fusion 代码生成名单和资源校验时的场景隔离。`ForestRouteTests` 覆盖路线与就绪确认。`CombatRulesTests` 覆盖战斗、救援、胜负和预制体引用。
+3. 手动从 Bootstrap 进入 Play Mode，开房后应加载 A，靠近接缝后加载 B，退出时应清回 Bootstrap。使用独立 Player 复测跨进程和弱网，见[网络清单](05-network.md#7-网络测试要求)。上轮故障注入脚本仅用于临时验证包，当前项目没有常驻的多端自动化驱动。
+
+新增功能和修复缺陷时补充回归用例。对象池、背包、存档迁移与自动 PlayMode 测试随对应功能接入。
 
 | 阶段 | 代表性验收 |
 |---|---|
@@ -22,8 +24,8 @@
 - 开发包：Development Build + Deep Profiling（按需）。
 - 发布包：IL2CPP + LTO，关闭日志。
 - 每次里程碑打 Tag。
-- 构建脚本放 `Tools/Build`。
-- 构建前必须通过资源校验。
+- 当前通过 Build Profiles 或 Unity CLI 构建，后续自定义构建脚本放 `Tools/Build`。
+- 构建前必须通过资源校验。菜单和 EditMode 都能触发校验，目前没有自动拦截构建的钩子。
 
 ## 3. CI（可选）
 

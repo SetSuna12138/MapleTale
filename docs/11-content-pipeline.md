@@ -4,6 +4,8 @@
 
 ## 1. Addressables 分组
 
+目前工程有默认本地组和 `Region_Forest`。下表给出扩区时的分组规划。
+
 | 组 | 内容 |
 |---|---|
 | `Shared` | 通用材质、UI、音效、字体 |
@@ -35,7 +37,7 @@
 ## 3. Prefab 规则
 
 - 不跨场景直接引用 Prefab 实例。
-- 动态生成物必须可被 Addressables 加载。
+- 正式动态内容按 Addressables 管理。当前双格原型由 Bootstrap 的 `SessionLauncher` 直接引用玩家、门、靶标和跨格状态四个网络预制体，生成权在主机。B 场景已使用 Addressables。
 - 频繁生成物必须走对象池。
 - Prefab 上不允许 Missing Script。
 - 提交前运行资源校验。
@@ -49,15 +51,16 @@
 
 ## 5. 资源校验
 
-编辑器菜单 `Tools/Project/Validate Assets` 至少检查：
+在非运行状态使用 `Tools/Project/Validate Assets`。检查器读取已保存的 Bootstrap，在预览场景中核对引用，完成后关闭预览。问题逐项写入 Console，工具不会自动保存或改动资源。
 
-- 命名规范。
-- 纹理尺寸/压缩。
-- 缺失引用。
-- Collider 缺失。
-- LOD 配置。
-- Addressables 标记。
-- 材质 Shader 是否正确。
+| 当前检查 | 排查入口 |
+|---|---|
+| 启动顺序、常驻对象、菜单和会话引用、旧移动原型是否误启用 | Build Profiles 的场景列表和 Bootstrap |
+| 起始格索引、房间和接缝参数、下一格路径、重复进入场景列表、分组、标签和随包构建 | 菜单实际引用的路线资产与 Addressables Groups |
+| 四个网络生成引用、玩家重复移动、输入表和八个动作 | SessionLauncher、NetworkPlayer、PlayerInputReader |
+| 丢失脚本、空材质、无效 Shader | `Assets/_Project/Content/Prefabs` 及其子目录 |
+
+实现见 [ProjectAssetValidator](../Assets/_Project/Scripts/Editor/ProjectAssetValidator.cs)。命名、纹理尺寸与压缩、碰撞体、LOD 仍需人工检查。跨格地面和碰撞要在运行时验证。
 
 ## 6. 本地化
 

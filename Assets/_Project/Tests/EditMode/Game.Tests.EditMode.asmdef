@@ -1,7 +1,7 @@
 {
     "name": "Game.Tests.EditMode",
     "rootNamespace": "Game.Tests",
-    "references": ["Game.Network", "Game.World", "Game.Gameplay", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["Game.Network", "Game.World", "Game.Gameplay", "Game.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll", "Fusion.Runtime.dll", "Fusion.Common.dll"],
