@@ -8,6 +8,7 @@
 - **PlayMode**：Bootstrap 启动、场景加载、对象池。
 - **网络**：手动清单（见 [05-network.md](05-network.md) 第 7 节），暂不追求自动化。
 - 每个 Bug 修复尽量补一个测试。
+- `Assets/_Project/Tests/EditMode` 使用已有 Unity Test Framework，在 Test Runner 中运行 `Game.Tests.EditMode`。覆盖规则边界和实际配置引用。跨进程同步、场景切换和弱网仍按网络清单另测。
 
 | 阶段 | 代表性验收 |
 |---|---|

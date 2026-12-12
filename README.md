@@ -1,13 +1,20 @@
 # MapleTale
 
-MapleTale 是一个 2–4 人合作 PvE 动作游戏项目。M0 已归档。下文适用于 M0 测试房间，可容纳 1 名主机和最多 2 名远端玩家。
+MapleTale 是一款 2–4 人合作探索的第三人称 PvE 动作冒险游戏。当前为 [M2 双格灰盒](plan/M2/M2.md)，测试房间可容纳 1 名主机和 3 名客户端。M0、M1 的验收记录保留在 [归档](plan/archive/README.md)。
 
 ## 启动与入房
 
 1. 使用 Unity `6000.6.7f1` 打开项目。在编辑器测试时，只打开 `Assets/_Project/Scenes/Bootstrap.unity` 后进入 Play Mode。
-2. 两端运行同一版本，使用相同的 Photon Fusion 配置和测试 Region `ussc`。需要出独立测试包时，在 Unity 的 **Build Profiles → Scene List** 中启用 `Bootstrap` 和 `Cell_Forest_01`，顺序为 0 和 1。
+2. 首次检出先拉取 Git LFS 资源，在 Fusion 的 PhotonAppSettings 中填入本地 AppId。该资产及其 meta 已排除出 Git。所有端使用相同的 AppId、测试 Region `ussc` 和同版构建。新版玩家及遭遇的网络字段已变化，旧包不可混用。
 3. 主机点击 **Host**，等游戏显示 8 位加入码。客户端输入该码并点击 **Join**，成功时显示 `Joined.`。Fusion 会让客户端跟随主机加载灰盒。
-4. 在游戏中用 **WASD** 移动、鼠标转动视角、**左 Shift** 跑步、**空格** 跳跃。靠近隧道门后按 **E** 开门。
+4. 用 **WASD** 移动，鼠标转动视角，**左 Shift** 跑步，**空格** 跳跃，**Q** 使用技能，**左 Alt** 闪避。靠近隧道门按 **E** 开门。在倒地队友 2 米内按住 **E** 两秒救援。
+5. 沿 +Z 走过隧道进入 B。等待其他端加载时可以掉头。默认击败 A 的靶标后全队仍可探索。全队倒地后主机点击 **Retry**。主机用 `-m1-arena` 启动时可复测旧的全队胜利流程。
+
+## 构建与自动化测试
+
+- 在 Build Profiles 的 Scene List 中只启用 `Bootstrap` 和 `Cell_Forest_01`，顺序为 0 和 1。B 随 Player Build 构建 Addressables，保留 `Region_Forest` 组和 `FusionScenes` 标签。
+- 选中 `Assets/_Project/Content/Config/ForestAB.asset` 配置场景、出生点、接缝和落脚检测。在 Inspector 下方核对房间容量与预取、等待、卸载的 Z 坐标。出生点数量决定房间容量。
+- 在 Unity Test Runner 的 EditMode 中运行 `Game.Tests.EditMode`。联机回归另外用独立进程。给一端加 `-cell-ready-delay 18` 可模拟迟到的就绪确认。
 
 ## 联机复测
 

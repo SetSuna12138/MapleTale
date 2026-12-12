@@ -29,7 +29,7 @@
 | [11-content-pipeline.md](11-content-pipeline.md) | Addressables、配置表、Prefab、版本控制、校验、本地化 | 接资源/做工具 |
 | [12-performance.md](12-performance.md) | 帧预算、性能规则、遥测 | 优化/验收 |
 | [13-coding-standards.md](13-coding-standards.md) | 命名、禁止事项、事件、日志、服务注册 | 写代码 |
-| [14-testing-build.md](14-testing-build.md) | 测试、构建、CI、Steam | 提测/出包 |
+| [14-testing-build.md](14-testing-build.md) | EditMode 回归、联机测试、构建、CI、Steam | 提测/出包 |
 | [references.md](references.md) | 官方文档与工具链接 | 查 API |
 | [CHANGELOG.md](CHANGELOG.md) | 文档变更记录 | 追溯规范变化 |
 
