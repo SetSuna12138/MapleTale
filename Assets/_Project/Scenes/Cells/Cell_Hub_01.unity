@@ -72366,6 +72366,13 @@ Transform:
   - {fileID: 712201041}
   - {fileID: 712201051}
   - {fileID: 712201061}
+  - {fileID: 712201071}
+  - {fileID: 712201081}
+  - {fileID: 712201091}
+  - {fileID: 712201101}
+  - {fileID: 712201111}
+  - {fileID: 712201121}
+  - {fileID: 712201131}
   m_Father: {fileID: 121332679}
 --- !u!1 &712201010
 GameObject:
@@ -72405,6 +72412,7 @@ GameObject:
   m_Component:
   - component: {fileID: 712201021}
   - component: {fileID: 712201022}
+  - component: {fileID: 714501001}
   m_Layer: 0
   m_Name: MP_Elder
   m_TagString: Untagged
@@ -72416,7 +72424,8 @@ Transform:
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
   m_LocalPosition: {x: -4, y: 0.00195, z: 4}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
+  m_Children:
+  - {fileID: 713402003}
   m_Father: {fileID: 712201001}
 --- !u!114 &712201022
 MonoBehaviour:
@@ -72426,8 +72435,8 @@ MonoBehaviour:
   _id: hub.elder
   _label: 村长
   _kind: 1
-  _targetId: 0
-  _iconKey: ""
+  _targetId: 1001
+  _iconKey: Npc
   _showOnMiniMap: 1
 --- !u!1 &712201030
 GameObject:
@@ -72436,6 +72445,7 @@ GameObject:
   m_Component:
   - component: {fileID: 712201031}
   - component: {fileID: 712201032}
+  - component: {fileID: 714501002}
   m_Layer: 0
   m_Name: MP_Market
   m_TagString: Untagged
@@ -72447,7 +72457,8 @@ Transform:
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 11, y: 0.00195, z: -5}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
+  m_Children:
+  - {fileID: 713402005}
   m_Father: {fileID: 712201001}
 --- !u!114 &712201032
 MonoBehaviour:
@@ -72457,8 +72468,8 @@ MonoBehaviour:
   _id: hub.market
   _label: 东市杂货商
   _kind: 2
-  _targetId: 0
-  _iconKey: ""
+  _targetId: 1002
+  _iconKey: Shop
   _showOnMiniMap: 1
 --- !u!1 &712201040
 GameObject:
@@ -72553,10 +72564,945 @@ MonoBehaviour:
   _targetId: 0
   _iconKey: ""
   _showOnMiniMap: 1
+--- !u!1 &712201070
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 712201071}
+  - component: {fileID: 712201072}
+  - component: {fileID: 714501003}
+  m_Layer: 0
+  m_Name: MP_Smith
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &712201071
+Transform:
+  m_GameObject: {fileID: 712201070}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -15, y: 0.00195, z: -9}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 713402007}
+  m_Father: {fileID: 712201001}
+--- !u!114 &712201072
+MonoBehaviour:
+  m_GameObject: {fileID: 712201070}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 93fd927ce2244f11ba2dbda31017d95c, type: 3}
+  _id: hub.smith
+  _label: 铁匠
+  _kind: 2
+  _targetId: 1003
+  _iconKey: Shop
+  _showOnMiniMap: 1
+--- !u!1 &712201080
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 712201081}
+  - component: {fileID: 712201082}
+  - component: {fileID: 714501004}
+  m_Layer: 0
+  m_Name: MP_Mage
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &712201081
+Transform:
+  m_GameObject: {fileID: 712201080}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 10, y: 0.00195, z: 16}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 713402009}
+  m_Father: {fileID: 712201001}
+--- !u!114 &712201082
+MonoBehaviour:
+  m_GameObject: {fileID: 712201080}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 93fd927ce2244f11ba2dbda31017d95c, type: 3}
+  _id: hub.mage
+  _label: 魔法师
+  _kind: 1
+  _targetId: 1004
+  _iconKey: Npc
+  _showOnMiniMap: 1
+--- !u!1 &712201090
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 712201091}
+  - component: {fileID: 712201092}
+  - component: {fileID: 714501005}
+  m_Layer: 0
+  m_Name: MP_Guild
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &712201091
+Transform:
+  m_GameObject: {fileID: 712201090}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: -11, y: 0.00195, z: 16}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 713402011}
+  m_Father: {fileID: 712201001}
+--- !u!114 &712201092
+MonoBehaviour:
+  m_GameObject: {fileID: 712201090}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 93fd927ce2244f11ba2dbda31017d95c, type: 3}
+  _id: hub.guild
+  _label: 公会管理员
+  _kind: 1
+  _targetId: 1005
+  _iconKey: Npc
+  _showOnMiniMap: 1
+--- !u!1 &712201100
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 712201101}
+  - component: {fileID: 712201102}
+  - component: {fileID: 714501006}
+  m_Layer: 0
+  m_Name: MP_Storage
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &712201101
+Transform:
+  m_GameObject: {fileID: 712201100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -8, y: 0.00195, z: -17}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 713402013}
+  m_Father: {fileID: 712201001}
+--- !u!114 &712201102
+MonoBehaviour:
+  m_GameObject: {fileID: 712201100}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 93fd927ce2244f11ba2dbda31017d95c, type: 3}
+  _id: hub.storage
+  _label: 仓库管理员
+  _kind: 1
+  _targetId: 1006
+  _iconKey: Npc
+  _showOnMiniMap: 1
+--- !u!1 &712201110
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 712201111}
+  - component: {fileID: 712201112}
+  - component: {fileID: 714501007}
+  m_Layer: 0
+  m_Name: MP_Guard
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &712201111
+Transform:
+  m_GameObject: {fileID: 712201110}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: -3, y: 0.00195, z: 35}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 713402015}
+  m_Father: {fileID: 712201001}
+--- !u!114 &712201112
+MonoBehaviour:
+  m_GameObject: {fileID: 712201110}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 93fd927ce2244f11ba2dbda31017d95c, type: 3}
+  _id: hub.guard
+  _label: 守卫
+  _kind: 1
+  _targetId: 1007
+  _iconKey: Npc
+  _showOnMiniMap: 1
+--- !u!1 &712201120
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 712201121}
+  - component: {fileID: 712201122}
+  - component: {fileID: 714501008}
+  m_Layer: 0
+  m_Name: MP_Patrol
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &712201121
+Transform:
+  m_GameObject: {fileID: 712201120}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 3, y: 0.04102, z: 118}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 713402017}
+  m_Father: {fileID: 712201001}
+--- !u!114 &712201122
+MonoBehaviour:
+  m_GameObject: {fileID: 712201120}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 93fd927ce2244f11ba2dbda31017d95c, type: 3}
+  _id: hub.patrol
+  _label: 森林巡逻员
+  _kind: 1
+  _targetId: 1008
+  _iconKey: Npc
+  _showOnMiniMap: 1
+--- !u!1 &712201130
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 712201131}
+  - component: {fileID: 712201132}
+  - component: {fileID: 714501009}
+  m_Layer: 0
+  m_Name: MP_Boatman
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &712201131
+Transform:
+  m_GameObject: {fileID: 712201130}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2, y: 0.19728, z: -38}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 713402019}
+  m_Father: {fileID: 712201001}
+--- !u!114 &712201132
+MonoBehaviour:
+  m_GameObject: {fileID: 712201130}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 93fd927ce2244f11ba2dbda31017d95c, type: 3}
+  _id: hub.boatman
+  _label: 船夫
+  _kind: 1
+  _targetId: 1009
+  _iconKey: Npc
+  _showOnMiniMap: 1
+--- !u!114 &714501001
+MonoBehaviour:
+  m_GameObject: {fileID: 712201020}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fcb5b865b5794fb8a8d3112d37d718a1, type: 3}
+--- !u!1001 &713402002
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 712201021}
+    m_Modifications:
+    - target: {fileID: 1622378232313904, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Name
+      value: 村长
+      objectReference: {fileID: 0}
+    - target: {fileID: 4406749274061914, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.98
+      objectReference: {fileID: 0}
+    - target: {fileID: 4406749274061914, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.98
+      objectReference: {fileID: 0}
+    - target: {fileID: 4406749274061914, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.98
+      objectReference: {fileID: 0}
+    - target: {fileID: 95138170599221064, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137793536701180182, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137605170640332584, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137251008048719724, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137513635223296546, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137700809374742798, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137319865627862242, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+--- !u!4 &713402003 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4406749274061914, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+  m_PrefabInstance: {fileID: 713402002}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &714501002
+MonoBehaviour:
+  m_GameObject: {fileID: 712201030}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fcb5b865b5794fb8a8d3112d37d718a1, type: 3}
+--- !u!1001 &713402004
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 712201031}
+    m_Modifications:
+    - target: {fileID: 1815004851576292, guid: e9696aef21cf5ba40974cce03144864e, type: 3}
+      propertyPath: m_Name
+      value: 东市杂货商
+      objectReference: {fileID: 0}
+    - target: {fileID: 4885627820759944, guid: e9696aef21cf5ba40974cce03144864e, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.96
+      objectReference: {fileID: 0}
+    - target: {fileID: 4885627820759944, guid: e9696aef21cf5ba40974cce03144864e, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.96
+      objectReference: {fileID: 0}
+    - target: {fileID: 4885627820759944, guid: e9696aef21cf5ba40974cce03144864e, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.96
+      objectReference: {fileID: 0}
+    - target: {fileID: 95381365118556178, guid: e9696aef21cf5ba40974cce03144864e, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e9696aef21cf5ba40974cce03144864e, type: 3}
+--- !u!4 &713402005 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4885627820759944, guid: e9696aef21cf5ba40974cce03144864e, type: 3}
+  m_PrefabInstance: {fileID: 713402004}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &714501003
+MonoBehaviour:
+  m_GameObject: {fileID: 712201070}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fcb5b865b5794fb8a8d3112d37d718a1, type: 3}
+--- !u!1001 &713402006
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 712201071}
+    m_Modifications:
+    - target: {fileID: 1429419887474910, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_Name
+      value: 铁匠
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.07
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.07
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.07
+      objectReference: {fileID: 0}
+    - target: {fileID: 95432009455932990, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137284865163383720, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137160243704819076, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+--- !u!4 &713402007 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+  m_PrefabInstance: {fileID: 713402006}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &714501004
+MonoBehaviour:
+  m_GameObject: {fileID: 712201080}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fcb5b865b5794fb8a8d3112d37d718a1, type: 3}
+--- !u!1001 &713402008
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 712201081}
+    m_Modifications:
+    - target: {fileID: 1965107420363712, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_Name
+      value: 魔法师
+      objectReference: {fileID: 0}
+    - target: {fileID: 4393496376346426, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4393496376346426, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4393496376346426, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 95664687578323722, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137277096065806934, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137599405027221170, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137832378194896628, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137279555018399614, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137243164597954194, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137813346225370568, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+--- !u!4 &713402009 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4393496376346426, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+  m_PrefabInstance: {fileID: 713402008}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &714501005
+MonoBehaviour:
+  m_GameObject: {fileID: 712201090}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fcb5b865b5794fb8a8d3112d37d718a1, type: 3}
+--- !u!1001 &713402010
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 712201091}
+    m_Modifications:
+    - target: {fileID: 1082034268796750, guid: 29855e4a0c37747448a3fe54db331aec, type: 3}
+      propertyPath: m_Name
+      value: 公会管理员
+      objectReference: {fileID: 0}
+    - target: {fileID: 4008829458874630, guid: 29855e4a0c37747448a3fe54db331aec, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 4008829458874630, guid: 29855e4a0c37747448a3fe54db331aec, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 4008829458874630, guid: 29855e4a0c37747448a3fe54db331aec, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 95979636823268584, guid: 29855e4a0c37747448a3fe54db331aec, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137442662328602948, guid: 29855e4a0c37747448a3fe54db331aec, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137504422035953358, guid: 29855e4a0c37747448a3fe54db331aec, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137345094619843838, guid: 29855e4a0c37747448a3fe54db331aec, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137076540493881392, guid: 29855e4a0c37747448a3fe54db331aec, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 29855e4a0c37747448a3fe54db331aec, type: 3}
+--- !u!4 &713402011 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4008829458874630, guid: 29855e4a0c37747448a3fe54db331aec, type: 3}
+  m_PrefabInstance: {fileID: 713402010}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &714501006
+MonoBehaviour:
+  m_GameObject: {fileID: 712201100}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fcb5b865b5794fb8a8d3112d37d718a1, type: 3}
+--- !u!1001 &713402012
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 712201101}
+    m_Modifications:
+    - target: {fileID: 1622378232313904, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Name
+      value: 仓库管理员
+      objectReference: {fileID: 0}
+    - target: {fileID: 4406749274061914, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4406749274061914, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4406749274061914, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 95138170599221064, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137083764472198504, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137793536701180182, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137605170640332584, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137251008048719724, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137513635223296546, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137700809374742798, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137319865627862242, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137180404605107734, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+--- !u!4 &713402013 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4406749274061914, guid: f50a68efcef03a246b5ec7635f125d3d, type: 3}
+  m_PrefabInstance: {fileID: 713402012}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &714501007
+MonoBehaviour:
+  m_GameObject: {fileID: 712201110}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fcb5b865b5794fb8a8d3112d37d718a1, type: 3}
+--- !u!1001 &713402014
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 712201111}
+    m_Modifications:
+    - target: {fileID: 1429419887474910, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_Name
+      value: 守卫
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 95432009455932990, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+--- !u!4 &713402015 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+  m_PrefabInstance: {fileID: 713402014}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &714501008
+MonoBehaviour:
+  m_GameObject: {fileID: 712201120}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fcb5b865b5794fb8a8d3112d37d718a1, type: 3}
+--- !u!1001 &713402016
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 712201121}
+    m_Modifications:
+    - target: {fileID: 1965107420363712, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_Name
+      value: 森林巡逻员
+      objectReference: {fileID: 0}
+    - target: {fileID: 4393496376346426, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.02
+      objectReference: {fileID: 0}
+    - target: {fileID: 4393496376346426, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.02
+      objectReference: {fileID: 0}
+    - target: {fileID: 4393496376346426, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.02
+      objectReference: {fileID: 0}
+    - target: {fileID: 95664687578323722, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137274823478246748, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137599405027221170, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+--- !u!4 &713402017 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4393496376346426, guid: b8b1f673afe204743824d4094dc4d7ca, type: 3}
+  m_PrefabInstance: {fileID: 713402016}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &714501009
+MonoBehaviour:
+  m_GameObject: {fileID: 712201130}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fcb5b865b5794fb8a8d3112d37d718a1, type: 3}
+--- !u!1001 &713402018
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 712201131}
+    m_Modifications:
+    - target: {fileID: 1482964356427942, guid: 0c76e34a76c36394d97845b0df033905, type: 3}
+      propertyPath: m_Name
+      value: 船夫
+      objectReference: {fileID: 0}
+    - target: {fileID: 4565319668829716, guid: 0c76e34a76c36394d97845b0df033905, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 4565319668829716, guid: 0c76e34a76c36394d97845b0df033905, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 4565319668829716, guid: 0c76e34a76c36394d97845b0df033905, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 95507706189634204, guid: 0c76e34a76c36394d97845b0df033905, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 137808492811381622, guid: 0c76e34a76c36394d97845b0df033905, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0c76e34a76c36394d97845b0df033905, type: 3}
+--- !u!4 &713402019 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4565319668829716, guid: 0c76e34a76c36394d97845b0df033905, type: 3}
+  m_PrefabInstance: {fileID: 713402018}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &717400010
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 717400011}
+  - component: {fileID: 717400012}
+  - component: {fileID: 717400013}
+  m_Layer: 0
+  m_Name: MP_hub.patrol
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &717400011
+Transform:
+  m_GameObject: {fileID: 717400010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 2, y: 0.00195, z: 35}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 717400015}
+  m_Father: {fileID: 0}
+--- !u!114 &717400012
+MonoBehaviour:
+  m_GameObject: {fileID: 717400010}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 93fd927ce2244f11ba2dbda31017d95c, type: 3}
+  _id: hub.patrol
+  _label: 巡防卫兵
+  _kind: 1
+  _targetId: 1010
+  _iconKey: Npc
+  _showOnMiniMap: 1
+--- !u!114 &717400013
+MonoBehaviour:
+  m_GameObject: {fileID: 717400010}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fcb5b865b5794fb8a8d3112d37d718a1, type: 3}
+--- !u!1001 &717400014
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 717400011}
+    m_Modifications:
+    - target: {fileID: 1429419887474910, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_Name
+      value: 巡防卫兵
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 95432009455932990, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+--- !u!4 &717400015 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+  m_PrefabInstance: {fileID: 717400014}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &717400020
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 717400021}
+  - component: {fileID: 717400022}
+  - component: {fileID: 717400023}
+  m_Layer: 0
+  m_Name: MP_hub.captain
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &717400021
+Transform:
+  m_GameObject: {fileID: 717400020}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: -3, y: 0.00195, z: 40}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 717400025}
+  m_Father: {fileID: 0}
+--- !u!114 &717400022
+MonoBehaviour:
+  m_GameObject: {fileID: 717400020}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 93fd927ce2244f11ba2dbda31017d95c, type: 3}
+  _id: hub.captain
+  _label: 守卫队长
+  _kind: 1
+  _targetId: 1011
+  _iconKey: Npc
+  _showOnMiniMap: 1
+--- !u!114 &717400023
+MonoBehaviour:
+  m_GameObject: {fileID: 717400020}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fcb5b865b5794fb8a8d3112d37d718a1, type: 3}
+--- !u!1001 &717400024
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 717400021}
+    m_Modifications:
+    - target: {fileID: 1429419887474910, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_Name
+      value: 守卫队长
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 95432009455932990, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+--- !u!4 &717400025 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+  m_PrefabInstance: {fileID: 717400024}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &717400040
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 717400041}
+  - component: {fileID: 717400042}
+  m_Layer: 0
+  m_Name: Monster Spawn Zone 102
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &717400041
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 717400040}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 78}
+  m_LocalScale: {x: 10, y: 50, z: 10}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &717400042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 717400040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 759f399137bf424cad90e13168933d8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Combat.MonsterSpawnZone
+  _zoneId: 102
+  _requiredQuest: 8
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 717400011}
+  - {fileID: 717400021}
+  - {fileID: 717400041}
   - {fileID: 1895448101}
   - {fileID: 1781889692}
   - {fileID: 1882132422}

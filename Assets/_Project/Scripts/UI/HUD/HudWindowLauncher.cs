@@ -17,12 +17,18 @@ namespace Game.UI
         private int _generation;
         private bool _loading;
 
+        protected virtual string BadgeKey => null;
         protected abstract string Address { get; }
         protected abstract void AttachView(GameObject instance);
 
-        protected void Awake() => WindowButton.Bind(_entry.transform, Open);
+        protected void Awake()
+        {
+            if (_entry != null) WindowButton.Bind(_entry.transform, Open);
+            if (BadgeKey != null)
+                RedDotView.Attach(_entry.transform, Services.Get<IRedDotService>().Register(BadgeKey));
+        }
 
-        protected void OnDisable()
+        protected virtual void OnDisable()
         {
             _generation++;
             _loading = false;
@@ -34,7 +40,7 @@ namespace Game.UI
             }
         }
 
-        private async void Open()
+        internal async void Open()
         {
             if (_loading || !Services.TryGet<Game.Core.Config.IConfigService>(out var config) || !config.IsReady ||
                 !Services.Get<IInputContextStack>().IsAllowed(InputCapability.Shortcut))

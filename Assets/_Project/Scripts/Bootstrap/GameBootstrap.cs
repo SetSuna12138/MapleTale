@@ -13,6 +13,8 @@ namespace Game.Bootstrap
     [DefaultExecutionOrder(-1000)]
     public sealed class GameBootstrap : MonoBehaviour
     {
+        private BestiaryRedDotProvider _bookDots;
+
         private void Awake()
         {
             DontDestroyOnLoad(gameObject);
@@ -23,6 +25,23 @@ namespace Game.Bootstrap
 
             Services.Register<IInputContextStack>(new InputContextStack());
             Services.Register(new Game.Gameplay.LocalPlayerAnchor());
+            Services.Register(new Game.Gameplay.Combat.BestiaryProgress(
+                id => UnityEngine.PlayerPrefs.GetInt("MapleTale.Bestiary.v1." + id, 0),
+                (id, stage) =>
+                {
+                    UnityEngine.PlayerPrefs.SetInt("MapleTale.Bestiary.v1." + id, stage);
+                    UnityEngine.PlayerPrefs.Save();
+                },
+                id => UnityEngine.PlayerPrefs.GetInt("MapleTale.Bestiary.Viewed.v1." + id, 0),
+                (id, stage) =>
+                {
+                    UnityEngine.PlayerPrefs.SetInt("MapleTale.Bestiary.Viewed.v1." + id, stage);
+                    UnityEngine.PlayerPrefs.Save();
+                }));
+            var dots = new RedDotService();
+            Services.Register<IRedDotService>(dots);
+            _bookDots = new BestiaryRedDotProvider(dots, Services.Get<Game.Gameplay.Combat.BestiaryProgress>());
+            Services.Register(new Game.Gameplay.Interaction.NpcInteractions());
             Services.Register<IMapPointRegistry>(new Game.World.MapPointRegistry());
             Services.Register<IUIStack>(new UIStack());
             gameObject.AddComponent<UIInputRouter>();
@@ -48,6 +67,7 @@ namespace Game.Bootstrap
 
         private void OnDestroy()
         {
+            _bookDots?.Dispose();
             Services.Clear();
         }
     }

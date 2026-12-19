@@ -2027,6 +2027,7 @@ Transform:
   - {fileID: 1849388765}
   - {fileID: 1721972394}
   - {fileID: 1553748705}
+  - {fileID: 712206011}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &137949561
@@ -34182,9 +34183,117 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Combat.MonsterSpawnZone
   _zoneId: 201
+--- !u!1 &712206010
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 712206011}
+  - component: {fileID: 712206012}
+  m_Layer: 0
+  m_Name: MP_GroveLanding
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &712206011
+Transform:
+  m_GameObject: {fileID: 712206010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 31.12, z: 341}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 134640778}
+--- !u!114 &712206012
+MonoBehaviour:
+  m_GameObject: {fileID: 712206010}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 93fd927ce2244f11ba2dbda31017d95c, type: 3}
+  _id: forest01.landing
+  _label: 巨树平台
+  _kind: 0
+  _targetId: 0
+  _iconKey: ""
+  _showOnMiniMap: 1
+--- !u!1 &717400030
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 717400031}
+  - component: {fileID: 717400032}
+  - component: {fileID: 717400033}
+  m_Layer: 0
+  m_Name: MP_forest01.envoy
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &717400031
+Transform:
+  m_GameObject: {fileID: 717400030}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 1.5, y: 31.12, z: 341}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 717400035}
+  m_Father: {fileID: 0}
+--- !u!114 &717400032
+MonoBehaviour:
+  m_GameObject: {fileID: 717400030}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 93fd927ce2244f11ba2dbda31017d95c, type: 3}
+  _id: forest01.envoy
+  _label: 森林城联络员
+  _kind: 1
+  _targetId: 1012
+  _iconKey: Npc
+  _showOnMiniMap: 1
+--- !u!114 &717400033
+MonoBehaviour:
+  m_GameObject: {fileID: 717400030}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fcb5b865b5794fb8a8d3112d37d718a1, type: 3}
+--- !u!1001 &717400034
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 717400031}
+    m_Modifications:
+    - target: {fileID: 1429419887474910, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_Name
+      value: 森林城联络员
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 95432009455932990, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+--- !u!4 &717400035 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4439735364738112, guid: c1a6213308e9d2a44bce4d03a2b8b6b4, type: 3}
+  m_PrefabInstance: {fileID: 717400034}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 717400031}
   - {fileID: 1895448101}
   - {fileID: 134640778}

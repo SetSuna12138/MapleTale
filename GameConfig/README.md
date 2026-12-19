@@ -76,3 +76,74 @@ MoveSpeed 单位为米/秒，AggroRadius 和 LeashRadius 单位为米，脱战�
 ## 刷新表
 
 版本 12 增加 Datas/Combat/Spawn.xlsx。Id 为行主键，ZoneId 匹配场景中 MonsterSpawnZone 的编号，Name 为区域说明，EnemyId 关联 Enemy.xlsx，Count 为目标数量，Spacing 为最小出生点间距，SafeRadius 为玩家避让距离，单位米。每个区域实例最多 32 只。重生时间沿用 Enemy.xlsx 的 RespawnSeconds。
+
+## NPC 配置
+
+Datas/Character/Npc.xlsx 从第 4 行录入。Id 全局唯一，Name 为显示名称，Type 为功能键（见下表），ModelId 为 0 时未绑定模型。SceneId 使用 Unity 场景名，不含扩展名。Position 以英文逗号分隔世界坐标 X,Y,Z，Rotation 为绕 Y 轴的角度，MiniMapIcon 为图标键，InteractionRange 为正数，单位米。
+主城九个点位见下表。场景中的 MapPoint.TargetId 对应 NPC 编号，MapPoint.Id 保持独立。坐标为录入时的快照，后续移动点位要同步修改表格。保存后执行 Export.bat，再构建 Addressables。通过 IConfigService.Tables.TbNpc.GetOrDefault(id) 查询。
+
+| ID | 区域 | NPC | Type | MapPoint | 规划功能 |
+|---|---|---|---|---|---|
+|1001|中央广场|村长|Quest|hub.elder|主线任务、新手引导|
+|1002|商业街|东市杂货商|Shop|hub.market|药水、消耗品|
+|1003|铁匠铺|铁匠|Blacksmith|hub.smith|装备购买、强化（预留）|
+|1004|魔法屋|魔法师|SkillTrainer|hub.mage|技能学习|
+|1005|公会大厅|公会管理员|Guild|hub.guild|公会管理|
+|1006|住宅区|仓库管理员|Storage|hub.storage|物品存储|
+|1007|村口|守卫|SideQuest|hub.guard|支线任务|
+|1008|北侧山谷入口|森林巡逻员|Guide|hub.patrol|森林区域引导|
+|1009|南侧码头|船夫|Transport|hub.boatman|后续地图传送|
+
+配置版本 14 增加 Title（头顶功能称号）和 Greeting（交谈内容）。ModelId 1 至 9 按 NPC 1001 至 1009 顺序记录外观方案。模型为各 MapPoint 的场景预制体实例，部件开关和缩放保存在实例覆盖中，改 ModelId 本身不会替换模型。更换模型时同步维护编号与实例。
+
+## 对话配置（版本 18）
+
+Npc.xlsx 保留 Title，以 DialogueId 取代 Greeting。旧问候已迁入 Datas/Dialogue/Localization.xlsx。所有编号从 1 开始。
+1. Localization.xlsx 的 ZhCN 必填。系统语言为英文且 En 不为空时显示英文，其他情况回退中文。NPC 名称、称号与窗口固定按钮仍用中文。
+2. Dialogue.xlsx 的 SpeakerId 指向 NPC，TextId 指向本地化行。无可用选项时 NextId 指向下一句，填 0 结束。VoiceId 填 0 表示无语音。
+3. DialogueOption.xlsx 按表格顺序显示每个 NodeId 的选项，最多三项。Action 与 Condition 可用组合为 Next / Always、Close / Always、Backpack / HasBackpack、Character / HasCharacter。Next 和任务事件需要填写目标节点 NextId，其余填 0。任务条件见下文。
+4. Audio.xlsx 的 Address 填项目中实际 AudioClip 的 Addressables 地址，Volume 取 0 至 1。当前无配音，保留空表。新增录音需自行登记音频地址，不给音频添加 GameConfig 标签。
+5. 修改后运行 Export.bat -Check 校验，再执行 Export.bat 导出，打包前重建 Addressables。主城对话仍是客户端本地引导，没有交易或任务结算。
+
+## NPC 对话节点编辑器（Windows）
+
+Unity 菜单 Tools → Project → Dialogue Editor。选择 NPC，点节点卡片编辑中英文、说话人和语音 ID。共享文本只想改一处时先拆成独立文本。点击连线按钮后选目标卡片，或用「＋ 节点」创建并连接，Esc 取消。每个节点最多三个选项。支持跳转、结束、打开背包、打开角色栏和任务事件。
+
+编辑前关闭占用表格的 Excel。退出播放模式后点「校验」和「保存 Excel 并导表」。写回 Dialogue、DialogueOption、Localization，NPC 入口和音频资源仍在 Npc、Audio 表维护。保存会备份到 GameConfig/Backups/Dialogue 并调用 Export.ps1。导表失败会还原工作簿。外部修改后需重新读取，这会丢弃窗口中的未保存改动。脚本重编译前请先保存。
+
+## 对话任务（版本 18）
+
+在 Datas/Dialogue/Quest.xlsx 配置任务。Id 取 1–32，每个任务占用玩家网络状态的两位。Name 为编辑器名称，AcceptNpc、SubmitNpc、RewardNpc 对应接取、提交、领奖的 NPC 编号。ItemId 和 Count 指定一种物品及数量。改表后重新读取编辑器并导表，奖励提示文案需同步调整。
+
+为选项选择事件和关联任务，再连接成功后的节点。事件必须由任务表指定的 NPC 说出并在该 NPC 身边触发。
+
+| Action | Condition | 成功后 |
+| --- | --- | --- |
+| AcceptQuest | Available | 进行中 |
+| SubmitQuest | Active | 已提交 |
+| ClaimQuest | Submitted | 发奖并标为已领取 |
+
+普通 Next 可选 Always、Available、Active、Submitted、Rewarded，后四种需填 QuestId。无任务关联时 QuestId 为 0。无可见选项时走节点的 NextId。任务状态保存在 NetworkPlayerInventory 上，随玩家网络对象销毁而清除。主机核对行动状态、交互距离、任务阶段与背包容量。只在选择事件时发请求，不在每帧扫描任务。
+
+
+任务栏默认按可领奖、进行中、可接取的顺序选择追踪目标。点击未完成任务可指定追踪目标。黄色 ! 表示可接取，? 表示可提交或领奖。远处仅保留追踪目标的边缘标记，坐标取自 Npc.xlsx。收起面板不影响追踪。Tools → Project → Validate Quest Rules 可检查阶段切换、目标与地图边缘投影。
+
+## 任务目标配置
+
+每条任务一个目标。接取后才开始累计，达到 Required 后切回 SubmitNpc。对话节点的 SubmitQuest 选项自动检查完成度。主机复核进度和 NPC 距离，达标与提交是两个独立步骤。
+
+| Objective | TargetId | Required | X、Z、Radius |
+| --- | --- | --- | --- |
+| Talk | NPC 编号 | 1 | 留 0，按 F 交谈时验证距离 |
+| Kill | 怪物编号 | 击杀数 | X、Z 为小地图引导点，击杀归属沿用经验奖励 |
+| Collect | 物品编号 | 累计拾取数 | X、Z 为引导点，只计成功拾取的地面掉落，不扣物品 |
+| Reach | 0 | 1 | 世界坐标 X、Z 和水平半径（米），进入圆内即完成 |
+
+
+## 第一章 · 雾起北谷
+
+Quest.xlsx 的 PreviousId 为 0 时可直接接取，其他任务要求前置任务已领取奖励。导出时检查循环和缺失引用。客户端根据进度选择对话入口，主机独立校验前置条件。配置时每条任务各保留一个 AcceptQuest、SubmitQuest、ClaimQuest 选项，所属节点决定开场对白。同一个 NPC 发放的后续任务可以把领奖后的节点连接到下一任务入口。
+
+主线依次为 1 初到枫木村 → 5 铁砧旁的一课 → 6 北门报到 → 2 第一课 → 7 第二课 → 8 断桩的元凶 → 9 无声的森林 → 10 送往森林城的急信。完成后开放公会和船夫支线。接取第 8 号任务后，主机允许在 102 区首次生成裂角兽，后续复活沿用怪物配置。怪物由房间共享，击杀只记给最后一击玩家。任务进度随玩家网络对象销毁清空。
+
+联机验收时分别检查不同玩家的任务解锁、草地战斗、地面拾取、北谷首领刷新以及跨区后森林城联络员的头顶标记和 F 交互。联络员位于 Cell_Forest_01 的巨树平台。毒雾上桥和桥下巨兽是对话线索，未增加动态毒雾伤害或第二场首领战。

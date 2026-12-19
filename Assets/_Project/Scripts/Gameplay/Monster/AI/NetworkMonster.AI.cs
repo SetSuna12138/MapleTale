@@ -23,6 +23,7 @@ namespace Game.Gameplay.Combat
             Position = transform.position;
             _brain = null;
             if (_enemy.Rank == "训练") return;
+            _navigation = NavigationService.For(Runner.SceneManager as Game.Network.CellSceneManager);
             _home = Position;
             _brain = new MonsterBrain(Mathf.CeilToInt(_enemy.IdleSeconds * Runner.TickRate),
                 _attack.WindupTicks, _attack.CooldownTicks,
@@ -33,6 +34,7 @@ namespace Game.Gameplay.Combat
         {
             StopAttacks();
             _brain.Reset();
+            ClearRoute();
             _victim = null;
             _blocked = _patrolIndex = 0;
             Position = _home;
@@ -74,6 +76,7 @@ namespace Game.Gameplay.Combat
             bool inReach = _victim != null && Distance(Position, _victim.transform.position) <= _attack.Radius &&
                 Mathf.Abs(_victim.transform.position.y - Position.y) < 1.5f && Visible(_victim);
             _brain.Tick(_victim != null, inReach, _enemy.MoveSpeed > 0 && _enemy.PatrolRadius > 0);
+            if (_brain.State == MonsterState.Attack && _routing) ClearRoute();
             if (_brain.Strike) DealDamage(_victim);
 
             if (_brain.State != MonsterState.Attack) AttackWarning = default;
@@ -92,8 +95,8 @@ namespace Game.Gameplay.Combat
                         _brain.PatrolComplete();
                     break;
                 case MonsterState.Chase:
-                    if (inReach || Move(_victim.transform.position, 1f)) _blocked = 0;
-                    else if (++_blocked >= Runner.TickRate * 2)
+                    if (inReach) { ClearRoute(); _blocked = 0; }
+                    else if (BlockedForTwoSeconds(_victim.transform.position, 1f))
                     {
                         _victim = null;
                         _brain.Disengage();
@@ -102,7 +105,7 @@ namespace Game.Gameplay.Combat
                     break;
                 case MonsterState.Return:
                     if (State != MonsterState.Return) _blocked = 0;
-                    if (Distance(Position, _home) < 0.05f || ReturnBlocked())
+                    if (Distance(Position, _home) < 0.05f || BlockedForTwoSeconds(_home, 1.4f))
                     {
                         StartRound();
                         return;
@@ -112,9 +115,11 @@ namespace Game.Gameplay.Combat
             State = _brain.State;
         }
 
-        private bool ReturnBlocked()
+        private bool BlockedForTwoSeconds(Vector3 destination, float scale)
         {
-            if (!Move(_home, 1.4f)) return ++_blocked >= Runner.TickRate * 2;
+            Vector3 before = Position;
+            Move(destination, scale);
+            if (Position == before) return ++_blocked >= Runner.TickRate * 2;
             _blocked = 0;
             return false;
         }

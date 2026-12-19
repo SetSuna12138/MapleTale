@@ -27,6 +27,15 @@ namespace Game.UI
         private bool _interactable;
         private bool _blocks;
 
+        private bool _dismissible;
+
+        internal void ConfigureDialogue()
+        {
+            _layer = UILayer.Popup;
+            _policy = Policy.Modal;
+            _dismissible = true;
+        }
+
         internal void ConfigureInventory()
         {
             _layer = UILayer.Window;
@@ -55,7 +64,7 @@ namespace Game.UI
 
             _context = _input.Push(_policy == Policy.Inventory
                 ? UIInputContexts.Inventory(Cancel)
-                : UIInputContexts.Modal(_backToTitle != null ? Cancel : null));
+                : UIInputContexts.Modal(_dismissible || _backToTitle != null ? Cancel : null));
         }
 
         private bool Cancel()

@@ -1,0 +1,206 @@
+[
+  {
+    "Id": 1001,
+    "Name": "村长",
+    "Type": "Quest",
+    "ModelId": 1,
+    "SceneId": "Cell_Hub_01",
+    "Position": {
+      "X": -4,
+      "Y": 0.00195,
+      "Z": 4
+    },
+    "Rotation": 180,
+    "MiniMapIcon": "Npc",
+    "InteractionRange": 2.5,
+    "Title": "主线任务 · 新手引导",
+    "DialogueId": 10010
+  },
+  {
+    "Id": 1002,
+    "Name": "东市杂货商",
+    "Type": "Shop",
+    "ModelId": 2,
+    "SceneId": "Cell_Hub_01",
+    "Position": {
+      "X": 11,
+      "Y": 0.00195,
+      "Z": -5
+    },
+    "Rotation": 270,
+    "MiniMapIcon": "Shop",
+    "InteractionRange": 2.5,
+    "Title": "药水 · 消耗品",
+    "DialogueId": 10020
+  },
+  {
+    "Id": 1003,
+    "Name": "铁匠",
+    "Type": "Blacksmith",
+    "ModelId": 3,
+    "SceneId": "Cell_Hub_01",
+    "Position": {
+      "X": -15,
+      "Y": 0.00195,
+      "Z": -9
+    },
+    "Rotation": 90,
+    "MiniMapIcon": "Shop",
+    "InteractionRange": 2.5,
+    "Title": "装备锻造",
+    "DialogueId": 10030
+  },
+  {
+    "Id": 1004,
+    "Name": "魔法师",
+    "Type": "SkillTrainer",
+    "ModelId": 4,
+    "SceneId": "Cell_Hub_01",
+    "Position": {
+      "X": 10,
+      "Y": 0.00195,
+      "Z": 16
+    },
+    "Rotation": 180,
+    "MiniMapIcon": "Npc",
+    "InteractionRange": 2.5,
+    "Title": "技能学习",
+    "DialogueId": 10040
+  },
+  {
+    "Id": 1005,
+    "Name": "公会管理员",
+    "Type": "Guild",
+    "ModelId": 5,
+    "SceneId": "Cell_Hub_01",
+    "Position": {
+      "X": -11,
+      "Y": 0.00195,
+      "Z": 16
+    },
+    "Rotation": 180,
+    "MiniMapIcon": "Npc",
+    "InteractionRange": 2.5,
+    "Title": "公会事务",
+    "DialogueId": 10050
+  },
+  {
+    "Id": 1006,
+    "Name": "仓库管理员",
+    "Type": "Storage",
+    "ModelId": 6,
+    "SceneId": "Cell_Hub_01",
+    "Position": {
+      "X": -8,
+      "Y": 0.00195,
+      "Z": -17
+    },
+    "Rotation": 0,
+    "MiniMapIcon": "Npc",
+    "InteractionRange": 2.5,
+    "Title": "物品存储",
+    "DialogueId": 10060
+  },
+  {
+    "Id": 1007,
+    "Name": "守卫",
+    "Type": "SideQuest",
+    "ModelId": 7,
+    "SceneId": "Cell_Hub_01",
+    "Position": {
+      "X": -3,
+      "Y": 0.00195,
+      "Z": 35
+    },
+    "Rotation": 180,
+    "MiniMapIcon": "Npc",
+    "InteractionRange": 2.5,
+    "Title": "北门训练",
+    "DialogueId": 10070
+  },
+  {
+    "Id": 1008,
+    "Name": "森林巡逻员",
+    "Type": "Guide",
+    "ModelId": 8,
+    "SceneId": "Cell_Hub_01",
+    "Position": {
+      "X": 3,
+      "Y": 0.04102,
+      "Z": 118
+    },
+    "Rotation": 90,
+    "MiniMapIcon": "Npc",
+    "InteractionRange": 2.5,
+    "Title": "森林向导",
+    "DialogueId": 10080
+  },
+  {
+    "Id": 1009,
+    "Name": "船夫",
+    "Type": "Transport",
+    "ModelId": 9,
+    "SceneId": "Cell_Hub_01",
+    "Position": {
+      "X": 2,
+      "Y": 0.19728,
+      "Z": -38
+    },
+    "Rotation": 0,
+    "MiniMapIcon": "Npc",
+    "InteractionRange": 2.5,
+    "Title": "码头 · 远航",
+    "DialogueId": 10090
+  },
+  {
+    "Id": 1010,
+    "Name": "巡防卫兵",
+    "Type": "Quest",
+    "ModelId": 7,
+    "SceneId": "Cell_Hub_01",
+    "Position": {
+      "X": 2,
+      "Y": 0.00195,
+      "Z": 35
+    },
+    "Rotation": 180,
+    "MiniMapIcon": "Npc",
+    "InteractionRange": 2.5,
+    "Title": "战斗训练 · 技能与拾取",
+    "DialogueId": 10100
+  },
+  {
+    "Id": 1011,
+    "Name": "守卫队长",
+    "Type": "Quest",
+    "ModelId": 7,
+    "SceneId": "Cell_Hub_01",
+    "Position": {
+      "X": -3,
+      "Y": 0.00195,
+      "Z": 40
+    },
+    "Rotation": 180,
+    "MiniMapIcon": "Npc",
+    "InteractionRange": 2.5,
+    "Title": "北门防务",
+    "DialogueId": 10110
+  },
+  {
+    "Id": 1012,
+    "Name": "森林城联络员",
+    "Type": "Quest",
+    "ModelId": 7,
+    "SceneId": "Cell_Forest_01",
+    "Position": {
+      "X": 1.5,
+      "Y": 31.12,
+      "Z": 341
+    },
+    "Rotation": 180,
+    "MiniMapIcon": "Npc",
+    "InteractionRange": 2.5,
+    "Title": "森林城 · 驻桥信使",
+    "DialogueId": 10120
+  }
+]

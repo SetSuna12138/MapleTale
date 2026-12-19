@@ -2,6 +2,7 @@ using Fusion;
 using Game.Core;
 using Game.Gameplay.Attributes;
 using Game.Network;
+using Game.Gameplay.Dialogue;
 using UnityEngine;
 
 namespace Game.Gameplay.Player
@@ -43,6 +44,58 @@ namespace Game.Gameplay.Player
 
         private LocalPlayerAnchor _localAnchor;
 
+        private PathFollower _follower;
+        private NetworkPlayerInventory _quests;
+        private int _questId;
+        private QuestStage _stage;
+        private bool _doingObjective;
+
+        public string NavigationMessage => _follower?.Message;
+        public int NavigatingQuest => _follower != null && _follower.Active ? _questId : 0;
+
+        public void CancelNavigation() => _follower?.Stop();
+
+        public int NavigationPointCount => _follower?.RemainingCount ?? 0;
+        public Vector3 NavigationPoint(int index) => _follower.RemainingPoint(index);
+
+        public bool IsNavigating => _follower != null && _follower.Active;
+        public Vector3 NavigationTarget => IsNavigating ? _follower.Target : transform.position;
+
+        public bool NavigateToMap(Vector2 point)
+        {
+            if (_follower == null || !_health.CanAct || !_reader.Allows(InputCapability.Move)) return false;
+            _questId = 0;
+            _doingObjective = false;
+            _follower.Start(new Vector3(point.x, transform.position.y, point.y), .6f, false, true);
+            return true;
+        }
+
+        public bool NavigateToQuest(int id)
+        {
+            if (_follower == null || !_health.CanAct || !_quests || !_quests.QuestReady ||
+                !_reader.Allows(InputCapability.Move)) return false;
+            var tables = Services.Get<Game.Core.Config.IConfigService>().Tables;
+            var q = tables.TbQuest.GetOrDefault(id);
+            if (q is null || !QuestRules.Unlocked(_quests.QuestStates, q.PreviousId)) return false;
+            var stage = QuestRules.Read(_quests.QuestStates, id);
+            if (stage == QuestStage.Rewarded) return false;
+            _questId = id;
+            _stage = stage;
+            _doingObjective = stage == QuestStage.Active && !_quests.CanSubmit(id);
+            if (_doingObjective && q.Objective != "Talk")
+            {
+                float range = q.Objective == "Reach" ? q.Radius * .85f : 2f;
+                _follower.Start(new Vector3(q.X, 0, q.Z), range, false);
+                return true;
+            }
+            int npcId = _doingObjective ? q.TargetId :
+                QuestRules.Target(stage, q.AcceptNpc, q.SubmitNpc, q.RewardNpc);
+            var npc = tables.TbNpc.Get(npcId);
+            var p = npc.Position;
+            _follower.Start(new Vector3(p.X, p.Y, p.Z), npc.InteractionRange * .8f, true);
+            return true;
+        }
+
         public override void Spawned()
         {
             _motor = GetComponent<NetworkCharacterController>();
@@ -69,6 +122,8 @@ namespace Game.Gameplay.Player
             _localAnchor?.Bind(transform);
             Services.TryGet(out _stats);
 
+            _quests = GetComponent<NetworkPlayerInventory>();
+            if (_cells) _follower = new PathFollower(_cells, _controller);
             _reader = GetComponent<PlayerInputReader>();
             _reader.OnCapabilitiesChanged += DiscardBlockedPresses;
             _reader.enabled = true;
@@ -119,6 +174,19 @@ namespace Game.Gameplay.Player
             var right = Vector3.Cross(Vector3.up, forward);
             var stick = _reader.Move;
             var direction = Vector3.ClampMagnitude(forward * stick.y + right * stick.x, 1f);
+
+            if (_follower != null && _follower.Active)
+            {
+                bool action = _submitted.JumpSequence != _jumpSequence || _submitted.DodgeSequence != _dodgeSequence ||
+                    _submitted.AttackSequence != _attackSequence || _submitted.SkillSequence != _skillSequence ||
+                    _submitted.SlamSequence != _slamSequence || _reader.InteractHeld;
+                if (_questId != 0 && (!_quests.QuestReady || QuestRules.Read(_quests.QuestStates, _questId) != _stage ||
+                    (_doingObjective && _quests.CanSubmit(_questId))))
+                    _follower.Stop("任务进度已更新");
+                else
+                    direction = MovementArbiter.Resolve(direction, _health.CanAct && _reader.Allows(InputCapability.Move),
+                        action, _follower, runner.GetPhysicsScene(), transform.position);
+            }
 
             _submitted = new PlayerTickInput
             {
@@ -321,6 +389,8 @@ namespace Game.Gameplay.Player
 
         private void OnDisable()
         {
+            _follower?.Stop();
+            _follower = null;
             _localAnchor?.Unbind(transform);
             _localAnchor = null;
             _stats?.Unbind();

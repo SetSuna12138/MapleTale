@@ -1,3 +1,4 @@
+using Game.Gameplay.Dialogue;
 using Game.Gameplay.Loot;
 using Fusion;
 using Game.Core;
@@ -8,7 +9,7 @@ namespace Game.Gameplay.Player
 {
     [UnityEngine.RequireComponent(typeof(NetworkPlayerHealth))]
     [UnityEngine.DisallowMultipleComponent]
-    public sealed class NetworkPlayerInventory : NetworkBehaviour
+    public sealed partial class NetworkPlayerInventory : NetworkBehaviour
     {
         private NetworkPlayerHealth _health;
         private const int MaxSlots = 210;
@@ -19,6 +20,7 @@ namespace Game.Gameplay.Player
         private InventoryService _serverBag;
         private InventoryService _localBag;
         private int _seenVersion;
+        private QuestSnapshot _localQuests;
 
         public override void Spawned()
         {
@@ -32,6 +34,7 @@ namespace Game.Gameplay.Player
             }
             if (HasInputAuthority)
             {
+                Services.TryGet(out _localQuests);
                 _localBag = (InventoryService)Services.Get<IInventoryService>();
                 _localBag.Send = RequestItem;
 #if UNITY_EDITOR
@@ -71,6 +74,7 @@ namespace Game.Gameplay.Player
             var result = DropRules.Collect(_serverBag, ref drop.Token, requested, drop.ItemId, drop.Count,
                 drop.Expiry.Expired(Runner), (transform.position - drop.Position).sqrMagnitude);
             if (result == BagResult.Stale) return false;
+            if (result == BagResult.Success) CreditObjective("Collect", drop.ItemId, drop.Count);
             PublishInventory(result);
             return result == BagResult.Success;
         }
@@ -111,6 +115,7 @@ namespace Game.Gameplay.Player
 
         private void RefreshInventory()
         {
+            _localQuests?.Sync(QuestStates);
             if (_localBag == null || _seenVersion == BagVersion) return;
             _seenVersion = BagVersion;
             _localBag.Receive(i => BagState[i], LastResult);
@@ -120,12 +125,14 @@ namespace Game.Gameplay.Player
         {
             if (_localBag != null && _localBag.Send == RequestItem)
             {
+                _localQuests?.Sync(0);
                 _localBag.Send = null;
 #if UNITY_EDITOR
                 _localBag.FillTestBag = null;
                 _localBag.TestLevelUp = null;
 #endif
             }
+            _localQuests = null;
             _localBag = null;
             _serverBag = null;
         }

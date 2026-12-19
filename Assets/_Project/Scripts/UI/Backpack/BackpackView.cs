@@ -11,6 +11,7 @@ namespace Game.UI
     public sealed class BackpackView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         private IInventoryService _inventory;
+        private SessionRedDotProvider _notifications;
         private IConfigService _config;
         private CharacterStats _stats;
         private ItemSlotView[] _slots;
@@ -38,6 +39,7 @@ namespace Game.UI
             _inventory = Services.Get<IInventoryService>();
             _config = Services.Get<IConfigService>();
             _stats = Services.Get<CharacterStats>();
+            _notifications = Services.Get<SessionRedDotProvider>();
             _indices = new int[_inventory.Model.Capacity];
             transform.Find("Background").GetComponent<Image>().raycastTarget = true;
             WindowButton.Bind(transform.Find("Header/ClosePlaceholder"), () => gameObject.SetActive(false));
@@ -48,6 +50,7 @@ namespace Game.UI
                 int index = i;
                 var tab = tabs.GetChild(i);
                 _tabs[i] = tab.Find("Label").GetComponent<Text>();
+                RedDotGraphic.Attach(tab, Services.Get<IRedDotService>().Register(RedDotKeys.Category(_types[i])));
                 WindowButton.Bind(tab, () => ChangeCategory(index));
             }
 
@@ -134,6 +137,7 @@ namespace Game.UI
             _selected = index;
             _confirm = false;
             var model = _inventory.Model;
+            if (index >= 0) _notifications.ViewItem(model[index]);
             int count = 0;
             for (int i = 0; i < model.Capacity; i++)
             {
@@ -151,7 +155,7 @@ namespace Game.UI
                 if (stack.Count > 0 && _config.TryGetItem(stack.ItemId, out var item))
                 {
                     ColorUtility.TryParseHtmlString(item.QualityId_Ref.Color, out var color);
-                    _slots[i].Bind(source, item.Name, stack.Count, color, source == index, true);
+                    _slots[i].Bind(source, item.Name, stack.Count, color, source == index, true, _notifications.ItemNode(stack));
                 }
                 else
                     _slots[i].Bind(-1, "", 0, Color.white, false, _filter != 0 || source >= 0);

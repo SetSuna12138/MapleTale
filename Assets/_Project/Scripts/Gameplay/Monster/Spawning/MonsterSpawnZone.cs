@@ -7,6 +7,8 @@ namespace Game.Gameplay.Combat
     {
         [SerializeField, Min(1), Tooltip("对应 Spawn.xlsx 的 ZoneId。用 Transform 缩放设置宽、高、深，只绕 Y 轴旋转。")]
         private int _zoneId = 101;
+        [SerializeField, Range(0, 32)] private int _requiredQuest;
+        public int RequiredQuest => _requiredQuest;
         public int ZoneId => _zoneId;
 
         private void Reset() => transform.localScale = new Vector3(24, 20, 18);

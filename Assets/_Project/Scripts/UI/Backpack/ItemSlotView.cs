@@ -1,3 +1,4 @@
+using Game.Core;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,10 +14,12 @@ namespace Game.UI
         private readonly Image _frame;
         private readonly Color _empty;
         private int _slot;
+        private readonly RedDotGraphic _badge;
 
         public ItemSlotView(Transform root, Action<int> select)
         {
             _root = root.gameObject;
+            _badge = RedDotGraphic.Attach(root, null, 14);
             _frame = root.GetComponent<Image>();
             _empty = _frame.color;
             _count = root.Find("ItemCount").GetComponent<Text>();
@@ -33,9 +36,10 @@ namespace Game.UI
             WindowButton.Bind(root, () => select(_slot));
         }
 
-        public void Bind(int slot, string name, int count, Color color, bool selected, bool visible)
+        public void Bind(int slot, string name, int count, Color color, bool selected, bool visible, RedDotNode badge = null)
         {
             _slot = slot;
+            _badge.Bind(badge);
             _root.SetActive(visible);
             _selected.SetActive(selected);
             _frame.color = count > 0 ? color : _empty;

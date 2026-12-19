@@ -1,3 +1,5 @@
+using Game.Gameplay.Dialogue;
+using Game.UI;
 using Fusion;
 using Game.Core;
 using Game.Core.Config;
@@ -20,6 +22,21 @@ namespace Game.Bootstrap
         [SerializeField] private UnityEvent<string> _onStatusChanged = new();
         [SerializeField] private UnityEvent<bool> _onBusyChanged = new();
         [SerializeField] private UnityEvent<bool> _onConnectedChanged = new();
+
+        private SessionRedDotProvider _sessionDots;
+
+        private void StopNotifications()
+        {
+            _sessionDots?.Dispose();
+            _sessionDots = null;
+            Services.Unregister<SessionRedDotProvider>();
+            Services.Unregister<QuestSnapshot>();
+        }
+
+        private void OnDestroy()
+        {
+            if (_sessionDots != null) StopNotifications();
+        }
 
         private bool _waitingForConfig;
         private string _joinCode = string.Empty;
@@ -89,7 +106,13 @@ namespace Game.Bootstrap
 
             var stats = new CharacterStats(Services.Get<IConfigService>().Tables.TbCharacter);
             Services.Register(stats);
-            Services.Register<IInventoryService>(new InventoryService(Services.Get<IConfigService>()));
+            var inventory = new InventoryService(Services.Get<IConfigService>());
+            Services.Register<IInventoryService>(inventory);
+            var quests = new QuestSnapshot();
+            Services.Register(quests);
+            _sessionDots = new SessionRedDotProvider(Services.Get<IRedDotService>(),
+                Services.Get<IConfigService>(), stats, quests, inventory);
+            Services.Register(_sessionDots);
             var reason = isHost
                 ? await _launcher.HostAsync(code)
                 : await _launcher.JoinAsync(code);
@@ -112,6 +135,7 @@ namespace Game.Bootstrap
                 {
                     cursor.enabled = false;
                     _onConnectedChanged.Invoke(false);
+                    StopNotifications();
                     Services.Unregister<IInventoryService>();
                     Services.Unregister<CharacterStats>();
                     _onBusyChanged.Invoke(false);
@@ -122,6 +146,7 @@ namespace Game.Bootstrap
                 return;
             }
 
+            StopNotifications();
             Services.Unregister<IInventoryService>();
             Services.Unregister<CharacterStats>();
             _onBusyChanged.Invoke(false);

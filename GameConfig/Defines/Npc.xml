@@ -1,0 +1,21 @@
+<module name="NpcConfig">
+  <bean name="NpcPosition" sep=",">
+    <var name="X" type="float"/>
+    <var name="Y" type="float"/>
+    <var name="Z" type="float"/>
+  </bean>
+  <bean name="Npc">
+    <var name="Id" type="int#range=[1,2147483647]" comment="NPC 唯一编号"/>
+    <var name="Name" type="string" comment="NPC 名称"/>
+    <var name="Type" type="string" comment="功能类型"/>
+    <var name="ModelId" type="int#range=[0,2147483647]" comment="模型编号，0 表示待绑定"/>
+    <var name="SceneId" type="string" comment="场景名"/>
+    <var name="Position" type="NpcPosition" comment="世界坐标 X,Y,Z"/>
+    <var name="Rotation" type="float#range=[0,360]" comment="绕 Y 轴角度"/>
+    <var name="MiniMapIcon" type="string" comment="小地图图标键"/>
+    <var name="InteractionRange" type="float#range=(0,2147483647]" comment="交互距离（米）"/>
+    <var name="Title" type="string" comment="功能称号"/>
+    <var name="DialogueId" type="int#ref=DialogueConfig.TbDialogue" comment="对话入口"/>
+  </bean>
+  <table name="TbNpc" value="Npc" index="Id" input="Character/Npc.xlsx"/>
+</module>

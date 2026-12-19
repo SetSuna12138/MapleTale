@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Game.Core;
+using Game.Gameplay.Combat;
 using Game.Gameplay.Inventory;
 using Game.Gameplay.Loot;
 using Fusion;
@@ -12,6 +13,8 @@ namespace Game.Gameplay.Interaction
     {
         private readonly Collider[] _hits = new Collider[4];
 
+        private readonly List<NetworkPlayerHealth> _players = new(4);
+        private NpcInteractions _npcs;
         private PlayerInputReader _reader;
         private NetworkPlayerHealth _health;
         private int _interactableMask;
@@ -22,6 +25,7 @@ namespace Game.Gameplay.Interaction
             _health = GetComponent<NetworkPlayerHealth>();
             if (Object.HasInputAuthority)
             {
+                _npcs = Services.Get<NpcInteractions>();
                 _localBag = Services.Get<IInventoryService>() as InventoryService;
                 _reader = GetComponent<PlayerInputReader>();
             }
@@ -46,6 +50,7 @@ namespace Game.Gameplay.Interaction
             _nextScan = Time.unscaledTime + 0.1f;
             if (!_health.CanAct || !_reader.Allows(InputCapability.Interact))
             {
+                _npcs.Clear();
                 Show(default);
                 return;
             }
@@ -64,9 +69,28 @@ namespace Game.Gameplay.Interaction
             }
 
             Show(nearest);
-            if (!pressed) return;
-            if (source != null) RPC_Pickup(source.Object.Id, nearest.Token);
-            else RPC_RequestOpenDoor();
+            if (source != null)
+            {
+                _npcs.Clear();
+                if (pressed) RPC_Pickup(source.Object.Id, nearest.Token);
+                return;
+            }
+
+            // Leave held interaction available for rescuing a nearby teammate.
+            if (_npcs.Actors.Count > 0)
+            {
+                _players.Clear();
+                Runner.GetAllBehaviours(_players);
+                foreach (var ally in _players)
+                {
+                    if (ally == _health || ally.Object == null || !ally.Object.IsValid || !ally.IsDowned) continue;
+                    if (!CombatRules.CanMaintainRescue(true, (ally.transform.position - transform.position).sqrMagnitude)) continue;
+                    _npcs.Clear();
+                    return;
+                }
+            }
+            if (!_npcs.Scan(transform.position, pressed) && pressed) RPC_RequestOpenDoor();
+            else if (pressed && _npcs.Nearby && _inventory) _inventory.TalkedTo(_npcs.Nearby.Data.Id);
         }
 
         private void Show(GroundDrop drop)
@@ -80,6 +104,9 @@ namespace Game.Gameplay.Interaction
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
             Show(default);
+            _npcs?.Clear();
+            _npcs = null;
+            _players.Clear();
             _reader = null;
             _localBag = null;
             _sources.Clear();

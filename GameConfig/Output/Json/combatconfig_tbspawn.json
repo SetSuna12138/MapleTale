@@ -43,5 +43,14 @@
     "Count": 2,
     "Spacing": 7,
     "SafeRadius": 9
+  },
+  {
+    "Id": 6,
+    "ZoneId": 102,
+    "Name": "北谷口",
+    "EnemyId": 3002,
+    "Count": 1,
+    "Spacing": 6,
+    "SafeRadius": 4
   }
 ]

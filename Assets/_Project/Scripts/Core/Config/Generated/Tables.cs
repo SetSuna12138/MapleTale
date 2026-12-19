@@ -15,6 +15,11 @@ public partial class Tables
 {
     public CombatConfig.TbBuff TbBuff {get; }
     public CharacterConfig.TbCharacter TbCharacter {get; }
+    public DialogueConfig.TbDialogue TbDialogue {get; }
+    public DialogueConfig.TbDialogueOption TbDialogueOption {get; }
+    public DialogueConfig.TbLocalization TbLocalization {get; }
+    public DialogueConfig.TbAudio TbAudio {get; }
+    public DialogueConfig.TbQuest TbQuest {get; }
     public CombatConfig.TbDrop TbDrop {get; }
     public CombatConfig.TbEnemy TbEnemy {get; }
     public InventoryConfig.TbItemType TbItemType {get; }
@@ -24,6 +29,7 @@ public partial class Tables
     public InventoryConfig.TbItem TbItem {get; }
     public InventoryConfig.TbEquipment TbEquipment {get; }
     public InventoryConfig.TbEquipmentBonus TbEquipmentBonus {get; }
+    public NpcConfig.TbNpc TbNpc {get; }
     public CombatConfig.TbSkill TbSkill {get; }
     public CombatConfig.TbSkillLevel TbSkillLevel {get; }
     public CombatConfig.TbSpawn TbSpawn {get; }
@@ -32,6 +38,11 @@ public partial class Tables
     {
         TbBuff = new CombatConfig.TbBuff(loader("combatconfig_tbbuff"));
         TbCharacter = new CharacterConfig.TbCharacter(loader("characterconfig_tbcharacter"));
+        TbDialogue = new DialogueConfig.TbDialogue(loader("dialogueconfig_tbdialogue"));
+        TbDialogueOption = new DialogueConfig.TbDialogueOption(loader("dialogueconfig_tbdialogueoption"));
+        TbLocalization = new DialogueConfig.TbLocalization(loader("dialogueconfig_tblocalization"));
+        TbAudio = new DialogueConfig.TbAudio(loader("dialogueconfig_tbaudio"));
+        TbQuest = new DialogueConfig.TbQuest(loader("dialogueconfig_tbquest"));
         TbDrop = new CombatConfig.TbDrop(loader("combatconfig_tbdrop"));
         TbEnemy = new CombatConfig.TbEnemy(loader("combatconfig_tbenemy"));
         TbItemType = new InventoryConfig.TbItemType(loader("inventoryconfig_tbitemtype"));
@@ -41,6 +52,7 @@ public partial class Tables
         TbItem = new InventoryConfig.TbItem(loader("inventoryconfig_tbitem"));
         TbEquipment = new InventoryConfig.TbEquipment(loader("inventoryconfig_tbequipment"));
         TbEquipmentBonus = new InventoryConfig.TbEquipmentBonus(loader("inventoryconfig_tbequipmentbonus"));
+        TbNpc = new NpcConfig.TbNpc(loader("npcconfig_tbnpc"));
         TbSkill = new CombatConfig.TbSkill(loader("combatconfig_tbskill"));
         TbSkillLevel = new CombatConfig.TbSkillLevel(loader("combatconfig_tbskilllevel"));
         TbSpawn = new CombatConfig.TbSpawn(loader("combatconfig_tbspawn"));
@@ -51,6 +63,11 @@ public partial class Tables
     {
         TbBuff.ResolveRef(this);
         TbCharacter.ResolveRef(this);
+        TbDialogue.ResolveRef(this);
+        TbDialogueOption.ResolveRef(this);
+        TbLocalization.ResolveRef(this);
+        TbAudio.ResolveRef(this);
+        TbQuest.ResolveRef(this);
         TbDrop.ResolveRef(this);
         TbEnemy.ResolveRef(this);
         TbItemType.ResolveRef(this);
@@ -60,6 +77,7 @@ public partial class Tables
         TbItem.ResolveRef(this);
         TbEquipment.ResolveRef(this);
         TbEquipmentBonus.ResolveRef(this);
+        TbNpc.ResolveRef(this);
         TbSkill.ResolveRef(this);
         TbSkillLevel.ResolveRef(this);
         TbSpawn.ResolveRef(this);

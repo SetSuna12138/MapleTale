@@ -51,6 +51,42 @@ MonoBehaviour:
     m_SerializedLabels:
     - GameConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 98580115231841b1a87c0710b084cca0
+    m_Address: Config/npcconfig_tbnpc.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1236be78f50212c45ab6706b026a49e6
+    m_Address: Config/dialogueconfig_tbaudio.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2b974cbc666868347849ce8c62020a92
+    m_Address: Config/dialogueconfig_tbdialogue.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 85b0bee9b85e4dd8bba42e6a0c4bedf5
+    m_Address: Config/dialogueconfig_tbquest.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0274d16ba655d164da652440156b93f8
+    m_Address: Config/dialogueconfig_tbdialogueoption.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a4bd7e1bc04fc8f4eb5089cc937eeabb
+    m_Address: Config/dialogueconfig_tblocalization.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 98da693d91c924248ad76664f20839e4
     m_Address: Config/combatconfig_tbenemy.bytes
     m_ReadOnly: 0
@@ -62,6 +98,51 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9a6a52adccc7433a81bbc123f72f1963
+    m_Address: UI/CommonWindow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f5b41ba4c79702547a89de7544b80656
+    m_Address: Bestiary/Bear
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a4ec793513574cd49719c4055b630e2b
+    m_Address: Bestiary/Slime
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 24a0663f813d4beb91fc0c6b1e8fef36
+    m_Address: Bestiary/TurtleShell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dcc982307a817354fafb192abcd9b917
+    m_Address: Bestiary/Cactus
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cbc814ca6b730954b8a5e3641bde01c9
+    m_Address: Bestiary/MushroomAngry
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7162793d91fb69744a25a3a0371894ba
+    m_Address: Bestiary/MushroomSmile
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c73a559184154c75991d095521bdea87
+    m_Address: Bestiary/Beholder
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a50dc8fc460c47aa9033b698c00b2133
+    m_Address: Bestiary/ChestMonster
+    m_ReadOnly: 0
+    m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1f220314075140be850530db7339a854
     m_Address: UI/CharacterWindow

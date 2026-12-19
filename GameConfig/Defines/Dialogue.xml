@@ -1,0 +1,49 @@
+<module name="DialogueConfig">
+  <bean name="Dialogue">
+    <var name="Id" type="int#range=[1,2147483647]"/>
+    <var name="SpeakerId" type="int#ref=NpcConfig.TbNpc"/>
+    <var name="TextId" type="int#ref=DialogueConfig.TbLocalization"/>
+    <var name="VoiceId" type="int"/>
+    <var name="NextId" type="int"/>
+  </bean>
+  <table name="TbDialogue" value="Dialogue" index="Id" input="Dialogue/Dialogue.xlsx"/>
+  <bean name="DialogueOption">
+    <var name="Id" type="int#range=[1,2147483647]"/>
+    <var name="NodeId" type="int#ref=DialogueConfig.TbDialogue"/>
+    <var name="TextId" type="int#ref=DialogueConfig.TbLocalization"/>
+    <var name="NextId" type="int"/>
+    <var name="Action" type="string"/>
+    <var name="Condition" type="string"/>
+    <var name="QuestId" type="int"/>
+  </bean>
+  <table name="TbDialogueOption" value="DialogueOption" index="Id" input="Dialogue/DialogueOption.xlsx"/>
+  <bean name="Localization">
+    <var name="Id" type="int#range=[1,2147483647]"/>
+    <var name="ZhCN" type="string"/>
+    <var name="En" type="string"/>
+  </bean>
+  <table name="TbLocalization" value="Localization" index="Id" input="Dialogue/Localization.xlsx"/>
+  <bean name="Audio">
+    <var name="Id" type="int#range=[1,2147483647]"/>
+    <var name="Address" type="string"/>
+    <var name="Volume" type="float#range=[0,1]"/>
+  </bean>
+  <table name="TbAudio" value="Audio" index="Id" input="Dialogue/Audio.xlsx"/>
+  <bean name="Quest">
+    <var name="Id" type="int#range=[1,32]"/>
+    <var name="Name" type="string"/>
+    <var name="AcceptNpc" type="int#ref=NpcConfig.TbNpc"/>
+    <var name="SubmitNpc" type="int#ref=NpcConfig.TbNpc"/>
+    <var name="RewardNpc" type="int#ref=NpcConfig.TbNpc"/>
+    <var name="ItemId" type="int#ref=InventoryConfig.TbItem"/>
+    <var name="Count" type="int#range=[1,999]"/>
+    <var name="Objective" type="string"/>
+    <var name="TargetId" type="int"/>
+    <var name="Required" type="int#range=[1,999]"/>
+    <var name="X" type="float"/>
+    <var name="Z" type="float"/>
+    <var name="Radius" type="float"/>
+    <var name="PreviousId" type="int"/>
+  </bean>
+  <table name="TbQuest" value="Quest" index="Id" input="Dialogue/Quest.xlsx"/>
+</module>

@@ -1,3 +1,4 @@
+using Game.UI;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -7,19 +8,24 @@ namespace Game.Editor
 {
     public static class HubMapBaker
     {
-        private const string Output = "Assets/_Project/World/Hub/Map_Hub.png";
         private const int Pixels = 2048;
 
         [MenuItem("Tools/Project/Minimap/Bake Hub", true)]
+        [MenuItem("Tools/Project/Minimap/Bake Forest 01", true)]
         private static bool CanBake() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
         [MenuItem("Tools/Project/Minimap/Bake Hub")]
-        private static void Bake()
+        private static void BakeHub() => Bake(MinimapRegion.Hub);
+
+        [MenuItem("Tools/Project/Minimap/Bake Forest 01")]
+        private static void BakeForest() => Bake(MinimapRegion.Forest);
+
+        private static void Bake(MinimapRegion region)
         {
-            var scene = SceneManager.GetSceneByPath("Assets/_Project/Scenes/Cells/Cell_Hub_01.unity");
+            var scene = SceneManager.GetSceneByPath($"Assets/_Project/Scenes/Cells/{region.SceneName}.unity");
             if (!scene.isLoaded)
             {
-                Debug.LogWarning("请先打开 Cell_Hub_01。");
+                Debug.LogWarning($"请先打开 {region.SceneName}。");
                 return;
             }
 
@@ -34,9 +40,9 @@ namespace Game.Editor
                 camera.enabled = false;
                 camera.scene = scene;
                 camera.orthographic = true;
-                camera.orthographicSize = 256;
+                camera.orthographicSize = region.Bounds.height * 0.5f;
                 camera.aspect = 1;
-                camera.transform.SetPositionAndRotation(Vector3.up * 350, Quaternion.Euler(90, 0, 0));
+                camera.transform.SetPositionAndRotation(new Vector3(region.Bounds.center.x, 350, region.Bounds.center.y), Quaternion.Euler(90, 0, 0));
                 camera.farClipPlane = 500;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = new Color(0.14f, 0.23f, 0.2f);
@@ -56,9 +62,9 @@ namespace Game.Editor
                     Debug.LogError("俯视图为空，已保留原底图。");
                     return;
                 }
-                File.WriteAllBytes(Output, image.EncodeToPNG());
-                AssetDatabase.ImportAsset(Output, ImportAssetOptions.ForceUpdate);
-                Debug.Log("主城小地图已更新。", AssetDatabase.LoadAssetAtPath<Texture2D>(Output));
+                File.WriteAllBytes(region.AssetPath, image.EncodeToPNG());
+                AssetDatabase.ImportAsset(region.AssetPath, ImportAssetOptions.ForceUpdate);
+                Debug.Log($"{region.Label}小地图已更新。", AssetDatabase.LoadAssetAtPath<Texture2D>(region.AssetPath));
             }
             finally
             {

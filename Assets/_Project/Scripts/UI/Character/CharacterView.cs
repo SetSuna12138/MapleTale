@@ -212,6 +212,8 @@ namespace Game.UI
                 new Vector3(d.MaxMp > 0 ? Mathf.Clamp01((float)s.Mp / d.MaxMp) : 0f, 1, 1);
             Set("Profile/Progress", $"Lv. {d.Level}     EXP  {s.Experience} / {s.ExpToNext}");
             if (_revision == d.Revision && _profileId == profile.Id) return;
+            if (_revision == 0 || ReferenceEquals(Services.Get<IUIStack>().Peek(UILayer.Window), GetComponent<UIPanel>()))
+                Services.Get<SessionRedDotProvider>().ViewStats();
             _revision = d.Revision;
             _profileId = profile.Id;
             Set("Profile/Name", $"{profile.Name} · {profile.Job}");

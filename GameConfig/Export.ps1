@@ -32,6 +32,7 @@ try {
         }
     }
     & (Join-Path $PSScriptRoot 'ValidateCombat.ps1') -Stage $stage
+    & (Join-Path $PSScriptRoot 'ValidateDialogue.ps1') -Stage $stage
     $manifest = [ordered]@{ SchemaVersion = [int](Get-Content -LiteralPath 'SchemaVersion.txt' -Raw); Luban = '5.2.0'; Tables = [ordered]@{} }
     foreach ($file in Get-ChildItem "$stage/Binary" -Filter *.bytes | Sort-Object Name) {
         $manifest.Tables[$file.BaseName] = (Get-FileHash -LiteralPath $file.FullName).Hash

@@ -59,6 +59,7 @@ namespace Game.Gameplay.Combat
 
             _restScale = _visual.localScale;
             _lastRenderedHp = Hp;
+            ResetDiscovery();
             ConfigureAttackWarning();
             ApplyAttackWarning();
         }
@@ -66,7 +67,12 @@ namespace Game.Gameplay.Combat
         private void GrantKillExperience(ICombatant killer)
         {
             if (HasStateAuthority && killer is NetworkPlayerHealth player && player.Runner == Runner)
+            {
                 player.GrantExperience(ExperienceReward);
+                if (_enemy.Rank != "训练") player.RecordDefeat(EnemyId);
+                if (player.TryGetComponent<NetworkPlayerInventory>(out var inventory))
+                    inventory.CreditObjective("Kill", EnemyId, 1);
+            }
         }
 
         public override void FixedUpdateNetwork()
@@ -119,6 +125,7 @@ namespace Game.Gameplay.Combat
             {
                 StopAttacks();
                 _victim = null;
+                ClearRoute();
                 _brain?.Die();
                 _deathTick = Runner.Tick.Raw;
                 State = MonsterState.Dead;

@@ -14,6 +14,7 @@ namespace Game.UI
 
         private NetworkMonster _monster;
         private BoxCollider _body;
+        private FieldMonsterSkin _skin;
         private Canvas _canvas;
         private int _lastHp = -1;
         private int _lastMax;
@@ -23,6 +24,7 @@ namespace Game.UI
         {
             _monster = GetComponentInParent<NetworkMonster>();
             _canvas = GetComponent<Canvas>();
+            _skin = GetComponentInParent<FieldMonsterSkin>();
             _baseScale = transform.localScale;
             if (_monster != null) _body = _monster.GetComponent<BoxCollider>();
             _canvas.enabled = false;
@@ -39,7 +41,8 @@ namespace Game.UI
             }
 
             var bounds = _body.bounds;
-            var head = bounds.center + Vector3.up * (bounds.extents.y + _gap);
+            float height = _skin ? Mathf.Max(bounds.size.y, _skin.Height) : bounds.size.y;
+            var head = bounds.center + Vector3.up * (height - bounds.extents.y + _gap);
             var view = camera.transform;
             // Canvas front faces local -Z. Match the local camera after Cinemachine updates.
             transform.SetPositionAndRotation(head, view.rotation);

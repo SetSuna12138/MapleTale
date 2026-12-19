@@ -177,3 +177,8 @@ Character、Skill、Enemy 三张表使用 GameConfig 标签，结构版本 3。�
 配置版本 11 新增 Datas/Combat/SkillLevel.xlsx。SkillId 关联 Skill.xlsx 的 Active 或 Slam。Rank 从 1 连续递增，RequiredLevel 从 1 严格递增。ManaCost 是实际耗蓝，BonusPercent 是相对基础倍率增加的百分点，ReductionTicks 是相对基础冷却减少的 tick。一级增量均为 0。技能效果仍通过 Buff.xlsx 的 SkillId 关联。普攻、闪避和敌方技能保持基础配置。
 
 版本 12 增加 Datas/Combat/Spawn.xlsx。Id 为行主键，ZoneId 匹配场景中 MonsterSpawnZone 的编号，Name 为区域说明，EnemyId 关联 Enemy.xlsx，Count 为目标数量，Spacing 为最小出生点间距，SafeRadius 为玩家避让距离，单位米。每个区域实例最多 32 只。重生时间沿用 Enemy.xlsx 的 RespawnSeconds。
+
+## 主城 NPC 模块化角色
+
+来源为用户从 Unity Asset Store 导入的 [LOWPOLY - Universal Character (Modular)](https://assetstore.unity.com/packages/slug/199781)，Codewart Game Assets，2.0，产品 ID 199781。原始来源记录见各资源 .meta 的 AssetOrigin。使用范围及署名要求以购买账号对应许可为准。原包说明和 Modules Shaker 指南放在 Art/Characters/Documentation，说明中提及的展厅、演示和非 URP 安装包未保留。
+模型、材质、贴图分别位于 Art/Characters 下对应分类的 UniversalCharacter 目录。Content/Prefabs/Characters/NPC 保留六个预设、模块化模板、全模块展示预制体和 Props 装备。ThirdParty/Codewart 保存原工具脚本。两张贴图均为 1024×1024。使用 UniversalCharacter 制作职业变体时先核对启用部件、骨架和渲染批次，勿把全模块展示预制体批量放入主城。现有 NPC_Cube 在正式模型确认后按点位替换。

@@ -42,7 +42,7 @@
 | `Game.Foundation` | — | 当前提供统一日志，后续承载基础工具和对象池 |
 | `Game.Core` | Foundation | 当前提供服务注册表，后续承载通用游戏流程 |
 | `Game.Network` | Foundation, Core, Fusion.Unity | Fusion 封装、会话、生成、预测、RPC、按路径加载场景及接缝确认 |
-| `Game.World` | Foundation, Core, Network | 当前提供灰盒路线、空间条件和地面检测。后续接入世界状态 |
+| `Game.World` | Foundation, Core, Network | 提供分区路线、地面检测、INavigationService、寻路请求调度、NavMesh 与局部 A*。Gameplay 的 NavigationService 随 Fusion 场景管理器装配 |
 | `Game.Gameplay` | Foundation, Core, Network, World, Unity.InputSystem, Unity.Cinemachine, Fusion.Unity | 玩家、镜头输入、战斗、交互。AI、任务、背包按里程碑接入 |
 | `Game.UI` | Foundation, Core, Gameplay, Unity.InputSystem, Unity.TextMeshPro, UnityEngine.UI | 入口菜单、会话 HUD、灰盒结算、界面栈和 UI 输入路由 |
 | `Game.Bootstrap` | 其余六个运行时程序集 | 组合根、启动流程、入房菜单和路线装配 |

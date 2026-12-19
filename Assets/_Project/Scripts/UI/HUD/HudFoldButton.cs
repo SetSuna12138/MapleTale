@@ -22,6 +22,12 @@ namespace Game.UI
 
         private void OnDisable() => _button.onClick.RemoveListener(Toggle);
 
+        internal void Expand()
+        {
+            _content.SetActive(true);
+            Refresh();
+        }
+
         private void Toggle()
         {
             _content.SetActive(!_content.activeSelf);

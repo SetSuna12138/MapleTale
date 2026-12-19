@@ -1,0 +1,560 @@
+[
+  {
+    "Id": 10010,
+    "NodeId": 10010,
+    "TextId": 10012,
+    "NextId": 10011,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10012,
+    "NodeId": 10010,
+    "TextId": 90003,
+    "NextId": 0,
+    "Action": "Close",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10020,
+    "NodeId": 10020,
+    "TextId": 10022,
+    "NextId": 10021,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10021,
+    "NodeId": 10020,
+    "TextId": 90001,
+    "NextId": 0,
+    "Action": "Backpack",
+    "Condition": "HasBackpack",
+    "QuestId": 0
+  },
+  {
+    "Id": 10022,
+    "NodeId": 10020,
+    "TextId": 90003,
+    "NextId": 0,
+    "Action": "Close",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10030,
+    "NodeId": 10030,
+    "TextId": 10032,
+    "NextId": 10031,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10031,
+    "NodeId": 10030,
+    "TextId": 90002,
+    "NextId": 0,
+    "Action": "Character",
+    "Condition": "HasCharacter",
+    "QuestId": 0
+  },
+  {
+    "Id": 10032,
+    "NodeId": 10030,
+    "TextId": 90003,
+    "NextId": 0,
+    "Action": "Close",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10040,
+    "NodeId": 10040,
+    "TextId": 10042,
+    "NextId": 10041,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10041,
+    "NodeId": 10040,
+    "TextId": 90002,
+    "NextId": 0,
+    "Action": "Character",
+    "Condition": "HasCharacter",
+    "QuestId": 0
+  },
+  {
+    "Id": 10042,
+    "NodeId": 10040,
+    "TextId": 90003,
+    "NextId": 0,
+    "Action": "Close",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10050,
+    "NodeId": 10050,
+    "TextId": 10052,
+    "NextId": 10051,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10052,
+    "NodeId": 10050,
+    "TextId": 90003,
+    "NextId": 0,
+    "Action": "Close",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10060,
+    "NodeId": 10060,
+    "TextId": 10062,
+    "NextId": 10061,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10061,
+    "NodeId": 10060,
+    "TextId": 90001,
+    "NextId": 0,
+    "Action": "Backpack",
+    "Condition": "HasBackpack",
+    "QuestId": 0
+  },
+  {
+    "Id": 10062,
+    "NodeId": 10060,
+    "TextId": 90003,
+    "NextId": 0,
+    "Action": "Close",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10070,
+    "NodeId": 10070,
+    "TextId": 10072,
+    "NextId": 10071,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10072,
+    "NodeId": 10070,
+    "TextId": 90003,
+    "NextId": 0,
+    "Action": "Close",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10080,
+    "NodeId": 10080,
+    "TextId": 10082,
+    "NextId": 10081,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10082,
+    "NodeId": 10080,
+    "TextId": 90003,
+    "NextId": 0,
+    "Action": "Close",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10090,
+    "NodeId": 10090,
+    "TextId": 10092,
+    "NextId": 10091,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 10092,
+    "NodeId": 10090,
+    "TextId": 90003,
+    "NextId": 0,
+    "Action": "Close",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 12030,
+    "NodeId": 10050,
+    "TextId": 12030,
+    "NextId": 12031,
+    "Action": "Next",
+    "Condition": "Rewarded",
+    "QuestId": 10
+  },
+  {
+    "Id": 12031,
+    "NodeId": 12031,
+    "TextId": 12032,
+    "NextId": 12033,
+    "Action": "AcceptQuest",
+    "Condition": "Available",
+    "QuestId": 3
+  },
+  {
+    "Id": 12032,
+    "NodeId": 12031,
+    "TextId": 12034,
+    "NextId": 12035,
+    "Action": "SubmitQuest",
+    "Condition": "Active",
+    "QuestId": 3
+  },
+  {
+    "Id": 12033,
+    "NodeId": 12031,
+    "TextId": 12036,
+    "NextId": 12037,
+    "Action": "ClaimQuest",
+    "Condition": "Submitted",
+    "QuestId": 3
+  },
+  {
+    "Id": 12040,
+    "NodeId": 10090,
+    "TextId": 12040,
+    "NextId": 12041,
+    "Action": "Next",
+    "Condition": "Rewarded",
+    "QuestId": 10
+  },
+  {
+    "Id": 12041,
+    "NodeId": 12041,
+    "TextId": 12042,
+    "NextId": 12043,
+    "Action": "AcceptQuest",
+    "Condition": "Available",
+    "QuestId": 4
+  },
+  {
+    "Id": 12042,
+    "NodeId": 12041,
+    "TextId": 12044,
+    "NextId": 12045,
+    "Action": "SubmitQuest",
+    "Condition": "Active",
+    "QuestId": 4
+  },
+  {
+    "Id": 12043,
+    "NodeId": 12041,
+    "TextId": 12046,
+    "NextId": 12047,
+    "Action": "ClaimQuest",
+    "Condition": "Submitted",
+    "QuestId": 4
+  },
+  {
+    "Id": 20011,
+    "NodeId": 20010,
+    "TextId": 20011,
+    "NextId": 20012,
+    "Action": "AcceptQuest",
+    "Condition": "Available",
+    "QuestId": 1
+  },
+  {
+    "Id": 20014,
+    "NodeId": 20013,
+    "TextId": 20014,
+    "NextId": 20015,
+    "Action": "SubmitQuest",
+    "Condition": "Active",
+    "QuestId": 1
+  },
+  {
+    "Id": 20016,
+    "NodeId": 20015,
+    "TextId": 20016,
+    "NextId": 20017,
+    "Action": "ClaimQuest",
+    "Condition": "Submitted",
+    "QuestId": 1
+  },
+  {
+    "Id": 20018,
+    "NodeId": 20010,
+    "TextId": 20018,
+    "NextId": 10010,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 20051,
+    "NodeId": 20050,
+    "TextId": 20051,
+    "NextId": 20052,
+    "Action": "AcceptQuest",
+    "Condition": "Available",
+    "QuestId": 5
+  },
+  {
+    "Id": 20054,
+    "NodeId": 20053,
+    "TextId": 20054,
+    "NextId": 20055,
+    "Action": "SubmitQuest",
+    "Condition": "Active",
+    "QuestId": 5
+  },
+  {
+    "Id": 20056,
+    "NodeId": 20055,
+    "TextId": 20056,
+    "NextId": 20057,
+    "Action": "ClaimQuest",
+    "Condition": "Submitted",
+    "QuestId": 5
+  },
+  {
+    "Id": 20058,
+    "NodeId": 20050,
+    "TextId": 20058,
+    "NextId": 10020,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 20061,
+    "NodeId": 20060,
+    "TextId": 20061,
+    "NextId": 20062,
+    "Action": "AcceptQuest",
+    "Condition": "Available",
+    "QuestId": 6
+  },
+  {
+    "Id": 20064,
+    "NodeId": 20063,
+    "TextId": 20064,
+    "NextId": 20065,
+    "Action": "SubmitQuest",
+    "Condition": "Active",
+    "QuestId": 6
+  },
+  {
+    "Id": 20066,
+    "NodeId": 20065,
+    "TextId": 20066,
+    "NextId": 20067,
+    "Action": "ClaimQuest",
+    "Condition": "Submitted",
+    "QuestId": 6
+  },
+  {
+    "Id": 20068,
+    "NodeId": 20060,
+    "TextId": 20068,
+    "NextId": 10030,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 20021,
+    "NodeId": 20020,
+    "TextId": 20021,
+    "NextId": 20022,
+    "Action": "AcceptQuest",
+    "Condition": "Available",
+    "QuestId": 2
+  },
+  {
+    "Id": 20024,
+    "NodeId": 20023,
+    "TextId": 20024,
+    "NextId": 20025,
+    "Action": "SubmitQuest",
+    "Condition": "Active",
+    "QuestId": 2
+  },
+  {
+    "Id": 20026,
+    "NodeId": 20025,
+    "TextId": 20026,
+    "NextId": 20027,
+    "Action": "ClaimQuest",
+    "Condition": "Submitted",
+    "QuestId": 2
+  },
+  {
+    "Id": 20028,
+    "NodeId": 20020,
+    "TextId": 20028,
+    "NextId": 10070,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 20071,
+    "NodeId": 20070,
+    "TextId": 20071,
+    "NextId": 20072,
+    "Action": "AcceptQuest",
+    "Condition": "Available",
+    "QuestId": 7
+  },
+  {
+    "Id": 20074,
+    "NodeId": 20073,
+    "TextId": 20074,
+    "NextId": 20075,
+    "Action": "SubmitQuest",
+    "Condition": "Active",
+    "QuestId": 7
+  },
+  {
+    "Id": 20076,
+    "NodeId": 20075,
+    "TextId": 20076,
+    "NextId": 20077,
+    "Action": "ClaimQuest",
+    "Condition": "Submitted",
+    "QuestId": 7
+  },
+  {
+    "Id": 20078,
+    "NodeId": 20070,
+    "TextId": 20078,
+    "NextId": 10100,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 20081,
+    "NodeId": 20080,
+    "TextId": 20081,
+    "NextId": 20082,
+    "Action": "AcceptQuest",
+    "Condition": "Available",
+    "QuestId": 8
+  },
+  {
+    "Id": 20084,
+    "NodeId": 20083,
+    "TextId": 20084,
+    "NextId": 20085,
+    "Action": "SubmitQuest",
+    "Condition": "Active",
+    "QuestId": 8
+  },
+  {
+    "Id": 20086,
+    "NodeId": 20085,
+    "TextId": 20086,
+    "NextId": 20087,
+    "Action": "ClaimQuest",
+    "Condition": "Submitted",
+    "QuestId": 8
+  },
+  {
+    "Id": 20088,
+    "NodeId": 20080,
+    "TextId": 20088,
+    "NextId": 10110,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 20091,
+    "NodeId": 20090,
+    "TextId": 20091,
+    "NextId": 20092,
+    "Action": "AcceptQuest",
+    "Condition": "Available",
+    "QuestId": 9
+  },
+  {
+    "Id": 20094,
+    "NodeId": 20093,
+    "TextId": 20094,
+    "NextId": 20095,
+    "Action": "SubmitQuest",
+    "Condition": "Active",
+    "QuestId": 9
+  },
+  {
+    "Id": 20096,
+    "NodeId": 20095,
+    "TextId": 20096,
+    "NextId": 20097,
+    "Action": "ClaimQuest",
+    "Condition": "Submitted",
+    "QuestId": 9
+  },
+  {
+    "Id": 20098,
+    "NodeId": 20090,
+    "TextId": 20098,
+    "NextId": 10110,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  },
+  {
+    "Id": 20101,
+    "NodeId": 20100,
+    "TextId": 20101,
+    "NextId": 20102,
+    "Action": "AcceptQuest",
+    "Condition": "Available",
+    "QuestId": 10
+  },
+  {
+    "Id": 20104,
+    "NodeId": 20103,
+    "TextId": 20104,
+    "NextId": 20105,
+    "Action": "SubmitQuest",
+    "Condition": "Active",
+    "QuestId": 10
+  },
+  {
+    "Id": 20106,
+    "NodeId": 20105,
+    "TextId": 20106,
+    "NextId": 20107,
+    "Action": "ClaimQuest",
+    "Condition": "Submitted",
+    "QuestId": 10
+  },
+  {
+    "Id": 20108,
+    "NodeId": 20100,
+    "TextId": 20108,
+    "NextId": 10080,
+    "Action": "Next",
+    "Condition": "Always",
+    "QuestId": 0
+  }
+]

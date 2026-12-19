@@ -124,5 +124,26 @@
     "PatrolRadius": 3,
     "IdleSeconds": 4,
     "RespawnSeconds": 60
+  },
+  {
+    "Id": 3002,
+    "Name": "裂角兽",
+    "Level": 2,
+    "Rank": "首领",
+    "MaxHp": 260,
+    "BaseAttack": 14,
+    "Strength": 9,
+    "Intelligence": 0,
+    "Defense": 6,
+    "CritPercent": 3,
+    "CritDamagePercent": 150,
+    "SkillId": 404,
+    "MoveSpeed": 2,
+    "AggroRadius": 9,
+    "LeashRadius": 16,
+    "ExpReward": 100,
+    "PatrolRadius": 2,
+    "IdleSeconds": 3,
+    "RespawnSeconds": 30
   }
 ]

@@ -3,6 +3,8 @@ using Fusion;
 using Game.Core;
 using Game.Core.Config;
 using Game.Network;
+using Game.Gameplay.Player;
+using Game.Gameplay.Dialogue;
 using UnityEngine;
 using Rule = MapleConfig.CombatConfig.Spawn;
 
@@ -33,6 +35,7 @@ namespace Game.Gameplay.Combat
         private readonly Collider[] _hits = new Collider[1];
         private readonly int _players = LayerMask.GetMask("Player");
         private readonly IReadOnlyList<Rule> _rules;
+        private readonly List<NetworkPlayerInventory> _playersWithQuests = new(4);
         private int _retry;
         internal readonly List<NetworkMonster> Active = new();
 
@@ -69,6 +72,7 @@ namespace Game.Gameplay.Combat
             foreach (var slot in _slots)
             {
                 if (slot.Monster != null || slot.Zone == null) continue;
+                if (!IsEncounterActive(slot)) continue;
                 for (int attempt = 0; attempt < 24; attempt++)
                 {
                     if (!slot.Zone.Project(_runner.GetPhysicsScene(), ++slot.Sample, out var point) ||
@@ -83,6 +87,18 @@ namespace Game.Gameplay.Combat
                     break;
                 }
             }
+        }
+
+        private bool IsEncounterActive(Slot slot)
+        {
+            int questId = slot.Zone.RequiredQuest;
+            if (questId == 0) return true;
+            _playersWithQuests.Clear();
+            _runner.GetAllBehaviours(_playersWithQuests);
+            foreach (var player in _playersWithQuests)
+                if (player && player.Object && player.Object.IsValid &&
+                    QuestRules.Read(player.QuestStates, questId) == QuestStage.Active) return true;
+            return false;
         }
 
         private void AddZone(int cell, MonsterSpawnZone zone)

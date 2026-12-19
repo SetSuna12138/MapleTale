@@ -33,6 +33,19 @@ namespace Game.Gameplay.Player
         private NetworkPlayerCombat _combat;
         private PlayerPresentation _presentation;
 
+        internal void RecordDefeat(int enemyId)
+        {
+            if (!HasStateAuthority) return;
+            if (HasInputAuthority) SaveDefeat(enemyId);
+            else RPC_BestiaryDefeat(enemyId);
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
+        private void RPC_BestiaryDefeat(int enemyId) => SaveDefeat(enemyId);
+
+        private static void SaveDefeat(int enemyId) =>
+            Game.Core.Services.Get<BestiaryProgress>().Record(enemyId, Discovery.Defeated);
+
         public override void Spawned()
         {
             var tables = Game.Core.Services.Get<Game.Core.Config.IConfigService>().Tables;
