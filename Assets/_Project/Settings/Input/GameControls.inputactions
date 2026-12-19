@@ -27,6 +27,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "CameraZoom",
+                    "type": "PassThrough",
+                    "id": "96582532-ba6c-47d9-80c4-2a77f706cd3f",
+                    "expectedControlType": "Axis",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true,
+                    "priority": 0
+                },
+                {
                     "name": "Attack",
                     "type": "Button",
                     "id": "6c2ab1b8-8984-453a-af3d-a3c78ae1679a",
@@ -40,6 +50,16 @@
                     "name": "Skill",
                     "type": "Button",
                     "id": "fbfbf914-58cb-4898-af97-c573001a4ceb",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Slam",
+                    "type": "Button",
+                    "id": "5293a284-ae49-4e7c-bbed-c6b887f44856",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -307,6 +327,17 @@
                 },
                 {
                     "name": "",
+                    "id": "60c17816-fbc4-47b8-8d2a-1ac68d4f949c",
+                    "path": "<Mouse>/scroll/y",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "CameraZoom",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "886e731e-7071-4ae4-95c0-e61739dad6fd",
                     "path": "<Touchscreen>/primaryTouch/tap",
                     "interactions": "",
@@ -356,6 +387,17 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
+                    "action": "Slam",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d3632a66-143f-4bb5-ab9d-93bb927d06fd",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
                     "action": "Skill",
                     "isComposite": false,
                     "isPartOfComposite": false
@@ -364,6 +406,17 @@
                     "name": "",
                     "id": "40c51298-61ee-417c-901f-6102d226e47d",
                     "path": "<Gamepad>/rightShoulder",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Slam",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f0cb5f03-a88a-47df-b079-922a7a6b668d",
+                    "path": "<Gamepad>/rightTrigger",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",
@@ -506,7 +559,7 @@
                 {
                     "name": "",
                     "id": "1c04ea5f-b012-41d1-a6f7-02e963b52893",
-                    "path": "<Keyboard>/e",
+                    "path": "<Keyboard>/f",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",

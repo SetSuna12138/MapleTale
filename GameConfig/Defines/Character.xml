@@ -1,0 +1,31 @@
+<module name="CharacterConfig">
+  <bean name="Character">
+    <var name="Id" type="int#range=[0,2147483647]" comment="角色ID"/>
+    <var name="Name" type="string" comment="名称"/>
+    <var name="Level" type="int#range=[1,2147483647]" comment="等级"/>
+    <var name="MaxMp" type="int#range=[0,2147483647]" comment="魔力上限"/>
+    <var name="Strength" type="int#range=[0,2147483647]" comment="力量"/>
+    <var name="Agility" type="int#range=[0,2147483647]" comment="敏捷"/>
+    <var name="Intelligence" type="int#range=[0,2147483647]" comment="智力"/>
+    <var name="Defense" type="int#range=[0,2147483647]" comment="防御"/>
+    <var name="CritPercent" type="int#range=[0,100]" comment="暴击率%"/>
+    <var name="CritDamagePercent" type="int#range=[100,2147483647]" comment="暴击伤害%"/>
+    <var name="BaseAttack" type="int#range=[0,100000000]" comment="基础攻击"/>
+    <var name="MaxHp" type="int#range=[1,2147483647]" comment="生命上限"/>
+    <var name="WalkSpeed" type="float#range=[0,10000]" comment="行走速度"/>
+    <var name="SprintSpeed" type="float#range=[0,10000]" comment="冲刺速度"/>
+    <var name="JumpImpulse" type="float#range=[0,10000]" comment="跳跃初速"/>
+    <var name="Gravity" type="float#range=[-10000,-0.001]" comment="重力"/>
+    <var name="Acceleration" type="float#range=[0,10000]" comment="加速度"/>
+    <var name="Braking" type="float#range=[0,10000]" comment="制动"/>
+    <var name="RotationSpeed" type="float#range=[0,10000]" comment="旋转速度"/>
+    <var name="BasicId" type="int#ref=CombatConfig.TbSkill" comment="普攻ID"/>
+    <var name="SkillId" type="int#ref=CombatConfig.TbSkill" comment="主动技能ID"/>
+    <var name="SlamId" type="int#ref=CombatConfig.TbSkill" comment="下砸ID"/>
+    <var name="DodgeId" type="int#ref=CombatConfig.TbSkill" comment="闪避ID"/>
+    <var name="CritCurve" type="float#range=[0,100000000]" comment="暴击二次系数"/>
+    <var name="CritDamageCurve" type="float#range=[0,100000000]" comment="暴伤二次系数"/>
+    <var name="Job" type="string" comment="职业"/>
+  </bean>
+  <table name="TbCharacter" value="Character" index="Id" input="Character/Character.xlsx"/>
+</module>

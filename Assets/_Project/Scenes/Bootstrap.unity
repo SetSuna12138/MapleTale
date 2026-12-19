@@ -1806,6 +1806,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Bootstrap::Game.Bootstrap.SessionMenu
   _route: {fileID: 11400000, guid: 1b4507ded215c814e81a6138b6374238, type: 2}
   _launcher: {fileID: 1974931868}
+  _useChineseStatus: 0
   _onStatusChanged:
     m_PersistentCalls:
       m_Calls:
@@ -1821,6 +1822,12 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  _onBusyChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  _onConnectedChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1889749897
 GameObject:
   m_ObjectHideFlags: 0
@@ -2245,10 +2252,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88e9e00e347847043a74e7faf3428392, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Network::Game.Network.SessionLauncher
-  _playerPrefab: {fileID: 4826391775036891820, guid: 91048ea1301794c43a33fd53d6709163, type: 3}
-  _doorPrefab: {fileID: 5747811162821231047, guid: 3ed46a87439ac864b9f5dc38d06c0ef9, type: 3}
-  _doorPosition: {x: 1.96, y: 2, z: 19.25}
+  _playerPrefab: {fileID: 2173646299673306836, guid: 3f67c69f91f66404fbb36995ca187813, type: 3}
   _targetPrefab: {fileID: 5255021787527641219, guid: a93b7cc38b7f5a740b9834130823b4d8, type: 3}
+  _fieldEncounterPrefab: {fileID: 5255021787527641219, guid: 66651d25d0c843809324a28a691dcb73, type: 3}
   _targetPosition: {x: -5, y: 0.4, z: 0}
   _cellStatePrefab: {fileID: 4376805735755162119, guid: 6dee795e7317ac5449f5ca658aa27d14, type: 3}
 --- !u!4 &1974931869

@@ -1,3 +1,7 @@
+using System.Collections.Generic;
+using Game.Core;
+using Game.Gameplay.Inventory;
+using Game.Gameplay.Loot;
 using Fusion;
 using Game.Gameplay.Player;
 using UnityEngine;
@@ -14,9 +18,11 @@ namespace Game.Gameplay.Interaction
 
         public override void Spawned()
         {
+            _inventory = GetComponent<NetworkPlayerInventory>();
             _health = GetComponent<NetworkPlayerHealth>();
             if (Object.HasInputAuthority)
             {
+                _localBag = Services.Get<IInventoryService>() as InventoryService;
                 _reader = GetComponent<PlayerInputReader>();
             }
 
@@ -26,12 +32,65 @@ namespace Game.Gameplay.Interaction
             }
         }
 
+        private float _nextScan;
+        private int _shownItem, _shownCount;
+        private readonly List<NetworkLoot> _sources = new(8);
+        private InventoryService _localBag;
+        private NetworkPlayerInventory _inventory;
+
         private void Update()
         {
-            if (_reader != null && _health.CanAct && _reader.InteractPressedThisFrame)
+            if (_reader == null || Object == null || !Object.IsValid) return;
+            bool pressed = _reader.InteractPressedThisFrame;
+            if (!pressed && Time.unscaledTime < _nextScan) return;
+            _nextScan = Time.unscaledTime + 0.1f;
+            if (!_health.CanAct || !_reader.Allows(InputCapability.Interact))
             {
-                RPC_RequestOpenDoor();
+                Show(default);
+                return;
             }
+
+            _sources.Clear();
+            Runner.GetAllBehaviours(_sources);
+            float best = DropRules.RangeSquared;
+            GroundDrop nearest = default;
+            NetworkLoot source = null;
+            foreach (var candidate in _sources)
+            {
+                if (candidate.Object == null || !candidate.Object.IsValid ||
+                    !candidate.FindNearest(transform.position, ref best, out var drop)) continue;
+                source = candidate;
+                nearest = drop;
+            }
+
+            Show(nearest);
+            if (!pressed) return;
+            if (source != null) RPC_Pickup(source.Object.Id, nearest.Token);
+            else RPC_RequestOpenDoor();
+        }
+
+        private void Show(GroundDrop drop)
+        {
+            if (_shownItem == drop.ItemId && _shownCount == drop.Count) return;
+            _shownItem = drop.ItemId;
+            _shownCount = drop.Count;
+            _localBag?.ShowNearbyLoot(_shownItem, _shownCount);
+        }
+
+        public override void Despawned(NetworkRunner runner, bool hasState)
+        {
+            Show(default);
+            _reader = null;
+            _localBag = null;
+            _sources.Clear();
+        }
+
+        [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+        private void RPC_Pickup(NetworkId source, int token)
+        {
+            if (_health.CanAct && Runner.TryFindObject(source, out var obj) &&
+                obj.TryGetComponent<NetworkLoot>(out var loot))
+                loot.Claim(_inventory, token);
         }
 
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]

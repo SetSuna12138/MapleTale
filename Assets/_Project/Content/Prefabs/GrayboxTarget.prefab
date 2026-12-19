@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8336724257963576995}
   - component: {fileID: 2367035575183949019}
   - component: {fileID: 7470389951042631058}
+  - component: {fileID: 8677400100300801}
   m_Layer: 9
   m_Name: GrayboxTarget
   m_TagString: Untagged
@@ -36,6 +37,7 @@ Transform:
   m_Children:
   - {fileID: 5523498615284054175}
   - {fileID: 1621385909673352726}
+  - {fileID: 8832014773001002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &209597059314447180
@@ -79,6 +81,7 @@ MonoBehaviour:
   NetworkedBehaviours:
   - {fileID: 8336724257963576995}
   - {fileID: 7470389951042631058}
+  - {fileID: 8677400100300801}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &8336724257963576995
 MonoBehaviour:
@@ -91,15 +94,28 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 40e8a1cb79f068c4cb37c9b45e88d0ca, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Combat.GrayboxTarget
-  _initialHp: 2
+  m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Combat.NetworkMonster
+  _enemyId: 1
   _visual: {fileID: 5523498615284054175}
-  _attack: {fileID: 11400000, guid: 5179235565bc4dd6bd5f5ada2173094a, type: 2}
   _playerMask:
     serializedVersion: 2
     m_Bits: 256
   _attackWarning: {fileID: 7806224366270853329}
   _Hp: 0
+--- !u!114 &8677400100300801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3349008330702823548}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87192f05ecb946559717ce01ddf28647, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Loot.NetworkLoot
+  _mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  _material: {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
 --- !u!114 &2367035575183949019
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -357,3 +373,21 @@ LineRenderer:
   m_UseWorldSpace: 0
   m_Loop: 1
   m_ApplyActiveColorSpace: 1
+--- !u!1001 &8832014773001001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4680734770081812365}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 60fc0356697d4f288a86809b93cd8f17, type: 3}
+--- !u!224 &8832014773001002 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 101, guid: 60fc0356697d4f288a86809b93cd8f17, type: 3}
+  m_PrefabInstance: {fileID: 8832014773001001}
+  m_PrefabAsset: {fileID: 0}

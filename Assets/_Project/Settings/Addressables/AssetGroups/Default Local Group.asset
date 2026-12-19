@@ -14,7 +14,101 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
   m_GroupName: Default Local Group
   m_GUID: a549745440be24446b7f21029fde54ed
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: c5e26b41c35b45fd9860c48ab4e026b0
+    m_Address: Config/inventoryconfig_tbequipmentbonus.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7febeafda3da4c18a141087a63f62211
+    m_Address: Config/inventoryconfig_tbequipment.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b61014ee072e43c49062cf7c2d1e8be4
+    m_Address: Config/combatconfig_tbdrop.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a46ad1c93459407eb83f02a604c80b73
+    m_Address: Config/combatconfig_tbbuff.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6d327c3228bb4153bf2d2fb2b2c8cf4b
+    m_Address: Config/combatconfig_tbskilllevel.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1fe909b1ae2b4483a669de1f697859b7
+    m_Address: Config/combatconfig_tbspawn.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 98da693d91c924248ad76664f20839e4
+    m_Address: Config/combatconfig_tbenemy.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9f013b7492f01344abe386ad474049e5
+    m_Address: Config/combatconfig_tbskill.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1f220314075140be850530db7339a854
+    m_Address: UI/CharacterWindow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3d3a43767c524e0c8a73c5675fe9aa86
+    m_Address: Config/characterconfig_tbcharacter.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 52d5d8caa4aa472b9896d9ba2a4fca15
+    m_Address: UI/BackpackWindow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 78cf4c39215a4a62be0ac6cb7fbb5445
+    m_Address: Config/inventoryconfig_tbinventory.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c6fd7baed6e45a286ea136755f3c19d
+    m_Address: Config/inventoryconfig_tbitem.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5db04058062044339f1db7b80e933054
+    m_Address: Config/inventoryconfig_tbitemeffect.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eb5e9982ba3b43a0add63a2c4dcb5463
+    m_Address: Config/inventoryconfig_tbitemquality.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 428070af9fd847e5a2aede4ac3315179
+    m_Address: Config/inventoryconfig_tbitemtype.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: e036569a8d585224196fee92e2e5dd17, type: 2}
   m_SchemaSet:

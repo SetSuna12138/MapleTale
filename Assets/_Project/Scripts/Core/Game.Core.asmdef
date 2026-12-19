@@ -2,7 +2,8 @@
     "name": "Game.Core",
     "rootNamespace": "Game.Core",
     "references": [
-        "Game.Foundation"
+        "Game.Foundation",
+        "Luban.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

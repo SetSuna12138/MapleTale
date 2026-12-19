@@ -1,0 +1,62 @@
+<module name="InventoryConfig">
+  <bean name="ItemType">
+    <var name="Id" type="int" comment="类型ID"/>
+    <var name="Name" type="string" comment="分类名称"/>
+    <var name="Sort" type="int" comment="排序"/>
+  </bean>
+  <table name="TbItemType" value="ItemType" index="Id" input="Item/ItemType.xlsx"/>
+
+  <bean name="ItemQuality">
+    <var name="Id" type="int" comment="品质ID"/>
+    <var name="Name" type="string" comment="品质名称"/>
+    <var name="Color" type="string" comment="颜色RGB"/>
+    <var name="Sort" type="int" comment="排序"/>
+  </bean>
+  <table name="TbItemQuality" value="ItemQuality" index="Id" input="Item/ItemQuality.xlsx"/>
+
+  <bean name="ItemEffect">
+    <var name="Id" type="int" comment="效果ID"/>
+    <var name="Name" type="string" comment="效果名称"/>
+    <var name="Kind" type="string" comment="效果类型"/>
+    <var name="Amount" type="int" comment="数值"/>
+  </bean>
+  <table name="TbItemEffect" value="ItemEffect" index="Id" input="Item/ItemEffect.xlsx"/>
+
+  <bean name="Inventory">
+    <var name="Id" type="int" comment="方案ID"/>
+    <var name="Name" type="string" comment="方案名称"/>
+    <var name="InitialCapacity" type="int#range=[1,2147483647]" comment="初始容量"/>
+    <var name="MaxCapacity" type="int#range=[1,2147483647]" comment="最大容量"/>
+  </bean>
+  <table name="TbInventory" value="Inventory" index="Id" input="Item/Inventory.xlsx"/>
+
+  <bean name="Item">
+    <var name="Id" type="int" comment="物品ID"/>
+    <var name="Name" type="string" comment="物品名称"/>
+    <var name="TypeId" type="int#ref=InventoryConfig.TbItemType" comment="类型ID"/>
+    <var name="QualityId" type="int#ref=InventoryConfig.TbItemQuality" comment="品质ID"/>
+    <var name="MaxStack" type="int#range=[1,2147483647]" comment="堆叠上限"/>
+    <var name="SellPrice" type="int#range=[0,2147483647]" comment="出售价"/>
+    <var name="EffectId" type="int#ref=InventoryConfig.TbItemEffect" comment="效果ID"/>
+    <var name="Icon" type="string" comment="图标占位地址"/>
+    <var name="Description" type="string" comment="物品说明"/>
+    <var name="StarterCount" type="int#range=[0,10000]" comment="初始数量"/>
+  </bean>
+  <table name="TbItem" value="Item" index="Id" input="Item/Item.xlsx"/>
+
+  <bean name="Equipment">
+    <var name="ItemId" type="int#ref=InventoryConfig.TbItem" comment="物品ID"/>
+    <var name="Slot" type="int#range=[1,6]" comment="槽位"/>
+    <var name="MinLevel" type="int#range=[1,2147483647]" comment="最低等级"/>
+    <var name="RequiredJob" type="string" comment="职业或不限"/>
+  </bean>
+  <table name="TbEquipment" value="Equipment" index="ItemId" input="Item/Equipment.xlsx"/>
+  <bean name="EquipmentBonus">
+    <var name="Id" type="int" comment="词条ID"/>
+    <var name="ItemId" type="int#ref=InventoryConfig.TbEquipment" comment="装备ID"/>
+    <var name="Stat" type="string" comment="属性"/>
+    <var name="Flat" type="int" comment="固定值"/>
+    <var name="BasisPoints" type="int" comment="百分比基点"/>
+  </bean>
+  <table name="TbEquipmentBonus" value="EquipmentBonus" index="Id" input="Item/EquipmentBonus.xlsx"/>
+</module>

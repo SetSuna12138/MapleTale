@@ -43,8 +43,8 @@
 | `Game.Core` | Foundation | 当前提供服务注册表，后续承载通用游戏流程 |
 | `Game.Network` | Foundation, Core, Fusion.Unity | Fusion 封装、会话、生成、预测、RPC、按路径加载场景及接缝确认 |
 | `Game.World` | Foundation, Core, Network | 当前提供灰盒路线、空间条件和地面检测。后续接入世界状态 |
-| `Game.Gameplay` | Foundation, Core, Network, World, Unity.InputSystem, Fusion.Unity | 玩家、战斗、交互。AI、任务、背包按里程碑接入 |
-| `Game.UI` | Foundation, Core, Gameplay, Unity.TextMeshPro, UnityEngine.UI | 当前提供灰盒结果界面。HUD、Lobby、设置按阶段接入 |
+| `Game.Gameplay` | Foundation, Core, Network, World, Unity.InputSystem, Unity.Cinemachine, Fusion.Unity | 玩家、镜头输入、战斗、交互。AI、任务、背包按里程碑接入 |
+| `Game.UI` | Foundation, Core, Gameplay, Unity.InputSystem, Unity.TextMeshPro, UnityEngine.UI | 入口菜单、会话 HUD、灰盒结算、界面栈和 UI 输入路由 |
 | `Game.Bootstrap` | 其余六个运行时程序集 | 组合根、启动流程、入房菜单和路线装配 |
 | `Game.Editor` | 七个运行时程序集、Unity.Addressables.Editor、Unity.Addressables、Unity.InputSystem | 仅编辑器。路线 Inspector 和启动资源检查，使用工程已有的包 |
 | `Game.Tests.EditMode` | Network, World, Gameplay, Editor, Fusion.Runtime, Fusion.Common, Unity Test Framework | 仅编辑器。验证程序集依赖、资源装配、接缝、加载时限、战斗和救援规则 |
@@ -63,35 +63,63 @@
 
 ## 4. 目录结构
 
-以下是项目的目录约定。新内容统一放在 `Assets/_Project/`。Hub、配置导出和构建工具等目录随对应功能落地。实际运行入口见第 5 节。
+以下是项目的目录约定。自制内容和已独立提取的角色、环境资源统一放在 `Assets/_Project/`。第三方美术包的依赖处理见[资源管线](11-content-pipeline.md#3-prefab-规则)。配置导出和构建工具等目录随对应功能落地。实际运行入口见第 5 节。
 
 ```
 D:\Unity\Projects\MapleTale\
   AGENTS.md              # Agent 入口：速览 + 硬约束 + 导航
   docs/                  # 规范文档（入口 docs/README.md）
+    art/                 # 美术制作、导入与验收规范，入口 00-art-bible.md
   plan/                  # 执行计划（入口 plan/README.md）
   Assets/
     _Project/
       Art/
         Characters/
+          Models/            # 模型、骨骼和可替换部件
+          Animations/        # 动画、控制器与遮罩
+          Materials/
+          Textures/
+          Documentation/     # 供应商使用说明
         Environment/
+          Models/            # 环境模型与合并网格，Original/ 放自制通用模型
+          Materials/         # 环境材质，Original/ 放自制通用材质
+          Textures/          # 含地表图层使用的贴图，Original/ 放自制通用贴图
+          Animations/        # 环境动画与控制器
         Materials/
         Shaders/
-        VFX/
+          Characters/        # 角色 Shader Graph
+          Environment/       # 环境 Shader、Shader Graph 和子图
+        UI/                  # 入口背景、图标与界面素材
+        Res/                 # 遗留图标，待迁移至 UI/Icons
       Audio/
         Music/
         SFX/
       Content/
         Config/              # ScriptableObject 配置
-        Prefabs/
+        Prefabs/             # 项目预制体唯一入口，既有运行时对象保留原路径
+          Characters/        # Player、Enemies、Bosses，角色部件跟随外观
+          Environments/
+            Shared/          # Buildings、Nature、Props、Structures
+            Forest/          # 森林专属组合
+          UI/                # Common 为通用底板，Combat 为结算等战斗界面
+          VFX/Skills/        # 技能特效及其配套模型、材质、动画控制器
         Data/                # 导出的二进制配置表
+      World/                 # 地形与区域专属组合，按需创建子目录
+        Hub/
+          TerrainLayers/
+        Forest/
+          TerrainData/
+          TerrainLayers/
+        Shared/
+          TerrainLayers/     # 跨区域共用的地表图层
+        Grassland/
       Scenes/
-        Bootstrap.unity      # 唯一常驻场景
+        BootstrapEntry.unity # 正式启动与会话常驻场景
+        Bootstrap.unity      # 旧灰盒入口，保留供回退
         Cells/
-          Cell_Hub_01.unity  # 规划
-          Cell_Forest_01.unity
-          Cell_Forest_02.unity
-          Cell_Forest_03.unity
+          Cell_Hub_01.unity     # A 主城
+          Cell_Forest_01.unity  # B 森林入口
+          Cell_Forest_02.unity  # C 森林深处
       Scripts/
         Foundation/
           Game.Foundation.asmdef
@@ -126,22 +154,22 @@ D:\Unity\Projects\MapleTale\
 
 ## 5. 场景组织
 
-- [Bootstrap.unity](../Assets/_Project/Scenes/Bootstrap.unity) 为常驻入口，包含 `GameBootstrap`、`SessionMenu`、`SessionLauncher` 与菜单。启动时没有常驻 Runner。每次入房创建一个 `NetworkRunner`，清理完成后才能再次入房。
+- [BootstrapEntry.unity](../Assets/_Project/Scenes/BootstrapEntry.unity) 是构建列表的启动场景，包含 `GameBootstrap`、`SessionMenu`、`SessionLauncher` 与 `Game.UI` 的标题和联机会话界面。旧 [Bootstrap.unity](../Assets/_Project/Scenes/Bootstrap.unity) 保留供编辑器回退。启动时没有常驻 Runner。每次入房创建一个 `NetworkRunner`，清理完成后才能再次入房。
 - `Cells/`：一个区域由一个或多个 Cell 组成，每个 Cell 对应一个 additive 场景，命名 `Cell_<区域>_<编号>`。
 - 不把玩法对象直接放在 Bootstrap 场景里。
 - Cell 场景只放静态内容 + 刷怪点，动态对象由主机生成。
 - M2 灰盒的接缝需求判断在 `Game.World`，Fusion 场景操作和就绪状态在 `Game.Network`。Bootstrap 负责装配需求判断，Gameplay 移动模拟读取接缝状态。
-- Bootstrap 把 World 中的森林路线资产注入 Network 定义的路线接口。场景管理、出生和移动共用同一份配置。玩家生成只通知加入与离开，Gameplay 内的遭遇负责胜负和重试。Gameplay 通过 `ICellActivity` 报告战斗和救援保留需求，通过本地格子就绪事件启停石门的显示和碰撞，Network 不引用玩法实现。
+- Bootstrap 把 World 中的森林路线资产注入 Network 定义的路线接口。场景管理、出生和移动共用同一份配置。玩家生成只通知加入与离开，Gameplay 内的遭遇负责胜负和重试。Gameplay 通过 `ICellActivity` 报告战斗和救援保留需求，Network 不引用玩法实现。
 
 ### 5.1 当前三格灰盒的代码入口
 
 | 要改的行为 | 从这里读起 | 关注点 |
 |---|---|---|
-| 开房、加入和退出 | [SessionMenu](../Assets/_Project/Scripts/Bootstrap/SessionMenu.cs) → [SessionLauncher](../Assets/_Project/Scripts/Network/SessionLauncher.cs) | 注入路线、校验三格目录、创建 Runner、处理关房及清理 |
-| 人数与出生 | [ForestRoute](../Assets/_Project/Content/Config/ForestRoute.asset) → [PlayerSpawner](../Assets/_Project/Scripts/Network/PlayerSpawner.cs) | 出生点数量决定房间人数，主机分配空位并发出入队事件 |
-| 预取和放行 | [ForestCellSeam](../Assets/_Project/Scripts/World/ForestCellSeam.cs)、[CellStreamingState](../Assets/_Project/Scripts/Network/CellStreamingState.cs)、[CellSceneManager](../Assets/_Project/Scripts/Network/CellSceneManager.cs) | 分别负责空间条件、主机状态与确认、各端场景操作与地面检测 |
-| 移动和救援 | [NetworkPlayerMotor](../Assets/_Project/Scripts/Gameplay/Player/NetworkPlayerMotor.cs) → [玩家组件](../Assets/_Project/Scripts/Gameplay/Player/) | 输入与移动按 tick 推进。生命、战斗、救援、表现分别维护 |
-| 交互和结算 | [NetworkPlayerInteraction](../Assets/_Project/Scripts/Gameplay/Interaction/NetworkPlayerInteraction.cs)、[GrayboxEncounter](../Assets/_Project/Scripts/Gameplay/Combat/GrayboxEncounter.cs) → [结果界面](../Assets/_Project/Scripts/UI/GrayboxRoundResultView.cs) | 主机校验开门、结算团灭。UI 读取结果并请求重试 |
+| 开房、加入和退出 | [SessionMenu](../Assets/_Project/Scripts/Bootstrap/SessionMenu.cs) → [SessionLauncher](../Assets/_Project/Scripts/Network/Session/SessionLauncher.cs) | 注入路线、校验三格目录、创建 Runner、处理关房及清理 |
+| 人数与出生 | [ForestRoute](../Assets/_Project/Content/Config/ForestRoute.asset) → [PlayerSpawner](../Assets/_Project/Scripts/Network/Spawning/PlayerSpawner.cs) | 出生点数量决定房间人数，主机分配空位并发出入队事件 |
+| 预取和放行 | [ForestCellSeam](../Assets/_Project/Scripts/World/ForestCellSeam.cs)、[CellStreamingState](../Assets/_Project/Scripts/Network/Streaming/CellStreamingState.cs)、[CellSceneManager](../Assets/_Project/Scripts/Network/Streaming/CellSceneManager.cs) | 分别负责空间条件、主机状态与确认、各端场景操作与地面检测 |
+| 移动和救援 | [NetworkPlayerMotor](../Assets/_Project/Scripts/Gameplay/Player/Movement/NetworkPlayerMotor.cs) → [玩家组件](../Assets/_Project/Scripts/Gameplay/Player/) | 输入与移动按 tick 推进。生命、战斗、救援、表现分别维护 |
+| 交互和结算 | [NetworkPlayerInteraction](../Assets/_Project/Scripts/Gameplay/Interaction/NetworkPlayerInteraction.cs)、[GrayboxEncounter](../Assets/_Project/Scripts/Gameplay/Encounter/GrayboxEncounter.cs) → [结果界面](../Assets/_Project/Scripts/UI/GrayboxRoundResultView.cs) | 主机校验开门、结算团灭。UI 读取结果并请求重试 |
 
 ## 6. 核心模块优先级
 
@@ -176,3 +204,42 @@ D:\Unity\Projects\MapleTale\
 - [04-adr.md](04-adr.md)：关键决策
 - [05-network.md](05-network.md)：网络层规则
 - [13-coding-standards.md](13-coding-standards.md)：代码规范
+
+### 本地 UI 与输入（ADR-015）
+
+Bootstrap 注册 Game.Core 的 IInputContextStack 和 Game.UI 的 IUIStack。Core/Input 负责按能力合并权限，UI/Stack 管理显示顺序与遮挡，UI/Input 从现有 Input System 读取取消动作并应用光标策略。Gameplay 仅读取 Core。Scripts/UI/HUD 放 HUD 控件。Game.Editor 提供双栈回归检查。
+
+## 配置生成目录
+
+根目录 GameConfig 保存 Excel、XML 定义和导出工具。Assets/ThirdParty/Luban 下 Luban.Runtime 单独允许 unsafe，Game.Core 引用它并在 Config/Generated 编译生成代码。Content/Data/Binary 存放只读配置，调试 JSON 留在 GameConfig/Output/Json。
+
+Game.Bootstrap 引用 Unity.Addressables 和 Unity.ResourceManager，负责读取 GameConfig 标签的 TextAsset。Game.Core 的 ConfigService 持有解析后的表，业务通过 IConfigService 查询。
+
+背包数据和增删命令位于 Gameplay/Inventory。UI/Backpack 按需加载窗口，Game.UI 引用现有 Unity.Addressables 和 Unity.ResourceManager。Bootstrap 按会话装配本地背包，未接入网络与存档。
+
+Gameplay/Character 维护本地 CharacterStats 与既有战斗参数的读取适配。UI/Character 负责角色窗口，UI/HUD/HudWindowLauncher 统一加载和释放会话窗口，UI/Stack/WindowButton 负责绑定按钮。
+
+## 玩法与网络脚本导航
+
+| 要改的内容 | 目录 |
+|---|---|
+| 属性、成长、伤害与战斗规则 | Gameplay/Character 下的 Attributes、Progression、Combat |
+| 玩家输入、移动、状态、战斗、生命、背包同步和表现 | Gameplay/Player 下对应的功能目录 |
+| 怪物决策、感知、移动、攻击与表现 | Gameplay/Monster |
+| 胜负与重试 | Gameplay/Encounter |
+| 背包操作与装备条件、词条转换 | Gameplay/Inventory、Gameplay/Equipment |
+| 会话、出生、分区流式加载 | Network 下的 Session、Spawning、Streaming |
+
+保留原程序集。旧技能定义位于 Gameplay/Legacy/Definitions，对应资源位于 Content/Config/Legacy。新数值改 GameConfig 下的 Excel 表。
+
+玩家和怪物通过 ICombatant 提供战斗属性，CombatHit 处理减伤、暴击和扣血。NetworkPlayerInventory 单独同步背包，NetworkPlayerHealth 保留属性、生命、经验与救援状态。
+
+Gameplay/Loot 保存掉落规则和怪物掉落的网络状态，Interaction 负责选取目标，Player/Inventory 在主机执行入包，UI/HUD/LootPrompt 负责拾取提示。
+
+Gameplay/Equipment/EquipmentComparison 按部位对比装备词条，UI/Backpack/EquipmentText 统一格式化。Gameplay/Inventory/QuickSlots 保存本次会话的本地物品绑定，UI/HUD/QuickSlotBar 读取输入并复用背包使用命令。没有新增网络字段。
+
+Gameplay/Character/Buffs/BuffRules 处理计时、周期数值和属性修正，NetworkPlayerHealth.Buffs 管理主机状态与清理。CharacterStats 向角色 HUD 发布本地效果变化。
+
+Character/Combat/SkillRank 解析技能等级。CharacterAttributes 仅在重算属性时查表，FinalStats 中的 ActiveRank 和 SlamRank 供战斗和角色面板共同读取。
+
+Gameplay/Monster/Spawning 负责区域描述、选点和种群。CellSceneManager 提供已就绪的实际场景，Network 不引用 Gameplay。编辑器菜单和预览位于 Game.Editor。

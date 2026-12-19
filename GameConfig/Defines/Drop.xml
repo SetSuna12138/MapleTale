@@ -1,0 +1,12 @@
+<module name="CombatConfig">
+  <bean name="Drop">
+    <var name="Id" type="int#range=[1,2147483647]" comment="规则ID"/>
+    <var name="EnemyId" type="int#ref=CombatConfig.TbEnemy" comment="怪物ID"/>
+    <var name="ItemId" type="int#ref=InventoryConfig.TbItem" comment="物品ID"/>
+    <var name="Chance" type="int#range=[0,10000]" comment="概率（万分比）"/>
+    <var name="MinCount" type="int#range=[1,999]" comment="最少数量"/>
+    <var name="MaxCount" type="int#range=[1,999]" comment="最多数量"/>
+    <var name="Lifetime" type="int#range=[1,60]" comment="保留秒数"/>
+  </bean>
+  <table name="TbDrop" value="Drop" index="Id" input="Combat/Drop.xlsx"/>
+</module>

@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: a549745440be24446b7f21029fde54ed
   m_currentHash:
     serializedVersion: 2
-    Hash: 239a022194d3baf6e75688ec7f212906
+    Hash: 50687f4a9ecb16bcb19d2c1b40a50e61
   m_ExtractTypeTreeData: 0
   m_DisableWriteTypeTree: 0
   m_OptimizeCatalogSize: 0
@@ -105,6 +105,7 @@ MonoBehaviour:
     m_LabelNames:
     - default
     - FusionScenes
+    - GameConfig
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 398c2e27e3047424c85e1e5c5592b2ca, type: 2}

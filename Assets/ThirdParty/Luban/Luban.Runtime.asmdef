@@ -1,0 +1,7 @@
+{
+    "name": "Luban.Runtime",
+    "rootNamespace": "Luban",
+    "allowUnsafeCode": true,
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

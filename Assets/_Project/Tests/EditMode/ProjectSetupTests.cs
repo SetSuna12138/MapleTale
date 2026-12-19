@@ -65,6 +65,39 @@ namespace Game.Tests
         }
 
         [Test]
+        public void SessionShortcutsUseSeparateTransparentSprites()
+        {
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/_Project/Scenes/BootstrapEntry.unity");
+            try
+            {
+                var shortcuts = scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<UnityEngine.MonoBehaviour>(true))
+                    .Where(component => component && component.GetType().FullName == "Game.UI.HudShortcut")
+                    .ToDictionary(component => component.name);
+                CollectionAssert.AreEquivalent(new[] { "Inventory", "Character" }, shortcuts.Keys);
+
+                foreach (var pair in shortcuts)
+                {
+                    var shortcut = new SerializedObject(pair.Value);
+                    var icon = shortcut.FindProperty("_icon").objectReferenceValue;
+                    var sprite = new SerializedObject(icon).FindProperty("m_Sprite").objectReferenceValue;
+                    string path = AssetDatabase.GetAssetPath(sprite);
+                    string id = pair.Key == "Inventory" ? "Bundle" : "Witch";
+                    Assert.That(path, Is.EqualTo($"Assets/_Project/Art/UI/UI_{id}.png"));
+                    var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                    Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite));
+                    Assert.That(importer.DoesSourceTextureHaveAlpha(), Is.True);
+                    Assert.That(importer.mipmapEnabled, Is.False);
+                    Assert.That(importer.maxTextureSize, Is.LessThanOrEqualTo(256));
+                }
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
+        [Test]
         public void SavedBootstrapAndAssetsAreValidWithoutChangingOpenScenes()
         {
             var scene = SceneManager.GetActiveScene();

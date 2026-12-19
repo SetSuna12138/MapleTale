@@ -1,0 +1,83 @@
+[
+  {
+    "Id": 20101,
+    "SkillId": 201,
+    "Rank": 1,
+    "RequiredLevel": 1,
+    "ManaCost": 10,
+    "BonusPercent": 0,
+    "ReductionTicks": 0
+  },
+  {
+    "Id": 20102,
+    "SkillId": 201,
+    "Rank": 2,
+    "RequiredLevel": 5,
+    "ManaCost": 12,
+    "BonusPercent": 30,
+    "ReductionTicks": 12
+  },
+  {
+    "Id": 20103,
+    "SkillId": 201,
+    "Rank": 3,
+    "RequiredLevel": 10,
+    "ManaCost": 14,
+    "BonusPercent": 60,
+    "ReductionTicks": 24
+  },
+  {
+    "Id": 20201,
+    "SkillId": 202,
+    "Rank": 1,
+    "RequiredLevel": 1,
+    "ManaCost": 18,
+    "BonusPercent": 0,
+    "ReductionTicks": 0
+  },
+  {
+    "Id": 20202,
+    "SkillId": 202,
+    "Rank": 2,
+    "RequiredLevel": 5,
+    "ManaCost": 20,
+    "BonusPercent": 60,
+    "ReductionTicks": 30
+  },
+  {
+    "Id": 20203,
+    "SkillId": 202,
+    "Rank": 3,
+    "RequiredLevel": 10,
+    "ManaCost": 22,
+    "BonusPercent": 120,
+    "ReductionTicks": 60
+  },
+  {
+    "Id": 20301,
+    "SkillId": 203,
+    "Rank": 1,
+    "RequiredLevel": 1,
+    "ManaCost": 10,
+    "BonusPercent": 0,
+    "ReductionTicks": 0
+  },
+  {
+    "Id": 20302,
+    "SkillId": 203,
+    "Rank": 2,
+    "RequiredLevel": 5,
+    "ManaCost": 12,
+    "BonusPercent": 30,
+    "ReductionTicks": 12
+  },
+  {
+    "Id": 20303,
+    "SkillId": 203,
+    "Rank": 3,
+    "RequiredLevel": 10,
+    "ManaCost": 14,
+    "BonusPercent": 60,
+    "ReductionTicks": 24
+  }
+]

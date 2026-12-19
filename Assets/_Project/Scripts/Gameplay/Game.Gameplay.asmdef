@@ -7,6 +7,7 @@
         "Game.Network",
         "Game.World",
         "Unity.InputSystem",
+        "Unity.Cinemachine",
         "Fusion.Unity"
     ],
     "includePlatforms": [],

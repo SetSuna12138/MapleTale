@@ -1,0 +1,12 @@
+<module name="CombatConfig">
+  <bean name="SkillLevel">
+    <var name="Id" type="int#range=[1,2147483647]" comment="记录 ID"/>
+    <var name="SkillId" type="int#ref=CombatConfig.TbSkill" comment="技能 ID"/>
+    <var name="Rank" type="int#range=[1,100]" comment="技能等级"/>
+    <var name="RequiredLevel" type="int#range=[1,10000]" comment="角色等级"/>
+    <var name="ManaCost" type="int#range=[0,1000000]" comment="消耗 MP"/>
+    <var name="BonusPercent" type="int#range=[0,100000]" comment="倍率增加百分点"/>
+    <var name="ReductionTicks" type="int#range=[0,36000]" comment="冷却减少 Tick"/>
+  </bean>
+  <table name="TbSkillLevel" value="SkillLevel" index="Id" input="Combat/SkillLevel.xlsx"/>
+</module>

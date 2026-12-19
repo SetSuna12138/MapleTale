@@ -1,0 +1,110 @@
+[
+  {
+    "Id": 1,
+    "EnemyId": 1001,
+    "ItemId": 30001,
+    "Chance": 10000,
+    "MinCount": 1,
+    "MaxCount": 3,
+    "Lifetime": 60
+  },
+  {
+    "Id": 2,
+    "EnemyId": 1001,
+    "ItemId": 10001,
+    "Chance": 3000,
+    "MinCount": 1,
+    "MaxCount": 1,
+    "Lifetime": 60
+  },
+  {
+    "Id": 3,
+    "EnemyId": 1001,
+    "ItemId": 20001,
+    "Chance": 500,
+    "MinCount": 1,
+    "MaxCount": 1,
+    "Lifetime": 60
+  },
+  {
+    "Id": 4,
+    "EnemyId": 1002,
+    "ItemId": 30001,
+    "Chance": 10000,
+    "MinCount": 2,
+    "MaxCount": 4,
+    "Lifetime": 60
+  },
+  {
+    "Id": 5,
+    "EnemyId": 1002,
+    "ItemId": 10002,
+    "Chance": 3500,
+    "MinCount": 1,
+    "MaxCount": 2,
+    "Lifetime": 60
+  },
+  {
+    "Id": 6,
+    "EnemyId": 1002,
+    "ItemId": 20002,
+    "Chance": 700,
+    "MinCount": 1,
+    "MaxCount": 1,
+    "Lifetime": 60
+  },
+  {
+    "Id": 7,
+    "EnemyId": 1003,
+    "ItemId": 30002,
+    "Chance": 10000,
+    "MinCount": 1,
+    "MaxCount": 4,
+    "Lifetime": 60
+  },
+  {
+    "Id": 8,
+    "EnemyId": 1003,
+    "ItemId": 10002,
+    "Chance": 3000,
+    "MinCount": 1,
+    "MaxCount": 1,
+    "Lifetime": 60
+  },
+  {
+    "Id": 9,
+    "EnemyId": 2001,
+    "ItemId": 10001,
+    "Chance": 10000,
+    "MinCount": 2,
+    "MaxCount": 3,
+    "Lifetime": 60
+  },
+  {
+    "Id": 10,
+    "EnemyId": 2001,
+    "ItemId": 20003,
+    "Chance": 2500,
+    "MinCount": 1,
+    "MaxCount": 1,
+    "Lifetime": 60
+  },
+  {
+    "Id": 11,
+    "EnemyId": 3001,
+    "ItemId": 30001,
+    "Chance": 10000,
+    "MinCount": 5,
+    "MaxCount": 10,
+    "Lifetime": 60
+  },
+  {
+    "Id": 12,
+    "EnemyId": 3001,
+    "ItemId": 20004,
+    "Chance": 5000,
+    "MinCount": 1,
+    "MaxCount": 1,
+    "Lifetime": 60
+  }
+]

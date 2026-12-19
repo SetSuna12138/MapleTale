@@ -1,0 +1,32 @@
+[
+  {
+    "Id": 1,
+    "Name": "普通",
+    "Color": "#E8E4DA",
+    "Sort": 1
+  },
+  {
+    "Id": 2,
+    "Name": "精良",
+    "Color": "#75C982",
+    "Sort": 2
+  },
+  {
+    "Id": 3,
+    "Name": "稀有",
+    "Color": "#6CAFFF",
+    "Sort": 3
+  },
+  {
+    "Id": 4,
+    "Name": "史诗",
+    "Color": "#BF87FF",
+    "Sort": 4
+  },
+  {
+    "Id": 5,
+    "Name": "传说",
+    "Color": "#FFBD55",
+    "Sort": 5
+  }
+]

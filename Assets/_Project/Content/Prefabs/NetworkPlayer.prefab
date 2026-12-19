@@ -120,7 +120,7 @@ Transform:
   m_GameObject: {fileID: 2066465789926179720}
   serializedVersion: 2
   m_LocalRotation: {x: 0.17364825, y: 0.00000008160736, z: -0.000000014389584, w: 0.9848078}
-  m_LocalPosition: {x: 0, y: 3.5521207, z: -5.638153}
+  m_LocalPosition: {x: 0, y: 2.8680806, z: -3.7587705}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -189,7 +189,7 @@ MonoBehaviour:
     RotationDamping: {x: 1, y: 1, z: 1}
     QuaternionDamping: 1
   OrbitStyle: 0
-  Radius: 6
+  Radius: 1
   Orbits:
     Top:
       Radius: 2
@@ -223,9 +223,9 @@ MonoBehaviour:
       Time: 2
     Restrictions: 0
   RadialAxis:
-    Value: 1
-    Center: 1
-    Range: {x: 1, y: 1}
+    Value: 4
+    Center: 4
+    Range: {x: 2.5, y: 7}
     Wrap: 0
     Recentering:
       Enabled: 0
@@ -341,11 +341,11 @@ MonoBehaviour:
         DecelTime: 0.2
     - Name: Orbit Scale
       Owner: {fileID: 6341740956336232652}
-      Enabled: 0
+      Enabled: 1
       Input:
-        InputAction: {fileID: -423771258819551211, guid: 1d6e640e716dc4ff6989b73d02023f2b, type: 3}
-        Gain: -1
-        CancelDeltaTime: 0
+        InputAction: {fileID: 7085627590913576478, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+        Gain: -0.4
+        CancelDeltaTime: 1
       InputValue: 0
       Driver:
         AccelTime: 0
@@ -783,6 +783,7 @@ GameObject:
   - component: {fileID: 1737345140178073744}
   - component: {fileID: 6971366667732866202}
   - component: {fileID: 5432170803983871018}
+  - component: {fileID: 8677400100300800}
   m_Layer: 8
   m_Name: NetworkPlayer
   m_TagString: Player
@@ -908,6 +909,7 @@ MonoBehaviour:
   - {fileID: 7809140808492616903}
   - {fileID: 1737345140178073744}
   - {fileID: 6971366667732866202}
+  - {fileID: 8677400100300800}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &79019155333077712
 MonoBehaviour:
@@ -941,8 +943,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Player.NetworkPlayerMotor
   _view: {fileID: 368759865264698082}
-  _walkSpeed: 6
-  _sprintSpeed: 9
+  _profileId: 2
 --- !u!114 &2264483009329522222
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -967,9 +968,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ef9e522f2a11a743bc605316862a638, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Player.NetworkPlayerCombat
-  _basicAttack: {fileID: 11400000, guid: 66b77cfd51242bd41b45f6060008edbc, type: 2}
-  _skill: {fileID: 11400000, guid: 469b83bc64c9e3845bc385e16d1ceb61, type: 2}
-  _dodge: {fileID: 11400000, guid: b21af1a86b228064085aa496c111175e, type: 2}
   _attackTargetMask:
     serializedVersion: 2
     m_Bits: 512
@@ -987,10 +985,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa60fa4da9f59a941aac214c043bd90a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Player.NetworkPlayerHealth
-  _maxHp: 2
   _Hp: 0
   _RoundEnded:
     RawValue: 0
+--- !u!114 &8677400100300800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7342784862231151598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92e96b8240c7486088565a9343bf953d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Player.NetworkPlayerInventory
 --- !u!114 &6971366667732866202
 MonoBehaviour:
   m_ObjectHideFlags: 0

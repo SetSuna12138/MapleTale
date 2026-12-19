@@ -3,7 +3,7 @@
 > 项目入口文档。这里只放：项目速览、必须遵守的硬约束、按任务查文档的导航、提交检查。
 > 规范在 `docs/`，执行计划在 `plan/`；按任务阅读，不必一次全读。
 >
-> - 最后更新：2026-12-12
+> - 最后更新：2026-12-15
 > - 项目阶段：Pre-Production（M0、M1 已归档，M2 的 A↔B 灰盒已获用户确认，A↔B↔C 已接通，当前制作森林场景）
 > - 团队规模：1–3 人
 > - 本文件、`docs/` 与 `plan/` 都是活文档：决策或规范变化，必须同步更新对应文档。
@@ -45,6 +45,7 @@
 | 写网络功能 | [05-network](docs/05-network.md)、[06-gameplay](docs/06-gameplay.md)、[14-testing-build](docs/14-testing-build.md) |
 | 写玩法 / 战斗 / 敌人 | [06-gameplay](docs/06-gameplay.md)、[07-combat](docs/07-combat.md) |
 | 做场景 / 流式 / 光照 | [08-world](docs/08-world.md)、[10-art-audio](docs/10-art-audio.md) |
+| 制作、生成、采购、修改、导入或重导美术资产 | [美术总纲与分工表](docs/art/00-art-bible.md)，强制执行下方第 5.1 节 |
 | 做存档 / 读档 | [09-save](docs/09-save.md) |
 | 接资源 / 配置表 / 本地化 | [11-content-pipeline](docs/11-content-pipeline.md) |
 | 优化性能 | [12-performance](docs/12-performance.md) |
@@ -98,6 +99,14 @@ Bootstrap → UI → Gameplay → World → Network → Core → Foundation
 
 完整预算见 [docs/12-performance.md](docs/12-performance.md)。
 
+### 5.1 美术资产强制规范
+
+所有新制和变更的美术资产都必须遵守 [docs/art/](docs/art/00-art-bible.md)，包括 AI 生成、外购、免费包、批量处理、脚本生成和既有资产重导。占位件必须标明用途和替换条件。
+
+1. 动手前读总纲、[风格](docs/art/01-style.md)、[预算](docs/art/14-performance.md)、[制作导入](docs/art/15-production.md)、[验收](docs/art/16-validation.md)，按总纲补读全部相关专项。先明确用途、玩家视距、同屏数量、来源权限和预算档位。
+2. 按项目目录和命名交付，保留源文件、授权依据、原有 GUID 与引用。批量制作或导入前先验证代表样件。来源或使用权限不清的资源不得入库。
+3. 按验收单记录结果、证据和未验证项。超预算必须优化或登记单项例外并完成复测，禁止用样件放宽通用标准。未验证不得标为正式通过。
+
 ---
 
 ## 6. 代码铁律
@@ -123,6 +132,36 @@ Bootstrap → UI → Gameplay → World → Network → Core → Foundation
 3. 确认不会跨越 asmdef 边界。
 4. 确认不会引入新包/新架构；如需要，先说明理由并更新文档与 ADR。
 
+#### 按难度自动分配模型
+
+除非用户另有指定，主会话按以下规则选择执行模型。主会话已使用目标模型和推理强度时直接处理，否则自动调用对应的子代理。此规则不会更改主会话的模型设置。
+
+| 任务 | 推荐模型 |
+|---|---|
+| 修改变量、注释、简单代码 | 6.2 Sol Low |
+| 阅读和讲解项目代码 | 6.3 Astra Low |
+| 日常 C# 功能开发 | **6.3 Astra Low** |
+| Unity UI、Prefab 操作 | 6.3 Astra Low |
+| Blender 模型创作 | 6.3 Astra Medium |
+| 跨模块功能开发 | 6.3 Astra Medium |
+| 网络同步、热更新 | 6.3 Astra High |
+| 底层架构设计 | 6.3 Astra High |
+| 疑难 Bug 排查 | 6.3 Astra High / XHigh |
+| 大规模项目审查 | 6.3 Astra XHigh / Ultra |
+
+- **默认主力：6.3 Astra Low**，用于日常开发、功能实现和代码理解。
+- **进阶主力：6.3 Astra Medium**，用于复杂功能、跨文件修改和工程任务。
+- **节省额度：6.2 Sol Medium**，用于大量常规任务或额度不足时。
+- **攻坚模型：6.3 Astra High 以上**，用于复杂架构、核心系统和疑难问题。
+
+**执行与升级**
+
+- **中途升级**时，若仍无法定位根因，或验证失败且修复方向不明，主会话按上表选择更高强度，并移交已查证的事实、尝试和验证结果。
+- **混合任务**按上表分别为关键设计、难点和常规实现选择模型。主会话统一分配、整合和验证，子代理不再转派。
+- **调用提醒**：每个问题首次成功调用 Astra 子代理时，主会话立即告知实际调用的模型和推理强度。直接调用、中途升级和混合任务都适用。同一问题只提醒一次，调用失败时不发送成功提示。
+
+若无法调用目标模型或子代理，主会话说明限制并继续完成可执行的工作。
+
 ### 7.2 修改原则
 
 - **小步提交**：一个 PR/提交只做一件事。
@@ -137,6 +176,8 @@ Bootstrap → UI → Gameplay → World → Network → Core → Foundation
 - **发现范围蔓延**：主动提醒，并对照项目非目标。
 
 ### 7.3 提交前检查
+
+- [ ] 涉及美术时已附[美术验收记录](docs/art/16-validation.md)，列明预算、实际画面、性能与例外。
 
 - [ ] 编译通过，无新增警告。
 - [ ] 相关测试通过。
@@ -161,6 +202,7 @@ Bootstrap → UI → Gameplay → World → Network → Core → Foundation
 | 世界 / 流式 / 光照 | [08-world](docs/08-world.md) |
 | 存档格式 / 迁移 | [09-save](docs/09-save.md) |
 | 美术 / 渲染 / 音频 | [10-art-audio](docs/10-art-audio.md) |
+| 美术制作、导入或验收规则 | [美术总纲](docs/art/00-art-bible.md)及相应专项，同步资源管线与性能文档中受影响的条款 |
 | 资源 / 配置表 / 本地化 | [11-content-pipeline](docs/11-content-pipeline.md) |
 | 性能预算 | [12-performance](docs/12-performance.md) |
 | 代码规范 | [13-coding-standards](docs/13-coding-standards.md) |

@@ -6,8 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/_Project/Scenes/Bootstrap.unity
-    guid: fb53d47a85447a34c99e41e3984fe4f8
+    path: Assets/_Project/Scenes/BootstrapEntry.unity
+    guid: 79eae1d822b9bd54d96064033fccb209
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: b8a0285c11540f049aa6031ef85442bc, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

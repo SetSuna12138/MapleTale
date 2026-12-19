@@ -31,6 +31,10 @@
 - M1 联机测试只邀请几位朋友，使用 Photon 免费档。20 CCU 档可用于开发期内测。已启用的 100 CCU 商用免费档也可用于内测。当前 AppId 的具体档位以 [Photon Dashboard](https://dashboard.photonengine.com/) 为准。
 - 对外公开测试或商用发布前复核实际 AppId 档位、并发上限、云流量和授权条款。如果免费额度无法覆盖计划，再评估 FishNet + Steamworks P2P 的迁移和回归成本。价格和授权见 [Photon Fusion 官方定价](https://www.photonengine.com/fusion/pricing) 与 [Photon 免费档规则](https://doc.photonengine.com/photon/current/pricing#free-plans-licensing)。
 
+## ADR-015：显示层级与本地输入独立管理
+
+2026-12-17。HUD 需要与移动共存，剧情也可脱离界面限制操作。采用独立句柄管理显示和输入，窗口控制器按需申请并在关闭、禁用时释放。置顶和遮挡均不改变玩法权限。每项输入从上向下取首个明确策略，禁止靠弹出显示栈处理取消键。沿用现有程序集和 Input System，不引入导航历史或新包。
+
 ## 新增或变更 ADR
 
 1. 先写清楚：要改什么、为什么当前方案不够、代价与影响范围。
@@ -42,3 +46,7 @@
 - [01-product.md](01-product.md)：项目目标与非目标
 - [02-tech-stack.md](02-tech-stack.md)：选型细节
 - [../plan/risks.md](../plan/risks.md)：决策相关风险
+
+## ADR-016：静态表采用 Luban 双格式导出
+
+2026-12-18。为避免手写二进制读写协议，选择固定版本 Luban，从相同 Excel 生成二进制、调试 JSON 和 C#。第三方缓冲区代码独立编译，避免放开 Core 的 unsafe 限制。保留现有 ScriptableObject，加载、存档和网络逻辑另行接入。

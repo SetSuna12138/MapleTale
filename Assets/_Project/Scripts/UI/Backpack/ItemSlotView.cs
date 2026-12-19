@@ -1,0 +1,49 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Game.UI
+{
+    internal sealed class ItemSlotView
+    {
+        private readonly GameObject _root;
+        private readonly Text _name;
+        private readonly Text _count;
+        private readonly GameObject _selected;
+        private readonly Image _frame;
+        private readonly Color _empty;
+        private int _slot;
+
+        public ItemSlotView(Transform root, Action<int> select)
+        {
+            _root = root.gameObject;
+            _frame = root.GetComponent<Image>();
+            _empty = _frame.color;
+            _count = root.Find("ItemCount").GetComponent<Text>();
+            _selected = root.Find("Selected").gameObject;
+            _name = UnityEngine.Object.Instantiate(_count, root, false);
+            _name.name = "ItemName";
+            _name.alignment = TextAnchor.MiddleCenter;
+            _name.fontSize = 17;
+            _name.resizeTextForBestFit = true;
+            _name.resizeTextMinSize = 12;
+            _name.resizeTextMaxSize = 17;
+            _name.rectTransform.anchoredPosition = new Vector2(8, -6);
+            _name.rectTransform.sizeDelta = new Vector2(72, 48);
+            WindowButton.Bind(root, () => select(_slot));
+        }
+
+        public void Bind(int slot, string name, int count, Color color, bool selected, bool visible)
+        {
+            _slot = slot;
+            _root.SetActive(visible);
+            _selected.SetActive(selected);
+            _frame.color = count > 0 ? color : _empty;
+            _name.gameObject.SetActive(count > 0);
+            _name.text = name;
+            _name.color = color;
+            _count.gameObject.SetActive(count > 1);
+            _count.text = count > 1 ? count.ToString() : string.Empty;
+        }
+    }
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "Id": 0,
+    "Name": "无",
+    "Kind": "None",
+    "Amount": 0
+  },
+  {
+    "Id": 1,
+    "Name": "恢复生命",
+    "Kind": "HealHP",
+    "Amount": 50
+  },
+  {
+    "Id": 2,
+    "Name": "恢复魔力",
+    "Kind": "HealMP",
+    "Amount": 30
+  }
+]

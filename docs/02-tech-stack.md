@@ -49,3 +49,7 @@ M1 冻结 M0 已验证的 Fusion 2 Host Mode，沿用 SDK `2.1.4.2500`。公开�
 - [03-architecture.md](03-architecture.md)：程序集与目录
 - [05-network.md](05-network.md)：Fusion 的使用方式
 - [11-content-pipeline.md](11-content-pipeline.md)：Addressables 与资源规范
+
+## Excel 配置工具
+
+GameConfig 使用官方 Luban 5.2.0（.NET 10）离线导表。二进制所需的 C# 支持源码以独立 Luban.Runtime 程序集提供，保留 MIT 授权。无 Unity 包升级。

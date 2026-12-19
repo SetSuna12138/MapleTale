@@ -1,0 +1,25 @@
+<module name="CombatConfig">
+  <bean name="Skill">
+    <var name="Id" type="int#range=[0,2147483647]" comment="技能ID"/>
+    <var name="Name" type="string" comment="名称"/>
+    <var name="Kind" type="string" comment="类别"/>
+    <var name="MultiplierPercent" type="int#range=[0,100000000]" comment="技能倍率%"/>
+    <var name="Radius" type="float#range=[0,10000]" comment="半径米"/>
+    <var name="WindupTicks" type="int#range=[0,360000]" comment="前摇Tick"/>
+    <var name="ActiveTicks" type="int#range=[0,360000]" comment="有效Tick"/>
+    <var name="RecoveryTicks" type="int#range=[0,360000]" comment="后摇Tick"/>
+    <var name="CooldownTicks" type="int#range=[0,360000]" comment="冷却或间隔Tick"/>
+    <var name="TravelTicks" type="int#range=[0,360000]" comment="位移Tick"/>
+    <var name="InvulnerableTicks" type="int#range=[0,360000]" comment="无敌Tick"/>
+    <var name="Speed" type="float#range=[0,10000]" comment="闪避速度"/>
+    <var name="ForwardStepTicks" type="int#range=[0,360000]" comment="前移Tick"/>
+    <var name="ForwardStepSpeed" type="float#range=[0,10000]" comment="前移速度"/>
+    <var name="AnimationWindowSeconds" type="float#range=[0,10000]" comment="连击窗口秒"/>
+    <var name="LeapSpeed" type="float#range=[0,10000]" comment="起跳平移速度"/>
+    <var name="FallSpeed" type="float#range=[0,10000]" comment="下落速度"/>
+    <var name="DamageType" type="string" comment="伤害类型"/>
+    <var name="AttributeScale" type="float#range=[0,100000000]" comment="主属性系数"/>
+    <var name="DefenseK" type="int#range=[1,100000000]" comment="防御常数"/>
+  </bean>
+  <table name="TbSkill" value="Skill" index="Id" input="Combat/Skill.xlsx"/>
+</module>

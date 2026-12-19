@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: ForestRoute
   m_EditorClassIdentifier: Game.World::Game.World.ForestCellSeam
   _paths:
+  - Assets/_Project/Scenes/Cells/Cell_Hub_01.unity
   - Assets/_Project/Scenes/Cells/Cell_Forest_01.unity
   - Assets/_Project/Scenes/Cells/Cell_Forest_02.unity
-  - Assets/_Project/Scenes/Cells/Cell_Forest_03.unity
   _boundaries:
-  - 50
-  - 95
+  - 256
+  - 768
   _spawnPoints:
   - {x: -3, y: 0.1, z: 0}
   - {x: 0, y: 0.1, z: 0}
@@ -30,6 +30,7 @@ MonoBehaviour:
   _landingOffset: {x: 0, y: 2, z: 4}
   _sampleSpacing: 2
   _sampleDepth: 3
+  _forestLandingHeightRange: {x: 28, y: 36}
   _groundMask:
     serializedVersion: 2
     m_Bits: 4097

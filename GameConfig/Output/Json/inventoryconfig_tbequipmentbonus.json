@@ -1,0 +1,44 @@
+[
+  {
+    "Id": 1,
+    "ItemId": 20001,
+    "Stat": "BaseAttack",
+    "Flat": 1,
+    "BasisPoints": 0
+  },
+  {
+    "Id": 2,
+    "ItemId": 20002,
+    "Stat": "BaseAttack",
+    "Flat": 2,
+    "BasisPoints": 0
+  },
+  {
+    "Id": 3,
+    "ItemId": 20003,
+    "Stat": "MaxHp",
+    "Flat": 30,
+    "BasisPoints": 0
+  },
+  {
+    "Id": 4,
+    "ItemId": 20004,
+    "Stat": "BaseAttack",
+    "Flat": 3,
+    "BasisPoints": 0
+  },
+  {
+    "Id": 5,
+    "ItemId": 20004,
+    "Stat": "Strength",
+    "Flat": 2,
+    "BasisPoints": 1000
+  },
+  {
+    "Id": 6,
+    "ItemId": 20004,
+    "Stat": "CritPercent",
+    "Flat": 3,
+    "BasisPoints": 0
+  }
+]

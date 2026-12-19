@@ -1,0 +1,47 @@
+[
+  {
+    "Id": 1,
+    "ZoneId": 101,
+    "Name": "村外草地",
+    "EnemyId": 1001,
+    "Count": 3,
+    "Spacing": 5,
+    "SafeRadius": 6
+  },
+  {
+    "Id": 2,
+    "ZoneId": 201,
+    "Name": "东林入口",
+    "EnemyId": 1002,
+    "Count": 2,
+    "Spacing": 7,
+    "SafeRadius": 8
+  },
+  {
+    "Id": 3,
+    "ZoneId": 201,
+    "Name": "东林入口",
+    "EnemyId": 1003,
+    "Count": 2,
+    "Spacing": 6,
+    "SafeRadius": 9
+  },
+  {
+    "Id": 4,
+    "ZoneId": 301,
+    "Name": "古树林地",
+    "EnemyId": 2001,
+    "Count": 1,
+    "Spacing": 9,
+    "SafeRadius": 10
+  },
+  {
+    "Id": 5,
+    "ZoneId": 301,
+    "Name": "古树林地",
+    "EnemyId": 1003,
+    "Count": 2,
+    "Spacing": 7,
+    "SafeRadius": 9
+  }
+]

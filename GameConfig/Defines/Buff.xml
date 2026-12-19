@@ -1,0 +1,12 @@
+<module name="CombatConfig">
+  <bean name="Buff">
+    <var name="Id" type="int#range=[1,2147483647]" comment="效果 ID"/>
+    <var name="Name" type="string" comment="显示名称"/>
+    <var name="SkillId" type="int#ref=CombatConfig.TbSkill" comment="触发技能"/>
+    <var name="Kind" type="string" comment="效果类型"/>
+    <var name="DurationTicks" type="int#range=[1,36000]" comment="持续帧数"/>
+    <var name="IntervalTicks" type="int#range=[0,36000]" comment="周期帧数"/>
+    <var name="Amount" type="int#range=[1,10000]" comment="生命值或万分比"/>
+  </bean>
+  <table name="TbBuff" value="Buff" index="Id" input="Combat/Buff.xlsx"/>
+</module>

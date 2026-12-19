@@ -1,0 +1,26 @@
+[
+  {
+    "ItemId": 20001,
+    "Slot": 1,
+    "MinLevel": 1,
+    "RequiredJob": "不限"
+  },
+  {
+    "ItemId": 20002,
+    "Slot": 1,
+    "MinLevel": 1,
+    "RequiredJob": "不限"
+  },
+  {
+    "ItemId": 20003,
+    "Slot": 3,
+    "MinLevel": 1,
+    "RequiredJob": "不限"
+  },
+  {
+    "ItemId": 20004,
+    "Slot": 1,
+    "MinLevel": 2,
+    "RequiredJob": "冒险者"
+  }
+]

@@ -1,0 +1,161 @@
+using Fusion;
+using Game.Gameplay.Attributes;
+using Game.Gameplay.Combat;
+
+namespace Game.Gameplay.Player
+{
+    public sealed partial class NetworkPlayerHealth : NetworkBehaviour, ICombatant
+    {
+        public int Defense => Stats.Defense;
+        public int CritPercent => Stats.CritPercent;
+        public int CritDamagePercent => Stats.CritDamagePercent;
+        public event System.Action<ICombatant> Defeated;
+
+        private CharacterAttributes _attributes;
+        [Networked] public FinalStats Stats { get; private set; }
+        [Networked] public long Experience { get; private set; }
+        [Networked] public int Mp { get; private set; }
+
+        [Networked, OnChangedRender(nameof(ApplyPose))]
+        public int Hp { get; private set; }
+        [Networked] public NetworkBool RoundEnded { get; private set; }
+
+        [Networked, Capacity((int)Game.Gameplay.Buffs.BuffSlot.Count)]
+        private NetworkArray<BuffState> Effects => default;
+
+        public PlayerLifeState Life => PlayerStateMachine.LifeFromHp(Hp);
+        public bool IsDowned => Life == PlayerLifeState.Downed;
+        public bool CanAct => PlayerStateMachine.CanAct(Life, RoundEnded);
+        internal int EntryTick { get; private set; }
+        internal NetworkPlayerCombat Combat => _combat;
+
+        private NetworkPlayerMotor _motor;
+        private NetworkPlayerCombat _combat;
+        private PlayerPresentation _presentation;
+
+        public override void Spawned()
+        {
+            var tables = Game.Core.Services.Get<Game.Core.Config.IConfigService>().Tables;
+            _buffTable = tables.TbBuff;
+            _motor = GetComponent<NetworkPlayerMotor>();
+            _combat = GetComponent<NetworkPlayerCombat>();
+            _presentation = GetComponent<PlayerPresentation>();
+            if (HasStateAuthority)
+            {
+                Experience = 0;
+                _attributes = new CharacterAttributes(_motor.Profile, tables.TbSkillLevel);
+                Stats = _attributes.Current;
+                Hp = Stats.MaxHp;
+                Mp = Stats.MaxMp;
+                EntryTick = Runner.Tick.Raw;
+            }
+
+            ApplyPose();
+        }
+
+        // Invoke during authoritative simulation. Changing caps never heals or revives.
+        public void SetLevel(int level, params StatModifier[] perLevel)
+        {
+            if (!HasStateAuthority) return;
+            _attributes.SetLevel(level, perLevel);
+            Experience = 0;
+            PublishStats();
+        }
+
+        public void GrantExperience(long amount)
+        {
+            if (!HasStateAuthority || amount <= 0) return;
+            var result = ProgressionRules.Grant(Stats.Level, Experience, amount);
+            Experience = result.Experience;
+            if (result.Level == Stats.Level) return;
+            _attributes.AdvanceTo(result.Level);
+            PublishStats();
+        }
+
+        public void ReplaceModifiers(ModifierSource source, int id, params StatModifier[] modifiers)
+        {
+            if (!HasStateAuthority) return;
+            _attributes.Replace(source, id, modifiers);
+            PublishStats();
+        }
+
+        public void RemoveModifiers(ModifierSource source, int id)
+        {
+            if (HasStateAuthority && _attributes.Remove(source, id))
+                PublishStats();
+        }
+
+        internal CharacterAttributes Attributes => _attributes;
+
+        internal void CommitResources(int hp, int mp)
+        {
+            if (!HasStateAuthority) return;
+            Hp = hp;
+            Mp = mp;
+            PublishStats();
+        }
+
+        private void PublishStats()
+        {
+            Stats = _attributes.Current;
+            Hp = Stats.ClampHp(Hp);
+            Mp = Stats.ClampMp(Mp);
+        }
+
+        // Called only for a validated action start in the Fusion simulation.
+        internal void SpendMana(SkillRank rank)
+        {
+            if (HasStateAuthority && rank.TrySpend(Mp, out int remaining)) Mp = remaining;
+        }
+
+        internal void TakeEnemyHit(NetworkMonster attacker, int skillId, int damage)
+        {
+            if (!HasStateAuthority || !CanAct || _combat.IsInvulnerable || attacker == null ||
+                attacker.Runner != Runner || !CombatHit.TryApply(Hp, damage, out int remaining))
+                return;
+
+            Hp = remaining;
+            if (IsDowned) Down(attacker);
+            else ApplySkillEffects(skillId, attacker);
+        }
+
+        private void Down(NetworkMonster attacker)
+        {
+            ClearEffects();
+            _motor.StopActions();
+            Defeated?.Invoke(attacker);
+        }
+
+        internal void SetRoundEnded(bool ended)
+        {
+            if (!HasStateAuthority || RoundEnded == ended)
+                return;
+
+            RoundEnded = ended;
+            if (ended)
+            {
+                ClearEffects();
+                _motor.StopActions();
+            }
+        }
+
+        internal void Revive()
+        {
+            if (HasStateAuthority && IsDowned && !RoundEnded)
+                Hp = Stats.ReviveHp;
+        }
+
+        internal void ResetForRetry()
+        {
+            if (!HasStateAuthority)
+                return;
+            ClearEffects();
+            Hp = Stats.MaxHp;
+            Mp = Stats.MaxMp;
+            RoundEnded = false;
+            _motor.ResetForRetry();
+        }
+
+        private void ApplyPose() => _presentation.ApplyDownedPose(IsDowned);
+    }
+}

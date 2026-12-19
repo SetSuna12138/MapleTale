@@ -9,11 +9,11 @@ namespace Game.World
     {
         [SerializeField] private string[] _paths =
         {
+            "Assets/_Project/Scenes/Cells/Cell_Hub_01.unity",
             "Assets/_Project/Scenes/Cells/Cell_Forest_01.unity",
-            "Assets/_Project/Scenes/Cells/Cell_Forest_02.unity",
-            "Assets/_Project/Scenes/Cells/Cell_Forest_03.unity"
+            "Assets/_Project/Scenes/Cells/Cell_Forest_02.unity"
         };
-        [SerializeField] private float[] _boundaries = { 50f, 95f };
+        [SerializeField] private float[] _boundaries = { 256f, 768f };
         [SerializeField] private Vector3[] _spawnPoints =
         {
             new(-3f, 0.1f, 0f), new(0f, 0.1f, 0f), new(3f, 0.1f, 0f), new(6f, 0.1f, 0f)
@@ -24,6 +24,7 @@ namespace Game.World
         [SerializeField] private Vector3 _landingOffset = new(0f, 2f, 4f);
         [SerializeField, Min(0.1f)] private float _sampleSpacing = 2f;
         [SerializeField, Min(0.1f)] private float _sampleDepth = 3f;
+        [SerializeField] private Vector2 _forestLandingHeightRange = new(28f, 36f);
         [SerializeField] private LayerMask _groundMask = 4097;
 
         public int CellCount => _paths.Length;
@@ -44,7 +45,8 @@ namespace Game.World
                 if (_paths == null || CellCount != 3 || _boundaries == null || _boundaries.Length != CellCount - 1 ||
                     _spawnPoints == null || Capacity < 2 || Capacity > 4 ||
                     _holdDistance <= 0 || _prefetchDistance <= _holdDistance || _releaseMultiplier <= 1 ||
-                    _landingOffset.z <= 0 || _sampleSpacing <= 0 || _sampleDepth <= 0 || _groundMask.value == 0)
+                    _landingOffset.z <= 0 || _sampleSpacing <= 0 || _sampleDepth <= 0 ||
+                    !(_forestLandingHeightRange.x < _forestLandingHeightRange.y) || _groundMask.value == 0)
                     return false;
 
                 for (int i = 0; i < CellCount; i++)
@@ -99,12 +101,14 @@ namespace Game.World
         {
             var physics = scene.GetPhysicsScene();
             int count = cell == 0 ? Capacity : 3;
+            float depth = cell == 0 ? _sampleDepth : _forestLandingHeightRange.y - _forestLandingHeightRange.x;
             for (int i = 0; i < count; i++)
             {
                 Vector3 origin = cell == 0
                     ? SpawnPoint(i) + Vector3.up * _landingOffset.y
-                    : _landingOffset + new Vector3((i - 1) * _sampleSpacing, 0f, BoundaryZ(cell));
-                int found = physics.Raycast(origin, Vector3.down, hits, _sampleDepth, _groundMask,
+                    : new Vector3(_landingOffset.x + (i - 1) * _sampleSpacing,
+                        _forestLandingHeightRange.y, BoundaryZ(cell) + _landingOffset.z);
+                int found = physics.Raycast(origin, Vector3.down, hits, depth, _groundMask,
                     QueryTriggerInteraction.Ignore);
                 bool safe = false;
                 for (int hit = 0; hit < found; hit++)

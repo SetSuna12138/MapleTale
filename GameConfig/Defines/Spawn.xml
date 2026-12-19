@@ -1,0 +1,12 @@
+<module name="CombatConfig">
+  <bean name="Spawn">
+    <var name="Id" type="int#range=[1,2147483647]" comment="规则 ID"/>
+    <var name="ZoneId" type="int#range=[1,2147483647]" comment="区域 ID"/>
+    <var name="Name" type="string" comment="区域说明"/>
+    <var name="EnemyId" type="int#ref=CombatConfig.TbEnemy" comment="怪物 ID"/>
+    <var name="Count" type="int#range=[1,32]" comment="目标数量"/>
+    <var name="Spacing" type="float#range=[1.5,100]" comment="出生点间距 米"/>
+    <var name="SafeRadius" type="float#range=[1,100]" comment="避让玩家 米"/>
+  </bean>
+  <table name="TbSpawn" value="Spawn" index="Id" input="Combat/Spawn.xlsx"/>
+</module>

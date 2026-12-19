@@ -1,0 +1,56 @@
+[
+  {
+    "Id": 1,
+    "Name": "奋勇",
+    "SkillId": 201,
+    "Kind": "AttackUp",
+    "DurationTicks": 180,
+    "IntervalTicks": 0,
+    "Amount": 2000
+  },
+  {
+    "Id": 2,
+    "Name": "回春",
+    "SkillId": 202,
+    "Kind": "Regen",
+    "DurationTicks": 300,
+    "IntervalTicks": 60,
+    "Amount": 3
+  },
+  {
+    "Id": 3,
+    "Name": "迟缓",
+    "SkillId": 402,
+    "Kind": "Slow",
+    "DurationTicks": 90,
+    "IntervalTicks": 0,
+    "Amount": 2000
+  },
+  {
+    "Id": 4,
+    "Name": "孢毒",
+    "SkillId": 403,
+    "Kind": "Poison",
+    "DurationTicks": 240,
+    "IntervalTicks": 60,
+    "Amount": 2
+  },
+  {
+    "Id": 5,
+    "Name": "震慑",
+    "SkillId": 404,
+    "Kind": "Slow",
+    "DurationTicks": 120,
+    "IntervalTicks": 0,
+    "Amount": 3000
+  },
+  {
+    "Id": 6,
+    "Name": "奋勇",
+    "SkillId": 203,
+    "Kind": "AttackUp",
+    "DurationTicks": 180,
+    "IntervalTicks": 0,
+    "Amount": 2000
+  }
+]

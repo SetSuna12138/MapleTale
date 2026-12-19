@@ -42,6 +42,8 @@ namespace Game.Core
             return false;
         }
 
+        public static void Unregister<T>() where T : class => Registry.Remove(typeof(T));
+
         public static void Clear()
         {
             Registry.Clear();

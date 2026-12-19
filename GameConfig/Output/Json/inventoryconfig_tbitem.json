@@ -1,0 +1,110 @@
+[
+  {
+    "Id": 10001,
+    "Name": "小型生命药水",
+    "TypeId": 2,
+    "QualityId": 1,
+    "MaxStack": 99,
+    "SellPrice": 10,
+    "EffectId": 1,
+    "Icon": "Item_HP_001",
+    "Description": "恢复少量生命值。",
+    "StarterCount": 3
+  },
+  {
+    "Id": 10002,
+    "Name": "小型魔法药水",
+    "TypeId": 2,
+    "QualityId": 1,
+    "MaxStack": 99,
+    "SellPrice": 10,
+    "EffectId": 2,
+    "Icon": "Item_MP_001",
+    "Description": "恢复少量魔力值。",
+    "StarterCount": 3
+  },
+  {
+    "Id": 20001,
+    "Name": "木剑",
+    "TypeId": 1,
+    "QualityId": 1,
+    "MaxStack": 1,
+    "SellPrice": 50,
+    "EffectId": 0,
+    "Icon": "Item_Sword_001",
+    "Description": "枫木村的练习用剑。",
+    "StarterCount": 1
+  },
+  {
+    "Id": 20002,
+    "Name": "林地短弓",
+    "TypeId": 1,
+    "QualityId": 3,
+    "MaxStack": 1,
+    "SellPrice": 180,
+    "EffectId": 0,
+    "Icon": "Item_Bow_001",
+    "Description": "用韧性极好的树枝制成。",
+    "StarterCount": 1
+  },
+  {
+    "Id": 30001,
+    "Name": "枫木",
+    "TypeId": 3,
+    "QualityId": 1,
+    "MaxStack": 999,
+    "SellPrice": 5,
+    "EffectId": 0,
+    "Icon": "Item_Wood_001",
+    "Description": "加工后的枫木。",
+    "StarterCount": 0
+  },
+  {
+    "Id": 30002,
+    "Name": "森林蘑菇",
+    "TypeId": 3,
+    "QualityId": 2,
+    "MaxStack": 99,
+    "SellPrice": 12,
+    "EffectId": 0,
+    "Icon": "Item_Mushroom_001",
+    "Description": "生长在林间阴影里的蘑菇。",
+    "StarterCount": 0
+  },
+  {
+    "Id": 40001,
+    "Name": "长者的信",
+    "TypeId": 4,
+    "QualityId": 1,
+    "MaxStack": 1,
+    "SellPrice": 0,
+    "EffectId": 0,
+    "Icon": "Item_Letter_001",
+    "Description": "交给枫木村的长者。",
+    "StarterCount": 0
+  },
+  {
+    "Id": 20003,
+    "Name": "旅行布衣",
+    "TypeId": 1,
+    "QualityId": 1,
+    "MaxStack": 1,
+    "SellPrice": 50,
+    "EffectId": 0,
+    "Icon": "Item_Coat_001",
+    "Description": "适合初次冒险的轻便布衣。",
+    "StarterCount": 1
+  },
+  {
+    "Id": 20004,
+    "Name": "枫纹长剑",
+    "TypeId": 1,
+    "QualityId": 3,
+    "MaxStack": 1,
+    "SellPrice": 50,
+    "EffectId": 0,
+    "Icon": "Item_Sword_002",
+    "Description": "刻有枫叶纹路的冒险者长剑。",
+    "StarterCount": 0
+  }
+]

@@ -3,7 +3,6 @@ using System.Linq;
 using Fusion;
 using Game.Bootstrap;
 using Game.Gameplay.Combat;
-using Game.Gameplay.Interaction;
 using Game.Gameplay.Player;
 using Game.Network;
 using Game.World;
@@ -19,7 +18,7 @@ namespace Game.Editor
 {
     public static class ProjectAssetValidator
     {
-        private const string BootstrapPath = "Assets/_Project/Scenes/Bootstrap.unity";
+        private const string BootstrapPath = "Assets/_Project/Scenes/BootstrapEntry.unity";
         private const string PrefabFolder = "Assets/_Project/Content/Prefabs";
         private const string MenuPath = "Tools/Project/Validate Assets";
 
@@ -108,22 +107,23 @@ namespace Game.Editor
 
                 using var session = new SerializedObject(launcher);
                 var player = CheckSpawn<NetworkPlayerMotor>(session, "_playerPrefab", issues);
-                CheckSpawn<NetworkDoor>(session, "_doorPrefab", issues);
-                CheckSpawn<GrayboxEncounter>(session, "_targetPrefab", issues);
-                var state = CheckSpawn<CellStreamingState>(session, "_cellStatePrefab", issues);
-                if (state != null)
+                var encounter = CheckSpawn<GrayboxEncounter>(session, "_targetPrefab", issues);
+                CheckMonsterBar(encounter, issues);
+                if (encounter != null && !encounter.TryGetComponent<Game.Gameplay.Loot.NetworkLoot>(out _))
+                    issues.Add("Missing NetworkLoot on encounter prefab.");
+                if (encounter != null && !encounter.TryGetComponent<NetworkMonster>(out _))
+                    issues.Add("Missing NetworkMonster on encounter prefab.");
+                var field = CheckSpawn<GrayboxEncounter>(session, "_fieldEncounterPrefab", issues);
+                if (field != null)
                 {
-                    if (!state.TryGetComponent<NetworkDoor>(out var gate) || !gate.enabled)
-                        issues.Add("跨格状态预制体缺少 NetworkDoor。");
-                    else
-                    {
-                        using var config = new SerializedObject(gate);
-                        var panel = config.FindProperty("_closedPanel")?.objectReferenceValue as GameObject;
-                        if (panel == null || !panel.TryGetComponent<Collider>(out _) || panel.activeSelf ||
-                            (route != null && route.IsValid && route.CellAt(panel.transform.position.z) != 2))
-                            issues.Add("石门需要带碰撞体，位于 C 格，并在场景就绪前保持停用。");
-                    }
+                    using var setup = new SerializedObject(field);
+                    var mob = CheckSpawn<NetworkMonster>(setup, "_monsterPrefab", issues);
+                    CheckMonsterBar(mob, issues);
+                    if (mob != null && (!mob.TryGetComponent<Game.Gameplay.Loot.NetworkLoot>(out _) ||
+                        mob.TryGetComponent<GrayboxEncounter>(out _)))
+                        issues.Add("FieldMonster requires loot and must not own round state.");
                 }
+                CheckSpawn<CellStreamingState>(session, "_cellStatePrefab", issues);
                 if (player != null)
                     CheckPlayer(player, issues);
             }
@@ -145,8 +145,26 @@ namespace Game.Editor
             return null;
         }
 
+        private static void CheckMonsterBar(Component owner, List<string> issues)
+        {
+            if (owner == null) return;
+            var bars = owner.GetComponentsInChildren<Game.UI.MonsterHealthBar>(true);
+            if (bars.Length != 1 || !bars[0].enabled || !bars[0].TryGetComponent<Canvas>(out var canvas) ||
+                canvas.renderMode != RenderMode.WorldSpace || !owner.TryGetComponent<BoxCollider>(out _))
+            {
+                issues.Add($"{owner.name} 需要一个世界空间怪物血条和用于定位的 BoxCollider。");
+                return;
+            }
+            using var bar = new SerializedObject(bars[0]);
+            if (bar.FindProperty("_name").objectReferenceValue == null ||
+                bar.FindProperty("_fill").objectReferenceValue == null)
+                issues.Add($"{owner.name} 缺少怪物名称或血量填充引用。");
+        }
+
         private static void CheckPlayer(NetworkPlayerMotor motor, List<string> issues)
         {
+            if (!motor.TryGetComponent<NetworkPlayerInventory>(out _) || !motor.TryGetComponent<NetworkPlayerHealth>(out _))
+                issues.Add("Missing player inventory or health component.");
             if (motor.TryGetComponent<PlayerMotor>(out var localMotor) && localMotor.enabled)
                 issues.Add("NetworkPlayer 同时启用了本地和网络移动组件。");
             if (!motor.TryGetComponent<PlayerInputReader>(out var reader))

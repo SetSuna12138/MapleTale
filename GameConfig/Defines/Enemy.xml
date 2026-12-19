@@ -1,0 +1,24 @@
+<module name="CombatConfig">
+  <bean name="Enemy">
+    <var name="Id" type="int#range=[1,2147483647]" comment="怪物ID"/>
+    <var name="Name" type="string" comment="怪物名称"/>
+    <var name="Level" type="int#range=[1,10000]" comment="等级"/>
+    <var name="Rank" type="string" comment="怪物品阶"/>
+    <var name="MaxHp" type="int#range=[1,2147483647]" comment="生命上限"/>
+    <var name="BaseAttack" type="int#range=[0,100000000]" comment="基础攻击"/>
+    <var name="Strength" type="int#range=[0,100000000]" comment="力量"/>
+    <var name="Intelligence" type="int#range=[0,100000000]" comment="智力"/>
+    <var name="Defense" type="int#range=[0,100000000]" comment="防御"/>
+    <var name="CritPercent" type="int#range=[0,100]" comment="暴击率 %"/>
+    <var name="CritDamagePercent" type="int#range=[100,10000]" comment="暴击伤害 %"/>
+    <var name="SkillId" type="int#ref=CombatConfig.TbSkill" comment="攻击技能ID"/>
+    <var name="MoveSpeed" type="float#range=[0,1000]" comment="移动速度 m/s"/>
+    <var name="AggroRadius" type="float#range=[0,10000]" comment="警戒半径 m"/>
+    <var name="LeashRadius" type="float#range=[0,10000]" comment="脱战半径 m"/>
+    <var name="ExpReward" type="int#range=[0,100000000]" comment="击杀经验"/>
+    <var name="PatrolRadius" type="float#range=[0,1000]" comment="巡逻半径 m"/>
+    <var name="IdleSeconds" type="float#range=[0,3600]" comment="待机秒数"/>
+    <var name="RespawnSeconds" type="float#range=[0,86400]" comment="重生秒数 0关闭"/>
+  </bean>
+  <table name="TbEnemy" value="Enemy" index="Id" input="Combat/Enemy.xlsx"/>
+</module>

@@ -5,6 +5,9 @@
         "Game.Foundation",
         "Game.Core",
         "Game.Gameplay",
+        "Unity.InputSystem",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
     ],
