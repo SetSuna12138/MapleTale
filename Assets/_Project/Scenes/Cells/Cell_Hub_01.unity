@@ -73307,7 +73307,7 @@ GameObject:
   - component: {fileID: 717400012}
   - component: {fileID: 717400013}
   m_Layer: 0
-  m_Name: MP_hub.patrol
+  m_Name: MP_hub.patrol_guard
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!4 &717400011
@@ -73325,7 +73325,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 717400010}
   m_Enabled: 1
   m_Script: {fileID: 11500000, guid: 93fd927ce2244f11ba2dbda31017d95c, type: 3}
-  _id: hub.patrol
+  _id: hub.patrol_guard
   _label: 巡防卫兵
   _kind: 1
   _targetId: 1010

@@ -9,6 +9,9 @@ namespace Game.UI
 {
     public sealed class QuickSlotBar : MonoBehaviour
     {
+        [SerializeField] private Sprite _healthPotion;
+        [SerializeField] private Sprite _manaPotion;
+        private readonly Image[] _icons = new Image[QuickSlots.Size];
         private static readonly Key[] Keys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5,
             Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
         private readonly Text[] _labels = new Text[QuickSlots.Size];
@@ -30,22 +33,27 @@ namespace Game.UI
                 int slot = i;
                 var root = transform.Find($"Slot {i + 1}");
                 WindowButton.Bind(root, () => Activate(slot)).navigation = new Navigation { mode = Navigation.Mode.None };
-                var label = Instantiate(root.Find("Index").GetComponent<Text>(), root.Find("Item Slot"), false);
+                var icon = root.Find("Item Slot").GetComponent<Image>();
+                _icons[i] = icon;
+                icon.enabled = false;
+                var label = Instantiate(root.Find("Index").GetComponent<Text>(), root, false);
+                label.name = "Quantity";
                 label.rectTransform.anchorMin = label.rectTransform.anchorMax = label.rectTransform.pivot = Vector2.one * 0.5f;
-                label.rectTransform.anchoredPosition = Vector2.zero;
-                label.rectTransform.sizeDelta = new Vector2(70, 68);
-                label.alignment = TextAnchor.MiddleCenter;
+                label.rectTransform.anchoredPosition = new Vector2(-1, 0);
+                label.rectTransform.sizeDelta = new Vector2(68, 64);
+                label.alignment = TextAnchor.LowerRight;
                 label.raycastTarget = false;
                 label.resizeTextForBestFit = true;
                 label.resizeTextMinSize = 11;
                 label.resizeTextMaxSize = 21;
                 label.text = "";
+                label.gameObject.AddComponent<Outline>().effectDistance = new Vector2(1.5f, -1.5f);
                 _labels[i] = label;
             }
             _notice = Instantiate(_labels[0], transform, false);
             _notice.rectTransform.anchoredPosition = new Vector2(0, 80);
             _notice.rectTransform.sizeDelta = new Vector2(600, 38);
-            _notice.gameObject.AddComponent<Outline>();
+            _notice.alignment = TextAnchor.MiddleCenter;
         }
 
         private void OnEnable()
@@ -133,17 +141,25 @@ namespace Game.UI
                 if (_shown[i] == id && _counts[i] == count) continue;
                 _shown[i] = id;
                 _counts[i] = count;
-                var label = _labels[i];
-                if (id == 0) { label.text = ""; continue; }
-                var item = _config.Tables.TbItem.Get(id);
-                string name = item.EffectId_Ref.Kind switch
-                {
-                    "HealHP" => "生命", "HealMP" => "魔力", _ => item.Name
-                };
-                label.text = $"{name}\n×{count}";
-                label.color = count == 0 ? Color.gray : item.EffectId_Ref.Kind == "HealHP"
-                    ? new Color32(255, 158, 148, 255) : new Color32(141, 207, 255, 255);
+                var item = id == 0 ? null : _config.Tables.TbItem.Get(id);
+                ShowItem(i, item?.Icon, item?.Name, count);
             }
+        }
+
+        private void ShowItem(int index, string key, string itemName, long count)
+        {
+            var icon = _icons[index];
+            var label = _labels[index];
+            icon.sprite = key switch
+            {
+                "Item_HP_001" => _healthPotion,
+                "Item_MP_001" => _manaPotion,
+                _ => null
+            };
+            icon.enabled = icon.sprite != null;
+            icon.color = label.color = count == 0 ? Color.gray : Color.white;
+            label.alignment = icon.enabled ? TextAnchor.LowerRight : TextAnchor.MiddleCenter;
+            label.text = itemName == null ? "" : icon.enabled ? count.ToString() : $"{itemName}\n×{count}";
         }
     }
 }

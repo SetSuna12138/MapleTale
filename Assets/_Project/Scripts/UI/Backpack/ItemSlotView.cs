@@ -9,6 +9,7 @@ namespace Game.UI
     {
         private readonly GameObject _root;
         private readonly Text _name;
+        private readonly ItemIconView _icon;
         private readonly Text _count;
         private readonly GameObject _selected;
         private readonly Image _frame;
@@ -33,10 +34,15 @@ namespace Game.UI
             _name.resizeTextMaxSize = 17;
             _name.rectTransform.anchoredPosition = new Vector2(8, -6);
             _name.rectTransform.sizeDelta = new Vector2(72, 48);
+            _icon = new ItemIconView(root.Find("ItemIcon").GetComponent<Image>(), _name);
+            _count.gameObject.AddComponent<Outline>();
             WindowButton.Bind(root, () => select(_slot));
         }
 
-        public void Bind(int slot, string name, int count, Color color, bool selected, bool visible, RedDotNode badge = null)
+        public void ReleaseIcon() => _icon.Release();
+
+        public void Bind(int slot, string name, int count, Color color, bool selected, bool visible,
+            RedDotNode badge = null, string iconPath = null)
         {
             _slot = slot;
             _badge.Bind(badge);
@@ -44,7 +50,7 @@ namespace Game.UI
             _selected.SetActive(selected);
             _frame.color = count > 0 ? color : _empty;
             _name.gameObject.SetActive(count > 0);
-            _name.text = name;
+            _icon.Bind(iconPath, name, Color.white);
             _name.color = color;
             _count.gameObject.SetActive(count > 1);
             _count.text = count > 1 ? count.ToString() : string.Empty;

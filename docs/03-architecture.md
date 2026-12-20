@@ -90,6 +90,7 @@ D:\Unity\Projects\MapleTale\
           Characters/        # 角色 Shader Graph
           Environment/       # 环境 Shader、Shader Graph 和子图
         UI/                  # 入口背景、图标与界面素材
+          Items/             # 道具表 Icon 列对应的 Addressables Sprite
         Res/                 # 遗留图标，待迁移至 UI/Icons
       Audio/
         Music/

@@ -9,6 +9,7 @@ namespace Game.UI
     public sealed class MonsterHealthBar : MonoBehaviour
     {
         [SerializeField] private Text _name;
+        [SerializeField] private Text _healthValue;
         [SerializeField] private RectTransform _fill;
         [SerializeField, Min(0)] private float _gap = 0.22f;
 
@@ -57,6 +58,7 @@ namespace Game.UI
             {
                 _lastHp = _monster.DisplayHp;
                 _lastMax = _monster.MaxHp;
+                _healthValue.text = $"{_lastHp}/{_lastMax}";
                 _fill.anchorMax = new Vector2(Mathf.Clamp01((float)_lastHp / _lastMax), 1f);
             }
             if (!_canvas.enabled) _canvas.enabled = true;

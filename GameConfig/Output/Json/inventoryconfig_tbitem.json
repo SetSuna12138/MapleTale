@@ -7,7 +7,7 @@
     "MaxStack": 99,
     "SellPrice": 10,
     "EffectId": 1,
-    "Icon": "Item_HP_001",
+    "Icon": "Assets/_Project/Art/UI/Items/UI_HealthPotion.png",
     "Description": "恢复少量生命值。",
     "StarterCount": 3
   },
@@ -19,7 +19,7 @@
     "MaxStack": 99,
     "SellPrice": 10,
     "EffectId": 2,
-    "Icon": "Item_MP_001",
+    "Icon": "Assets/_Project/Art/UI/Items/UI_ManaPotion.png",
     "Description": "恢复少量魔力值。",
     "StarterCount": 3
   },
@@ -31,7 +31,7 @@
     "MaxStack": 1,
     "SellPrice": 50,
     "EffectId": 0,
-    "Icon": "Item_Sword_001",
+    "Icon": "Assets/_Project/Art/UI/Items/UI_WoodSword.png",
     "Description": "枫木村的练习用剑。",
     "StarterCount": 1
   },
@@ -43,7 +43,7 @@
     "MaxStack": 1,
     "SellPrice": 180,
     "EffectId": 0,
-    "Icon": "Item_Bow_001",
+    "Icon": "Assets/_Project/Art/UI/Items/UI_ShortBow.png",
     "Description": "用韧性极好的树枝制成。",
     "StarterCount": 1
   },
@@ -55,7 +55,7 @@
     "MaxStack": 999,
     "SellPrice": 5,
     "EffectId": 0,
-    "Icon": "Item_Wood_001",
+    "Icon": "Assets/_Project/Art/UI/Items/UI_Wood.png",
     "Description": "加工后的枫木。",
     "StarterCount": 0
   },
@@ -67,7 +67,7 @@
     "MaxStack": 99,
     "SellPrice": 12,
     "EffectId": 0,
-    "Icon": "Item_Mushroom_001",
+    "Icon": "Assets/_Project/Art/UI/Items/UI_Mushroom.png",
     "Description": "生长在林间阴影里的蘑菇。",
     "StarterCount": 0
   },
@@ -79,7 +79,7 @@
     "MaxStack": 1,
     "SellPrice": 0,
     "EffectId": 0,
-    "Icon": "Item_Letter_001",
+    "Icon": "Assets/_Project/Art/UI/Items/UI_Letter.png",
     "Description": "交给枫木村的长者。",
     "StarterCount": 0
   },
@@ -91,7 +91,7 @@
     "MaxStack": 1,
     "SellPrice": 50,
     "EffectId": 0,
-    "Icon": "Item_Coat_001",
+    "Icon": "Assets/_Project/Art/UI/Items/UI_Coat.png",
     "Description": "适合初次冒险的轻便布衣。",
     "StarterCount": 1
   },
@@ -103,7 +103,7 @@
     "MaxStack": 1,
     "SellPrice": 50,
     "EffectId": 0,
-    "Icon": "Item_Sword_002",
+    "Icon": "Assets/_Project/Art/UI/Items/UI_MapleSword.png",
     "Description": "刻有枫叶纹路的冒险者长剑。",
     "StarterCount": 0
   }

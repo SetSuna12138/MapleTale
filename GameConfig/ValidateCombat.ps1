@@ -58,6 +58,13 @@ foreach ($item in (Read-Rows 'inventoryconfig_tbitem')) {
 if ($used -gt $bag.InitialCapacity) { throw 'Starter inventory exceeds capacity.' }
 
 $dropSlots = @{}
+foreach ($enemy in $enemies) {
+    if ($enemy.GoldReward -le 0) { continue }
+    $slots = 1
+    if ($enemy.RespawnSeconds -gt 0) { $slots = [Math]::Ceiling(60 / $enemy.RespawnSeconds) }
+    if ($slots -gt 24) { throw "Gold drop capacity exceeded on enemy $($enemy.Id)" }
+    $dropSlots[[int]$enemy.Id] = $slots
+}
 foreach ($row in (Read-Rows 'combatconfig_tbdrop')) {
     if ($row.MinCount -gt $row.MaxCount) { throw "Inverted drop range: $($row.Id)" }
     $id = [int]$row.EnemyId

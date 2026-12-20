@@ -125,3 +125,5 @@
 - [08-world.md](08-world.md)：Cell 光照与烘焙
 - [11-content-pipeline.md](11-content-pipeline.md)：资源命名与导入
 - [12-performance.md](12-performance.md)：渲染与内存预算
+- [会话 HUD 素材与验收记录](art/12-ui.md)：角色状态、顶部菜单、任务追踪、小地图、聊天、九格快捷栏、可拉伸经验条和战斗按钮。
+- [背包窗口](art/12-ui.md#背包窗口) 复用 HUD 的棕底金边和分类高亮，保留道具文字显示。

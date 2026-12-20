@@ -19,6 +19,7 @@
     <var name="PatrolRadius" type="float#range=[0,1000]" comment="巡逻半径 m"/>
     <var name="IdleSeconds" type="float#range=[0,3600]" comment="待机秒数"/>
     <var name="RespawnSeconds" type="float#range=[0,86400]" comment="重生秒数 0关闭"/>
+    <var name="GoldReward" type="int#range=[0,100000000]" comment="奖励金币"/>
   </bean>
   <table name="TbEnemy" value="Enemy" index="Id" input="Combat/Enemy.xlsx"/>
 </module>

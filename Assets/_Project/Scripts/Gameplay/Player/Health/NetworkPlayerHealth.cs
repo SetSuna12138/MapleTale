@@ -43,11 +43,24 @@ namespace Game.Gameplay.Player
         [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
         private void RPC_BestiaryDefeat(int enemyId) => SaveDefeat(enemyId);
 
-        private static void SaveDefeat(int enemyId) =>
+        private static void SaveDefeat(int enemyId)
+        {
+            ShowKillNotice(enemyId);
             Game.Core.Services.Get<BestiaryProgress>().Record(enemyId, Discovery.Defeated);
+        }
+
+        private PartyRoster _party;
+
+        public override void Despawned(NetworkRunner runner, bool hasState)
+        {
+            _party?.Leave(this);
+            _party = null;
+        }
 
         public override void Spawned()
         {
+            if (!HasInputAuthority && Game.Core.Services.TryGet(out _party))
+                _party.Join(this);
             var tables = Game.Core.Services.Get<Game.Core.Config.IConfigService>().Tables;
             _buffTable = tables.TbBuff;
             _motor = GetComponent<NetworkPlayerMotor>();
@@ -73,6 +86,17 @@ namespace Game.Gameplay.Player
             _attributes.SetLevel(level, perLevel);
             Experience = 0;
             PublishStats();
+            ProgressChanged?.Invoke();
+        }
+
+        internal event System.Action ProgressChanged;
+
+        internal void RestoreProgress(long experience)
+        {
+            Experience = experience;
+            PublishStats();
+            Hp = Stats.MaxHp;
+            Mp = Stats.MaxMp;
         }
 
         public void GrantExperience(long amount)
@@ -80,9 +104,13 @@ namespace Game.Gameplay.Player
             if (!HasStateAuthority || amount <= 0) return;
             var result = ProgressionRules.Grant(Stats.Level, Experience, amount);
             Experience = result.Experience;
-            if (result.Level == Stats.Level) return;
-            _attributes.AdvanceTo(result.Level);
-            PublishStats();
+            if (result.Level != Stats.Level)
+            {
+                _attributes.AdvanceTo(result.Level);
+                PublishStats();
+                NotifyLevel(result.Level);
+            }
+            ProgressChanged?.Invoke();
         }
 
         public void ReplaceModifiers(ModifierSource source, int id, params StatModifier[] modifiers)

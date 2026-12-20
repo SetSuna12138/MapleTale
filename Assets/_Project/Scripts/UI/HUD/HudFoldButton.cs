@@ -11,8 +11,13 @@ namespace Game.UI
         [SerializeField] private string _collapsedLabel;
 
         private Button _button;
+        private Transform _chevron;
 
-        private void Awake() => _button = GetComponent<Button>();
+        private void Awake()
+        {
+            _button = GetComponent<Button>();
+            _chevron = transform.Find("QuestChevron");
+        }
 
         private void OnEnable()
         {
@@ -34,6 +39,16 @@ namespace Game.UI
             Refresh();
         }
 
-        private void Refresh() => _label.text = _content.activeSelf ? "收起" : _collapsedLabel;
+        private void Refresh()
+        {
+            bool expanded = _content.activeSelf;
+            if (_chevron)
+            {
+                _chevron.localRotation = expanded ? Quaternion.identity : Quaternion.Euler(0, 0, 180);
+                _button.image.color = expanded ? Color.clear : Color.white;
+                return;
+            }
+            _label.text = expanded ? "收起" : _collapsedLabel;
+        }
     }
 }

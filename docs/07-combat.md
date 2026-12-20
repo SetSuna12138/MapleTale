@@ -137,3 +137,5 @@ NetworkLoot 在状态权上订阅怪物 Defeated。每条规则独立随机一�
 ## 怪物头顶信息
 
 FieldMonster 和 GrayboxTarget 共用 UI/Combat/MonsterHealthBar.prefab。名字与生命上限来自 Enemy.xlsx，当前生命来自 Fusion 渲染快照。血条在碰撞盒顶部上方，Gap 可调。各端在 LateUpdate 对齐本地 Main Camera，不同步朝向。死亡时隐藏并复用，名称和血量变化才更新对应 UI，不接收点击。
+
+玩家击杀怪物后按 Enemy.xlsx 的 GoldReward 掉落金币，填 0 不掉落。GroundDrop.ItemId 为 -1，60 秒后过期。按 F 拾取直接入钱包，不占格子，不推进收集任务。

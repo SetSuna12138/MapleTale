@@ -3,6 +3,7 @@ using Game.Core;
 using Game.Core.Config;
 using Game.Gameplay.Combat;
 using Game.Gameplay.Player;
+using Game.Gameplay.Inventory;
 using UnityEngine;
 
 namespace Game.Gameplay.Loot
@@ -50,30 +51,38 @@ namespace Game.Gameplay.Loot
         {
             if (!HasStateAuthority || !(killer is NetworkPlayerHealth)) return;
             int index = 0;
+            var enemy = _config.Tables.TbEnemy.Get(_monster.EnemyId);
+            int gold = enemy.GoldReward;
+            if (gold > 0) SpawnDrop(index++, DropRules.GoldId, gold, 60f);
             var rules = _config.Tables.TbDrop.DataList;
             for (int i = 0; i < rules.Count; i++)
             {
                 var row = rules[i];
                 if (row.EnemyId != _monster.EnemyId ||
                     !DropRules.Rolls(row.Chance, Random.Range(0, DropRules.Scale))) continue;
-                int slot = FreeSlot();
-                if (slot < 0) return;
-                float angle = index++ * 2.399963f;
-                var point = transform.position + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * 0.55f;
-                if (Runner.GetPhysicsScene().Raycast(point + Vector3.up, Vector3.down, out var hit,
-                    3f, (1 << 0) | (1 << 12), QueryTriggerInteraction.Ignore) && hit.normal.y >= 0.7f)
-                    point.y = hit.point.y + 0.23f;
-                else
-                    point = transform.position;
-
-                Sequence = Sequence == int.MaxValue ? 1 : Sequence + 1;
-                Drops.Set(slot, new GroundDrop
-                {
-                    Token = Sequence, ItemId = row.ItemId, Position = point,
-                    Count = Random.Range(row.MinCount, row.MaxCount + 1),
-                    Expiry = TickTimer.CreateFromSeconds(Runner, row.Lifetime)
-                });
+                SpawnDrop(index++, row.ItemId, Random.Range(row.MinCount, row.MaxCount + 1), row.Lifetime);
             }
+        }
+
+        private void SpawnDrop(int index, int itemId, int count, float lifetime)
+        {
+            int slot = FreeSlot();
+            if (slot < 0) return;
+            float angle = index * 2.399963f;
+            var point = transform.position + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * 0.55f;
+            if (Runner.GetPhysicsScene().Raycast(point + Vector3.up, Vector3.down, out var hit,
+                3f, (1 << 0) | (1 << 12), QueryTriggerInteraction.Ignore) && hit.normal.y >= 0.7f)
+                point.y = hit.point.y + 0.23f;
+            else
+                point = transform.position;
+
+            Sequence = Sequence == int.MaxValue ? 1 : Sequence + 1;
+            Drops.Set(slot, new GroundDrop
+            {
+                Token = Sequence, ItemId = itemId, Position = point,
+                Count = count,
+                Expiry = TickTimer.CreateFromSeconds(Runner, lifetime)
+            });
         }
 
         private int FreeSlot()
@@ -131,7 +140,6 @@ namespace Game.Gameplay.Loot
                 {
                     marker = _markers[i] = new GameObject("Loot").transform;
                     marker.SetParent(transform, false);
-                    marker.localScale = Vector3.one * 0.24f;
                     marker.gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
                     var renderer = marker.gameObject.AddComponent<MeshRenderer>();
                     renderer.sharedMaterial = _material;
@@ -140,7 +148,10 @@ namespace Game.Gameplay.Loot
                     renderer.SetPropertyBlock(tint);
                 }
                 if (!marker.gameObject.activeSelf) marker.gameObject.SetActive(true);
-                marker.SetPositionAndRotation(drop.Position, Quaternion.Euler(35, Time.time * 65, 45));
+                bool coin = drop.ItemId == DropRules.GoldId;
+                var size = coin ? new Vector3(.31f, .09f, .31f) : Vector3.one * .24f;
+                if (marker.localScale != size) marker.localScale = size;
+                marker.SetPositionAndRotation(drop.Position, Quaternion.Euler(coin ? 0 : 35, Time.time * 65, coin ? 0 : 45));
             }
         }
 

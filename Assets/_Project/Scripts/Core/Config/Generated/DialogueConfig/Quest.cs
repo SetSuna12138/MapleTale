@@ -34,6 +34,7 @@ public sealed partial class Quest : Luban.BeanBase
         Z = _buf.ReadFloat();
         Radius = _buf.ReadFloat();
         PreviousId = _buf.ReadInt();
+        GoldReward = _buf.ReadInt();
     }
 
     public static Quest DeserializeQuest(ByteBuf _buf)
@@ -59,6 +60,10 @@ public sealed partial class Quest : Luban.BeanBase
     public readonly float Z;
     public readonly float Radius;
     public readonly int PreviousId;
+    /// <summary>
+    /// 奖励金币
+    /// </summary>
+    public readonly int GoldReward;
    
     public const int __ID__ = -2096628434;
     public override int GetTypeId() => __ID__;
@@ -88,6 +93,7 @@ public sealed partial class Quest : Luban.BeanBase
         + "Z:" + Z + ","
         + "Radius:" + Radius + ","
         + "PreviousId:" + PreviousId + ","
+        + "GoldReward:" + GoldReward + ","
         + "}";
     }
 }

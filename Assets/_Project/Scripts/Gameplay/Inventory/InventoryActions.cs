@@ -4,7 +4,7 @@ using Game.Gameplay.Attributes;
 namespace Game.Gameplay.Inventory
 {
     public enum BagAction { Use, Unequip, Discard, Sort }
-    public enum BagResult { Success, Invalid, Full, AtCap, Unavailable, Stale, LevelTooLow, WrongJob, PickupFull }
+    public enum BagResult { Success, Invalid, Full, AtCap, Unavailable, Stale, LevelTooLow, WrongJob, PickupFull, GoldLimit }
 
     public sealed partial class InventoryService
     {

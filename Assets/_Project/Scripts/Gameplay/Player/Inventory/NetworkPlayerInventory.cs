@@ -26,17 +26,17 @@ namespace Game.Gameplay.Player
         {
             _health = GetComponent<NetworkPlayerHealth>();
             _seenVersion = 0;
+            _tradePending = false;
             if (HasStateAuthority)
             {
-                _serverBag = new InventoryService(Services.Get<IConfigService>());
-                _serverBag.Seed();
-                PublishInventory(BagResult.Success);
+                _serverBag = new InventoryService(Services.Get<IConfigService>(), GroceryShop.StartingGold);
             }
             if (HasInputAuthority)
             {
                 Services.TryGet(out _localQuests);
                 _localBag = (InventoryService)Services.Get<IInventoryService>();
                 _localBag.Send = RequestItem;
+                if (Services.TryGet<RoomChat>(out var chat)) chat.Bind(_health);
 #if UNITY_EDITOR
                 if (HasStateAuthority)
                 {
@@ -74,7 +74,7 @@ namespace Game.Gameplay.Player
             var result = DropRules.Collect(_serverBag, ref drop.Token, requested, drop.ItemId, drop.Count,
                 drop.Expiry.Expired(Runner), (transform.position - drop.Position).sqrMagnitude);
             if (result == BagResult.Stale) return false;
-            if (result == BagResult.Success) CreditObjective("Collect", drop.ItemId, drop.Count);
+            if (result == BagResult.Success && drop.ItemId != DropRules.GoldId) CreditObjective("Collect", drop.ItemId, drop.Count);
             PublishInventory(result);
             return result == BagResult.Success;
         }
@@ -84,6 +84,8 @@ namespace Game.Gameplay.Player
             if (result == BagResult.Success)
             {
                 var bag = _serverBag.Model;
+                CaptureProgress();
+                Gold = bag.Gold;
                 for (int i = 0; i < bag.Capacity; i++)
                     BagState.Set(i, bag[i].Pack());
                 for (int i = 0; i < InventoryService.SlotCount; i++)
@@ -116,13 +118,16 @@ namespace Game.Gameplay.Player
         private void RefreshInventory()
         {
             _localQuests?.Sync(QuestStates);
+            if (_tradePending && TradeReply == _requestedTrade) _tradePending = false;
             if (_localBag == null || _seenVersion == BagVersion) return;
             _seenVersion = BagVersion;
+            _localBag.Model.Gold = Gold;
             _localBag.Receive(i => BagState[i], LastResult);
         }
 
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
+            if (_localBag != null && Services.TryGet<RoomChat>(out var chat)) chat.Unbind(_health);
             if (_localBag != null && _localBag.Send == RequestItem)
             {
                 _localQuests?.Sync(0);
@@ -134,6 +139,12 @@ namespace Game.Gameplay.Player
             }
             _localQuests = null;
             _localBag = null;
+            if (_health != null) _health.ProgressChanged -= CaptureProgress;
+            FlushProgress();
+            _store = null;
+            _snapshot = null;
+            _dirty = false;
+            _retryAt = 0;
             _serverBag = null;
         }
     }

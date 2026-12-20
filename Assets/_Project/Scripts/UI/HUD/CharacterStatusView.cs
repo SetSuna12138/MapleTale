@@ -20,52 +20,43 @@ namespace Game.UI
         private readonly Text[] _effects = new Text[(int)BuffSlot.Count];
 
         [SerializeField] private Text _activeSkill;
-        private Text _slamSkill;
-
-        private void BuildSkillLabels()
-        {
-            var original = (RectTransform)_activeSkill.transform.parent;
-            var copy = Instantiate(original, original.parent, false);
-            copy.name = "Slam";
-            copy.anchoredPosition = new Vector2(45, 0);
-            _slamSkill = copy.Find("Label").GetComponent<Text>();
-            copy.gameObject.SetActive(false);
-        }
+        [SerializeField] private Text _slamSkill;
+        private Image _activeIcon, _slamIcon;
 
         private void RefreshSkills()
         {
             if (!_stats.IsBound)
             {
-                _activeSkill.text = "技能";
+                _activeSkill.text = "";
+                _activeIcon.color = Color.white;
                 _slamSkill.transform.parent.gameObject.SetActive(false);
                 return;
             }
             var profile = _stats.Definition;
             bool slam = profile.SlamId != 0;
             _slamSkill.transform.parent.gameObject.SetActive(slam);
-            ShowSkill(_activeSkill, slam ? "E" : "Q", profile.SkillId_Ref.Name,
+            ShowSkill(_activeSkill, _activeIcon, slam ? "E" : "Q", profile.SkillId_Ref.Name,
                 _stats.Final.ActiveRank, _stats.ActiveCooldown);
             if (slam)
-                ShowSkill(_slamSkill, "Q", profile.SlamId_Ref.Name,
+                ShowSkill(_slamSkill, _slamIcon, "Q", profile.SlamId_Ref.Name,
                     _stats.Final.SlamRank, _stats.SlamCooldown);
         }
 
-        private void ShowSkill(Text label, string key, string name, SkillRank rank, int seconds)
+        private void ShowSkill(Text label, Image icon, string key, string name, SkillRank rank, int seconds)
         {
             bool enough = rank.CanCast(_stats.Mp);
-            string state = seconds > 0 ? $"冷却 {seconds}s" : enough ? "就绪" : "魔力不足";
-            label.alignment = TextAnchor.MiddleCenter;
-            label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 12;
-            label.resizeTextMaxSize = 21;
+            icon.color = seconds > 0 || !enough ? Color.gray : Color.white;
+            string state = seconds > 0 ? $"冷却 {seconds}s" : enough ? $"Lv.{rank.Rank}  {rank.ManaCost} MP" : "魔力不足";
             label.color = !enough ? new Color32(255, 144, 130, 255) :
                 seconds > 0 ? new Color32(191, 191, 191, 255) : new Color32(255, 217, 145, 255);
-            label.text = $"[{key}]  Lv.{rank.Rank}\n{name}\n{rank.ManaCost} MP\n{state}";
+            label.text = $"[{key}] {name}\n{state}";
         }
 
         private void Awake()
         {
-            BuildSkillLabels();
+            _activeIcon = _activeSkill.transform.parent.Find("Inset").GetComponent<Image>();
+            _slamIcon = _slamSkill.transform.parent.Find("Inset").GetComponent<Image>();
+            _slamSkill.transform.parent.gameObject.SetActive(false);
             for (int i = 0; i < _effects.Length; i++)
             {
                 var chip = new GameObject(((BuffSlot)i).ToString(), typeof(RectTransform), typeof(Image));
@@ -140,7 +131,8 @@ namespace Game.UI
             _exp.text = s.IsBound ? $"EXP   {s.Experience} / {s.ExpToNext}" : "EXP   —";
             Fill(_hpFill, s.IsBound ? s.Hp : 0, s.MaxHp, 277);
             Fill(_mpFill, s.Mp, s.MaxMp, 277);
-            Fill(_expFill, s.Experience, s.ExpToNext, 1657);
+            float progress = s.ExpToNext > 0 ? Mathf.Clamp01((float)s.Experience / s.ExpToNext) : 0f;
+            _expFill.anchorMax = new Vector2(progress, 1f);
         }
 
         private static void Fill(RectTransform bar, long current, long max, float width)

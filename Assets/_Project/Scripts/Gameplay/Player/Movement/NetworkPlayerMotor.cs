@@ -294,7 +294,7 @@ namespace Game.Gameplay.Player
             Vector3 direction = new Vector3(input.WorldMove.x, 0f, input.WorldMove.y);
             // KCC 仍负责加速和限速，先清掉换向时残留的旧方向分量。
             _motor.Velocity = PlayerStateMachine.AlignLocomotionVelocity(_motor.Velocity, direction);
-            Move(direction);
+            Move(direction, !step.Jump);
         }
 
         private void MoveBasicAttack()
@@ -332,10 +332,25 @@ namespace Game.Gameplay.Player
                 _combat.LandSlam();
         }
 
-        private void Move(Vector3 direction)
+        private void Move(Vector3 direction, bool snapToGround = false)
         {
+            var previousPosition = transform.position;
+            bool wasGrounded = snapToGround && _motor.Grounded && _motor.Velocity.y <= 0f;
+
             float previousZ = transform.position.z;
+            _supportNormal = Vector3.zero;
+            _recordSupport = snapToGround && _motor.Velocity.y <= 0f;
             _motor.Move(direction);
+            _recordSupport = false;
+            bool supportedAfterMove = _motor.Grounded;
+            if (wasGrounded && !supportedAfterMove) SnapToWalkableGround(previousPosition);
+            if ((supportedAfterMove || !_motor.Grounded) && _supportNormal.y > 0f)
+                SlideOnSteepSurface(previousPosition);
+
+            // Fusion derives velocity from displacement, including the rise of a ramp.
+            // Never carry that rise into the next tick as a jump impulse.
+            var measured = _motor.Velocity;
+            if (measured.y > 0f) _motor.Velocity = PlayerStateMachine.CarryVelocity(_motor.Grounded, measured);
 
             if (_cells == null)
                 return;
@@ -401,6 +416,86 @@ namespace Game.Gameplay.Player
                 _reader.OnCapabilitiesChanged -= DiscardBlockedPresses;
             if (_events != null)
                 _events.OnInput.RemoveListener(CollectInput);
+        }
+
+        private readonly RaycastHit[] _groundHits = new RaycastHit[16];
+        private const float WallAngle = 70f;
+        private const float MinimumSlideSpeed = 2f;
+        private bool _recordSupport;
+        private Vector3 _supportNormal;
+
+        // Only use contacts from this simulation tick. A floor wins over a nearby wall.
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            if (!_recordSupport || hit.controller != _controller ||
+                hit.normal.y <= _supportNormal.y || hit.point.y >= _controller.bounds.center.y)
+                return;
+            _supportNormal = hit.normal;
+        }
+
+        private void SlideOnSteepSurface(Vector3 previousPosition)
+        {
+            float walkable = Mathf.Cos(_controller.slopeLimit * Mathf.Deg2Rad);
+            if (_supportNormal.y >= walkable ||
+                _supportNormal.y <= Mathf.Cos(WallAngle * Mathf.Deg2Rad)) return;
+
+            // Preserve motion along the contour. Only supplement downhill motion
+            // when the controller has not already slid under gravity.
+            var downhill = Vector3.ProjectOnPlane(Vector3.down, _supportNormal).normalized;
+            float moved = Vector3.Dot(transform.position - previousPosition, downhill);
+            float remaining = MinimumSlideSpeed * Runner.DeltaTime - moved;
+            if (remaining <= 0f) return;
+            _controller.Move(downhill * remaining);
+            _motor.Grounded = _controller.isGrounded;
+            _motor.Velocity = (transform.position - previousPosition) / Runner.DeltaTime;
+        }
+
+        private void SnapToWalkableGround(Vector3 previousPosition)
+        {
+            Vector3 delta = transform.position - previousPosition;
+            float travel = new Vector2(delta.x, delta.z).magnitude;
+            if (travel < 0.001f) return;
+            Vector3 scale = transform.lossyScale;
+            float horizontalScale = Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+            float radius = _controller.radius * horizontalScale;
+            float height = Mathf.Max(_controller.height * Mathf.Abs(scale.y), radius * 2f);
+            float skin = _controller.skinWidth * horizontalScale;
+            float angle = Mathf.Clamp(_controller.slopeLimit, 0f, WallAngle) * Mathf.Deg2Rad;
+            float maxSnap = Mathf.Min(0.3f, travel * Mathf.Tan(angle) + skin + 0.01f);
+            float probeRadius = Mathf.Max(0.01f, radius - skin);
+            float lift = radius + skin + 0.02f;
+            float minNormal = Mathf.Cos(angle);
+            Vector3 origin = transform.TransformPoint(_controller.center) + Vector3.down * (height * 0.5f - radius) + Vector3.up * lift;
+            float distance = lift + maxSnap + (radius - probeRadius) / minNormal;
+            var physics = Runner.GetPhysicsScene();
+            int count = physics.SphereCast(origin, probeRadius, Vector3.down, _groundHits,
+                distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            // A full buffer may omit the closest supporting surface.
+            if (count == _groundHits.Length) return;
+            float closest = float.PositiveInfinity;
+            for (int i = 0; i < count; i++)
+            {
+                var hit = _groundHits[i];
+                if (hit.distance <= 0f || hit.normal.y < minNormal || !CanStandOn(hit.collider))
+                    continue;
+                float gap = hit.distance - lift - (radius - probeRadius) / hit.normal.y;
+                if (gap < -skin - 0.02f || gap > maxSnap) continue;
+                closest = Mathf.Min(closest, gap);
+            }
+            if (float.IsPositiveInfinity(closest)) return;
+            float snap = Mathf.Clamp(closest + skin + 0.01f, 0f, maxSnap);
+            if (snap <= 0f) return;
+            _controller.Move(Vector3.down * snap);
+            _motor.Grounded = _controller.isGrounded;
+            _motor.Velocity = (transform.position - previousPosition) / Runner.DeltaTime;
+
+        }
+
+        private bool CanStandOn(Collider other)
+        {
+            return other && other != _controller && !other.transform.IsChildOf(transform) &&
+                !Physics.GetIgnoreLayerCollision(_controller.gameObject.layer, other.gameObject.layer) &&
+                !Physics.GetIgnoreCollision(_controller, other);
         }
     }
 }

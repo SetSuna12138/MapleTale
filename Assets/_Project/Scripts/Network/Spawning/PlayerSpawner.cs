@@ -11,6 +11,7 @@ namespace Game.Network
         private NetworkObject _playerPrefab;
         private ICellRoute _route;
         private bool _cellReady;
+        private readonly Dictionary<PlayerRef, Guid> _guests = new(4);
         private readonly Dictionary<PlayerRef, NetworkCharacterController> _motors = new(4);
         private readonly PlayerRef[] _slots = new PlayerRef[4];
 
@@ -33,6 +34,19 @@ namespace Game.Network
             int slot = Array.IndexOf(_slots, PlayerRef.None, 0, _route.Capacity);
             if (slot < 0)
                 throw new InvalidOperationException("No free player spawn slot.");
+
+            if (player != Runner.LocalPlayer)
+            {
+                var token = Runner.GetPlayerConnectionToken(player);
+                var id = token?.Length == 16 ? new Guid(token) : Guid.Empty;
+                if (id == Guid.Empty || _guests.ContainsValue(id))
+                {
+                    Game.Foundation.Log.Warn("[Save] Missing or duplicate guest identity.");
+                    Runner.Disconnect(player);
+                    return;
+                }
+                _guests.Add(player, id);
+            }
 
             // Resolve before Spawn so respawn and all peers start at the same height.
             var spawn = _route.SpawnPoint(slot);
@@ -57,6 +71,7 @@ namespace Game.Network
             if (!Runner.IsServer)
                 return;
 
+            _guests.Remove(player);
             int slot = Array.IndexOf(_slots, player);
             if (slot >= 0)
                 _slots[slot] = PlayerRef.None;

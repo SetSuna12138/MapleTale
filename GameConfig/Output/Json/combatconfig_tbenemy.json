@@ -18,7 +18,8 @@
     "ExpReward": 0,
     "PatrolRadius": 0,
     "IdleSeconds": 0,
-    "RespawnSeconds": 0
+    "RespawnSeconds": 0,
+    "GoldReward": 0
   },
   {
     "Id": 1001,
@@ -39,7 +40,8 @@
     "ExpReward": 12,
     "PatrolRadius": 2,
     "IdleSeconds": 2,
-    "RespawnSeconds": 12
+    "RespawnSeconds": 12,
+    "GoldReward": 6
   },
   {
     "Id": 1002,
@@ -60,7 +62,8 @@
     "ExpReward": 20,
     "PatrolRadius": 3,
     "IdleSeconds": 2,
-    "RespawnSeconds": 15
+    "RespawnSeconds": 15,
+    "GoldReward": 10
   },
   {
     "Id": 1003,
@@ -81,7 +84,8 @@
     "ExpReward": 25,
     "PatrolRadius": 2,
     "IdleSeconds": 3,
-    "RespawnSeconds": 15
+    "RespawnSeconds": 15,
+    "GoldReward": 12
   },
   {
     "Id": 2001,
@@ -102,7 +106,8 @@
     "ExpReward": 85,
     "PatrolRadius": 4,
     "IdleSeconds": 2,
-    "RespawnSeconds": 30
+    "RespawnSeconds": 30,
+    "GoldReward": 42
   },
   {
     "Id": 3001,
@@ -123,7 +128,8 @@
     "ExpReward": 300,
     "PatrolRadius": 3,
     "IdleSeconds": 4,
-    "RespawnSeconds": 60
+    "RespawnSeconds": 60,
+    "GoldReward": 150
   },
   {
     "Id": 3002,
@@ -144,6 +150,7 @@
     "ExpReward": 100,
     "PatrolRadius": 2,
     "IdleSeconds": 3,
-    "RespawnSeconds": 30
+    "RespawnSeconds": 30,
+    "GoldReward": 50
   }
 ]

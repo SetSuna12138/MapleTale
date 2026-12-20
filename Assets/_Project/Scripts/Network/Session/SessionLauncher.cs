@@ -40,6 +40,8 @@ namespace Game.Network
 
         private async Task<ShutdownReason> StartSessionAsync(GameMode mode, string code)
         {
+            var character = Game.Core.Services.Get<Game.Core.IAccountService>().Selected;
+            if (character == null) return ShutdownReason.Error;
             if (HasRunner)
                 return ShutdownReason.AlreadyRunning;
 
@@ -86,6 +88,7 @@ namespace Game.Network
                 {
                     SceneManager = _scenes,
                     GameMode = mode,
+                    ConnectionToken = mode == GameMode.Client ? new Guid(character.Id).ToByteArray() : null,
                     SessionName = code,
                     PlayerCount = Route.Capacity,
                     EnableClientSessionCreation = false

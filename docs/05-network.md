@@ -120,3 +120,15 @@ NetworkPlayerHealth 的同步布局新增四个 BuffState 槽位，记录配置 
 FinalStats 增加两组技能等级参数，双方需使用相同构建和版本 11 配置。主机负责扣蓝、触发效果和记录伤害快照。输入权按同步的魔力值判断技能可用性，冷却继续用网络 TickTimer。客户端不自行发放效果。
 
 普通房间生成唯一 FieldEncounter。状态权读取分区，生成和回收 FieldMonster。分区卸载会回收该区怪物和其身上的地面掉落，重新载入按新配额初始化。训练模式 -m1-arena 继续使用 GrayboxTarget。联机构建需包含两个新增 FusionPrefab 和新版 Addressables。
+
+## 杂货商交易
+
+NetworkPlayerInventory 同步 Gold、TradeReply、LastTrade，主机和客户端需同时更新。输入权通过 RPC_Trade 发送请求号、版本、物品 ID、数量、买卖方向、背包格和实例编号。房主校验行动状态、杂货商 1002 的交互距离、版本和数量。购买检查商品、金币与整笔容量，出售检查格子、实例和表价。重复请求保留原回执。成功后一起发布背包与金币。
+
+访客使用 ConnectionToken 携带本机稳定 GUID。房主拒绝空标识和同时在线的重复访客，仅读取自己的磁盘档案。详见 09-save.md。
+
+本地账号选角后才能创建或加入房间，访客 ConnectionToken 改为所选角色 GUID 的 16 字节。首个角色保留原设备访客 GUID。房主存档键与访客 GUID 分开。
+
+### 房间聊天
+
+输入权通过 RPC_SendTeam 请求发言，房主校验文本和每人 0.5 秒发送间隔，经 RPC_TeamMessage 广播。发送者标识来自玩家对象。消息最多 80 个 UTF-16 代码单元，不接收客户端指定频道或系统播报。击杀复用图鉴通知，升级由主机通知对应玩家。每端只保留本次会话最近 100 条记录，后来者不补发。

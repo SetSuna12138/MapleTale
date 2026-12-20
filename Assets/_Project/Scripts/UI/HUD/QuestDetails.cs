@@ -2,6 +2,7 @@ using Game.Core;
 using Game.Core.Config;
 using Game.Gameplay.Dialogue;
 using Game.Gameplay.Player;
+using Game.Gameplay.Inventory;
 using MapleConfig.DialogueConfig;
 using MapleConfig.NpcConfig;
 using UnityEngine;
@@ -21,6 +22,11 @@ namespace Game.UI
         private bool _following;
 
         internal bool IsOpen => _window && _window.activeInHierarchy;
+
+        internal void Close()
+        {
+            if (_window) _window.SetActive(false);
+        }
 
         internal void Show(int id, NetworkPlayerInventory player)
         {
@@ -139,11 +145,12 @@ namespace Game.UI
             var previous = q.PreviousId == 0 ? "无" : tables.TbQuest.Get(q.PreviousId).Name;
             var reward = q.ItemId_Ref is null ? "无" : $"{q.ItemId_Ref.Name} × {q.Count}";
             _title.text = "任务详情  ·  " + q.Name;
+            string gold = q.GoldReward > 0 ? $"    金币 × {q.GoldReward}" : "";
             _body.text = $"<color=#F2C277>下一步    {next}</color>\n\n" +
                 $"发布人    {Person(q.AcceptNpc_Ref)}\n前置任务    {previous}\n\n" +
                 $"<color=#F2C277>任务目标    {goal}    {progress} / {q.Required}</color>\n" +
                 $"目标位置    {area}\n\n提交人    {Person(q.SubmitNpc_Ref)}\n" +
-                $"领奖处    {Person(q.RewardNpc_Ref)}\n\n<color=#F2C277>任务奖励    {reward}</color>";
+                $"领奖处    {Person(q.RewardNpc_Ref)}\n\n<color=#F2C277>任务奖励    {reward}{gold}</color>";
         }
     }
 }

@@ -44,6 +44,201 @@ namespace Game.Editor
                 Log.Warn("[Inventory] Enter a host session first.");
         }
 #endif
+        private static void CheckGrocery(ConfigService config)
+        {
+            const int potion = 10001;
+            var merchant = config.Tables.TbNpc.Get(GroceryShop.MerchantId);
+            Require(merchant.Type == "Shop" && merchant.InteractionRange > 0, "Merchant config");
+            var shop = new InventoryService(config, GroceryShop.StartingGold);
+            for (int i = 0; i < GroceryShop.Count; i++)
+            {
+                int id = GroceryShop.ItemAt(i);
+                Require(GroceryShop.Price(config, id) > 0, "Missing shop price");
+            }
+            int price = GroceryShop.Price(config, potion);
+            int changes = 0;
+            shop.Model.OnChanged += () => changes++;
+            Require(shop.Purchase(40001, 1) == TradeResult.Invalid &&
+                shop.Purchase(potion, 0) == TradeResult.Invalid &&
+                shop.Purchase(potion, -1) == TradeResult.Invalid &&
+                shop.Purchase(potion, int.MaxValue) == TradeResult.Invalid &&
+                changes == 0 && shop.Model.Gold == GroceryShop.StartingGold, "Reject malformed purchase");
+
+            var remote = new InventoryService(config, price * 3);
+            Require(GroceryShop.Process(remote, 0, 1, 1, 1, true, potion, 1) == TradeResult.Success &&
+                GroceryShop.Process(remote, 1, 1, 2, 1, true, potion, 1) == TradeResult.None &&
+                GroceryShop.Process(remote, 1, 2, 2, 1, true, potion, 1) == TradeResult.Stale &&
+                GroceryShop.Process(remote, 2, 3, 2, 2, false, potion, 1) == TradeResult.Unavailable &&
+                remote.Model.Gold == price * 2 && remote.Model[0].Count == 1,
+                "Repeated, stale or out-of-range request affected wallet");
+            var exact = new InventoryService(config, price * 2);
+            Require(exact.Purchase(potion, 2) == TradeResult.Success && exact.Model.Gold == 0 &&
+                exact.Model[0].Count == 2 && exact.Model[0].ItemId == potion, "Exact payment");
+            Require(exact.Purchase(potion, 1) == TradeResult.NotEnoughGold &&
+                exact.Model[0].Count == 2 && exact.Model.Gold == 0, "No overdraft");
+
+            int max = config.Tables.TbItem.Get(potion).MaxStack;
+            var full = new InventoryService(config, price * 5);
+            Require(full.TryAdd(potion, max - 1) && full.TryAdd(20001, full.Model.Capacity - 1), "Fill bag");
+            int notices = 0;
+            full.Model.OnChanged += () =>
+            {
+                notices++;
+                Require(full.Model.Gold == price * 4 && full.Model[0].Count == max, "Partial shop notification");
+            };
+            Require(full.Purchase(potion, 2) == TradeResult.BagFull && full.Model.Gold == price * 5 &&
+                full.Model[0].Count == max - 1 && notices == 0, "No partial purchase");
+            Require(full.Purchase(potion, 1) == TradeResult.Success && notices == 1, "Merge into last stack");
+            Require(shop.Model.Gold == GroceryShop.StartingGold && shop.Model.Used == 0, "Independent wallets");
+        }
+
+        private static async Task CheckAccounts()
+        {
+            string db = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".sqlite3");
+            try
+            {
+                var old = Guid.NewGuid().ToString("N");
+                var accounts = new LocalAccountService(db, old);
+                string password = Guid.NewGuid().ToString("N");
+                await accounts.RegisterAsync("Maple001", password);
+                try { await accounts.LoginAsync("maple001", password + "x"); throw new Exception("Wrong password accepted"); }
+                catch (ArgumentException) { }
+                await accounts.LoginAsync("maple001", password);
+                Require(accounts.IsFirstCharacter(), "First character");
+                accounts.CreateCharacter("枫叶");
+                accounts.CreateCharacter("晨光");
+                var roles = accounts.Characters();
+                Require(roles.Count == 2 && roles[0].SaveKey == "host" && roles[0].Id == old &&
+                    roles[1].SaveKey == "local_" + roles[1].Id, "Independent save keys");
+                accounts.Select(roles[1].Id);
+                accounts.Logout();
+                Require(accounts.Selected == null, "Logout clears identity");
+                await accounts.RegisterAsync("Maple002", password);
+                await accounts.LoginAsync("Maple002", password);
+                Require(accounts.Characters().Count == 0, "Account isolation");
+                try { accounts.Select(old); throw new Exception("Cross account selection"); }
+                catch (ArgumentException) { }
+                accounts.CreateCharacter("枫叶");
+                Require(accounts.Characters()[0].SaveKey != "host", "Legacy owner unique");
+            }
+            finally { if (File.Exists(db)) File.Delete(db); }
+        }
+
+        private static void CheckPlayerSave(ConfigService config)
+        {
+            string root = Path.Combine(Path.GetTempPath(), "MapleSave-" + Guid.NewGuid().ToString("N"));
+            string path = Path.Combine(root, "world_01", "host.json");
+            try
+            {
+                var store = new PlayerSaveStore(root, "host");
+                Require(store.Load(_ => true) == null, "Fresh character");
+                CharacterAttributes Stats() => new CharacterAttributes(config.Tables.TbCharacter.Get(1),
+                    config.Tables.TbSkillLevel);
+                var original = new InventoryService(config, 123);
+                var stats = Stats();
+                stats.SetLevel(3);
+                int hp = 1, mp = 1;
+                Require(original.TryAdd(20001, 2) && original.TryAdd(10001, 3) &&
+                    original.Apply(BagAction.Use, 0, 20001, stats, ref hp, ref mp,
+                        original.Model[0].InstanceId) == BagResult.Success, "Save setup");
+                var data = new PlayerData { PlayerId = "host", Level = 3, Experience = 42,
+                    QuestStates = 3, Objectives = new int[32] };
+                data.Objectives[0] = 1;
+                original.Capture(data);
+                store.Save(data);
+                data.Gold = 145;
+                store.Save(data);
+                var copy = new InventoryService(config);
+                var restored = Stats();
+                var result = store.Load(d => copy.Restore(d, restored));
+                Require(result.Gold == 145 && result.Experience == 42 && result.QuestStates == 3 &&
+                    result.Objectives[0] == 1 && copy.Model.Gold == 145 && copy.Model[2].Count == 3 &&
+                    copy.EquippedItem(0).Pack() == original.EquippedItem(0).Pack() &&
+                    restored.Current.Level == 3 && restored.Current.BaseAttack == stats.Current.BaseAttack,
+                    "Restore player, equipment and progress");
+                string dbPath = Path.Combine(root, "test.sqlite3");
+                var sqlite = new SqlitePlayerSaveStore(dbPath, root, "host");
+                try
+                {
+                    var migrated = sqlite.Load(d => copy.Restore(d, restored));
+                    Require(migrated.Gold == 145 && sqlite.Players().Count == 1, "SQLite import");
+                    migrated.Gold = 0;
+                    migrated.QuestStates |= 3UL << 62;
+                    sqlite.Save(migrated);
+                    migrated.Level++;
+                    migrated.Gold = 500;
+                    migrated.Objectives[31] = -1;
+                    try { sqlite.Save(migrated); throw new Exception("Invalid progress accepted"); }
+                    catch (IOException) { }
+                    var saved = sqlite.Load(d => copy.Restore(d, restored));
+                    Require(saved.Gold == 0 && saved.Level == 3 && saved.QuestStates == (3UL << 62 | 3UL) &&
+                        saved.Objectives[0] == 1 && saved.Experience == 42 && copy.Model[2].Count == 3 &&
+                        copy.EquippedItem(0).Pack() == original.EquippedItem(0).Pack(), "SQLite rollback");
+                    var guest = new SqlitePlayerSaveStore(dbPath, root, Guid.NewGuid().ToString("N"));
+                    Require(guest.Load(_ => true) == null, "SQLite guest isolation");
+                    Require(sqlite.Load(d => d.Gold > 0).Gold == 145 && sqlite.Recovered, "SQLite backup");
+                }
+                finally { if (File.Exists(dbPath)) File.Delete(dbPath); }
+                result.Slots[0] = result.Equipment[0];
+                Require(!copy.Restore(result, restored) && copy.Model[0].Count == 0, "Duplicate gear rejected");
+                Require(new PlayerSaveStore(root, Guid.NewGuid().ToString("N")).Load(_ => true) == null,
+                    "Guest isolation");
+                File.WriteAllText(path, "{");
+                Require(store.Load(_ => true).Gold == 123 && store.Recovered, "Recover previous save");
+                store.Save(data);
+                Require(store.Load(_ => true).Gold == 145 && !store.Recovered, "Repair primary");
+                File.WriteAllText(path, "{\"version\":2,\"timestamp\":1,\"worldId\":\"world_01\",\"data\":{}}");
+                try { store.Load(_ => true); throw new Exception("Future version overwritten"); }
+                catch (NotSupportedException) { }
+                File.WriteAllText(path, "{");
+                File.WriteAllText(path + ".bak", "{");
+                try { store.Load(_ => true); throw new Exception("Invalid save accepted"); }
+                catch (InvalidDataException) { }
+            }
+            finally
+            {
+                foreach (string suffix in new[] { "", ".tmp", ".bak", ".damaged" })
+                    if (File.Exists(path + suffix)) File.Delete(path + suffix);
+                if (Directory.Exists(Path.GetDirectoryName(path))) Directory.Delete(Path.GetDirectoryName(path));
+                if (Directory.Exists(root)) Directory.Delete(root);
+            }
+        }
+
+        private static void CheckEconomy(ConfigService config)
+        {
+            var full = new InventoryService(config, 0);
+            Require(full.TryAdd(20001, full.Model.Capacity), "Fill bag");
+            int coins = System.Math.Max(1, config.Tables.TbEnemy.Get(1002).GoldReward);
+            int reward = config.Tables.TbQuest.Get(2).GoldReward;
+            int token = 8;
+            BagResult Pickup() => DropRules.Collect(full, ref token, 8, DropRules.GoldId,
+                coins, false, 1f);
+            Require(Pickup() == BagResult.Success &&
+                Pickup() == BagResult.Stale && full.Model.Gold == coins, "Gold bypasses capacity once");
+            Require(!full.TryGrantReward(10001, 1, 50) && full.Model.Gold == coins, "No partial reward");
+
+            TradeResult Sell(InventoryService bag, int id, int instance = 0, int last = 0) =>
+                GroceryShop.Process(bag, last, 1, 0, 0, true, id, 1, TradeAction.Sell, 0, instance);
+            int first = full.Model[0].InstanceId;
+            int second = full.Model[1].InstanceId;
+            Require(Sell(full, 20001, second) == TradeResult.Stale &&
+                Sell(full, 20001, first) == TradeResult.Success && full.Model[1].InstanceId == second,
+                "Only sell the chosen equipment");
+            var bag = new InventoryService(config, 0);
+            Require(bag.TryGrantReward(10001, 2, reward) && bag.Model.Gold == reward &&
+                Sell(bag, 10001) == TradeResult.Success && Sell(bag, 10001, last: 1) == TradeResult.None &&
+                bag.Model[0].Count == 1 && bag.Model.Gold == reward + GroceryShop.SellPrice(config, 10001),
+                "Reward and single sale");
+            Require(bag.TryGrantReward(10001, 1, 0) && bag.Model[0].Count == 2 &&
+                bag.Model.Gold == reward + GroceryShop.SellPrice(config, 10001), "Item-only reward");
+            var capped = new InventoryService(config, int.MaxValue);
+            Require(!capped.TryGrantReward(10001, 1, 1) && capped.Model.Used == 0 &&
+                !capped.TryCreditGold(1) && capped.TryAdd(10001, 1) &&
+                Sell(capped, 10001) == TradeResult.GoldLimit && capped.Model[0].Count == 1,
+                "Gold overflow preserves inventory");
+            Require(GroceryShop.SellPrice(config, 40001) == 0, "No quest item sale");
+        }
+
         private static void CheckLoot(ConfigService config)
         {
             Require(!DropRules.Rolls(0, 0) && DropRules.Rolls(10000, 9999) &&
@@ -77,6 +272,10 @@ namespace Game.Editor
                 data.Add(Path.GetFileNameWithoutExtension(file), File.ReadAllBytes(file));
             var config = new ConfigService(() => Task.FromResult(data));
             await config.InitializeAsync();
+            CheckGrocery(config);
+            CheckEconomy(config);
+            CheckPlayerSave(config);
+            await CheckAccounts();
             CheckLoot(config);
             var bag = new InventoryService(config);
             var model = bag.Model;

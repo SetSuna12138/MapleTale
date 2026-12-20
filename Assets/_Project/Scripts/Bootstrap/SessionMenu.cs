@@ -1,4 +1,5 @@
 using Game.Gameplay.Dialogue;
+using Game.Gameplay.Player;
 using Game.UI;
 using Fusion;
 using Game.Core;
@@ -27,6 +28,8 @@ namespace Game.Bootstrap
 
         private void StopNotifications()
         {
+            Services.Unregister<RoomChat>();
+            Services.Unregister<PartyRoster>();
             _sessionDots?.Dispose();
             _sessionDots = null;
             Services.Unregister<SessionRedDotProvider>();
@@ -40,7 +43,13 @@ namespace Game.Bootstrap
 
         private bool _waitingForConfig;
         private string _joinCode = string.Empty;
-        private void Awake() => _launcher.Route = _route;
+        private void Awake()
+        {
+            _launcher.Route = _route;
+            var menu = GetComponent<EntryMenuView>();
+            if (menu && !menu.TryGetComponent<AccountEntryView>(out _))
+                menu.gameObject.AddComponent<AccountEntryView>();
+        }
         private void OnEnable() => _launcher.OnCleanupDelayed += OnCleanupDelayed;
         private void OnDisable() => _launcher.OnCleanupDelayed -= OnCleanupDelayed;
         private void OnCleanupDelayed() =>
@@ -58,6 +67,7 @@ namespace Game.Bootstrap
 
         private async void StartSession(bool isHost)
         {
+            if (Services.Get<IAccountService>().Selected == null) return;
             if (_waitingForConfig || _launcher.HasRunner)
             {
                 return;
@@ -110,6 +120,18 @@ namespace Game.Bootstrap
             Services.Register<IInventoryService>(inventory);
             var quests = new QuestSnapshot();
             Services.Register(quests);
+            Services.Register(new RoomChat());
+            Services.Register(new PartyRoster());
+            var hud = transform.Find("Session Panel/Main HUD - Placeholder");
+            if (hud && !hud.TryGetComponent<PartyStatusView>(out _))
+                hud.gameObject.AddComponent<PartyStatusView>();
+            foreach (var child in GetComponentsInChildren<RectTransform>(true))
+            {
+                if (child.name != "05 Chat") continue;
+                if (!child.TryGetComponent<RoomChatView>(out _))
+                    child.gameObject.AddComponent<RoomChatView>();
+                break;
+            }
             _sessionDots = new SessionRedDotProvider(Services.Get<IRedDotService>(),
                 Services.Get<IConfigService>(), stats, quests, inventory);
             Services.Register(_sessionDots);
@@ -121,10 +143,7 @@ namespace Game.Bootstrap
 
             if (reason == ShutdownReason.Ok)
             {
-                if (isHost)
-                    ShowStatus($"Join code: {code}", $"加入码  {code}");
-                else
-                    ShowStatus("Joined.", "已加入房间");
+                _onStatusChanged.Invoke(code);
                 if (!TryGetComponent<Game.UI.GameplayCursor>(out var cursor))
                     cursor = gameObject.AddComponent<Game.UI.GameplayCursor>();
                 cursor.enabled = true;

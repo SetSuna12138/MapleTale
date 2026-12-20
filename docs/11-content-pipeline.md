@@ -28,6 +28,8 @@
 
 ## 2. 配置表
 
+道具图标填在 `GameConfig/Datas/Item/Item.xlsx` 的 `icon` 列。图片放入 `Assets/_Project/Art/UI/Items/`，导入为单张 Sprite，在 Default Local Group 注册与项目相对路径一致的 Address，例如 `Assets/_Project/Art/UI/Items/UI_HealthPotion.png`。路径区分大小写，带扩展名。改表后执行 Luban 导出。背包格、详情和快捷栏共用该路径，换绑或关闭时释放各自的加载句柄。
+
 Default Local Group 下以 GameConfig 标签加载二进制，地址为 Config/<文件名>.bytes。文件名必须和生成的 Tables 构造函数请求的键一致。加载器复制 TextAsset.bytes 后在 finally 释放批量句柄。ConfigService 解析并验证默认容量和物品引用，成功后才发布整套表。运行时不读取调试 JSON。
 
 - 小规模配置：ScriptableObject。
@@ -182,3 +184,7 @@ Character、Skill、Enemy 三张表使用 GameConfig 标签，结构版本 3。�
 
 来源为用户从 Unity Asset Store 导入的 [LOWPOLY - Universal Character (Modular)](https://assetstore.unity.com/packages/slug/199781)，Codewart Game Assets，2.0，产品 ID 199781。原始来源记录见各资源 .meta 的 AssetOrigin。使用范围及署名要求以购买账号对应许可为准。原包说明和 Modules Shaker 指南放在 Art/Characters/Documentation，说明中提及的展厅、演示和非 URP 安装包未保留。
 模型、材质、贴图分别位于 Art/Characters 下对应分类的 UniversalCharacter 目录。Content/Prefabs/Characters/NPC 保留六个预设、模块化模板、全模块展示预制体和 Props 装备。ThirdParty/Codewart 保存原工具脚本。两张贴图均为 1024×1024。使用 UniversalCharacter 制作职业变体时先核对启用部件、骨架和渲染批次，勿把全模块展示预制体批量放入主城。现有 NPC_Cube 在正式模型确认后按点位替换。
+
+## 运行时导航的碰撞网格
+
+主城 Stone_1、Stone_2、Stone_3 的 MeshCollider 参与运行时 NavMesh 构建。重新导入这三个 FBX 时保留 Read/Write Enabled 和原 GUID。主城森林巡逻员 1008 使用 hub.patrol，巡防卫兵 1010 使用 hub.patrol_guard。

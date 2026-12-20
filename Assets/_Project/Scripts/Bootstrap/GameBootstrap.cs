@@ -22,6 +22,8 @@ namespace Game.Bootstrap
             var config = new ConfigService(AddressableConfigLoader.LoadAsync);
             Services.Register<IConfigService>(config);
             Preload(config);
+            Services.Register<IAccountService>(new Game.Gameplay.Inventory.LocalAccountService(
+                Game.Gameplay.Inventory.SqlitePlayerSaveStore.DatabasePath, PlayerPrefs.GetString("MapleTale.GuestId.v1")));
 
             Services.Register<IInputContextStack>(new InputContextStack());
             Services.Register(new Game.Gameplay.LocalPlayerAnchor());
@@ -47,7 +49,7 @@ namespace Game.Bootstrap
             gameObject.AddComponent<UIInputRouter>();
             Log.Info("[Bootstrap] MapleTale started.");
 
-            Application.targetFrameRate = 60;
+            ClientSettings.Restore();
         }
 
         private async void Preload(IConfigService config)

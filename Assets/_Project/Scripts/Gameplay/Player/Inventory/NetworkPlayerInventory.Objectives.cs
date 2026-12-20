@@ -34,6 +34,7 @@ namespace Game.Gameplay.Player
         {
             ObjectiveCounts.Set(id - 1, value);
             ObjectiveVersion++;
+            CaptureProgress();
         }
 
         public override void FixedUpdateNetwork()

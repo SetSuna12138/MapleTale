@@ -36,6 +36,7 @@ public sealed partial class Enemy : Luban.BeanBase
         PatrolRadius = _buf.ReadFloat();
         IdleSeconds = _buf.ReadFloat();
         RespawnSeconds = _buf.ReadFloat();
+        GoldReward = _buf.ReadInt();
     }
 
     public static Enemy DeserializeEnemy(ByteBuf _buf)
@@ -120,6 +121,10 @@ public sealed partial class Enemy : Luban.BeanBase
     /// 重生秒数 0关闭
     /// </summary>
     public readonly float RespawnSeconds;
+    /// <summary>
+    /// 奖励金币
+    /// </summary>
+    public readonly int GoldReward;
    
     public const int __ID__ = 1498322672;
     public override int GetTypeId() => __ID__;
@@ -151,6 +156,7 @@ public sealed partial class Enemy : Luban.BeanBase
         + "PatrolRadius:" + PatrolRadius + ","
         + "IdleSeconds:" + IdleSeconds + ","
         + "RespawnSeconds:" + RespawnSeconds + ","
+        + "GoldReward:" + GoldReward + ","
         + "}";
     }
 }

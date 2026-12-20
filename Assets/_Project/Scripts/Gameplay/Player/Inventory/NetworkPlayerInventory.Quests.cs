@@ -41,14 +41,15 @@ namespace Game.Gameplay.Player
             if (option.Action == "SubmitQuest" && !CanSubmit(quest.Id)) return;
             if (option.Action == "ClaimQuest")
             {
-                if (!_serverBag.TryAdd(quest.ItemId, quest.Count))
+                if (!_serverBag.TryGrantReward(quest.ItemId, quest.Count, quest.GoldReward))
                 {
                     RewardFull = true;
                     return;
                 }
-                PublishInventory(BagResult.Success);
             }
             QuestStates = next;
+            if (option.Action == "ClaimQuest") PublishInventory(BagResult.Success);
+            else CaptureProgress();
             if (option.Action == "AcceptQuest" && quest.Objective == "Reach") _checkingAreas = true;
         }
     }

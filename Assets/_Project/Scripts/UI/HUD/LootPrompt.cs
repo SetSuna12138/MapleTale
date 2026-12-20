@@ -1,6 +1,7 @@
 using Game.Core;
 using Game.Core.Config;
 using Game.Gameplay.Inventory;
+using Game.Gameplay.Loot;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -57,17 +58,18 @@ namespace Game.UI
         private void Show(int itemId, int count)
         {
             _resetAt = 0;
-            var visible = itemId > 0;
+            var visible = itemId > 0 || itemId == DropRules.GoldId;
             _label.transform.parent.gameObject.SetActive(visible);
-            _prompt = visible && Services.Get<IConfigService>().TryGetItem(itemId, out var item)
+            _prompt = itemId == DropRules.GoldId ? $"[F / Y]  拾取   金币 × {count}" :
+                visible && Services.Get<IConfigService>().TryGetItem(itemId, out var item)
                 ? $"[F / Y]  拾取   {item.Name} × {count}" : null;
             _label.text = _prompt;
         }
 
         private void Report(BagResult result)
         {
-            if (_prompt == null || result != BagResult.PickupFull) return;
-            _label.text = "背包已满，物品仍在地上";
+            if (_prompt == null || (result != BagResult.PickupFull && result != BagResult.GoldLimit)) return;
+            _label.text = result == BagResult.GoldLimit ? "金币已达上限" : "背包已满，物品仍在地上";
             _resetAt = Time.unscaledTime + 1.5f;
         }
 

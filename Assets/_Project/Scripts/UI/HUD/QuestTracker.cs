@@ -34,23 +34,29 @@ namespace Game.UI
         private readonly RectTransform _template;
         private const float Step = 75;
         private readonly Color _gold = new(1, .81f, .43f);
-        private readonly Color _plain = new(.24f, .21f, .22f, .93f);
+        private readonly Sprite _activeTab, _plainTab, _focus, _normal, _talk, _kill, _collect;
         private Transform _anchor;
         private NetworkPlayerInventory _player;
         private ulong _states;
         private bool _ready;
-        private int _filter, _tracked, _version;
+        private int _filter, _tracked, _version, _detailId, _historyId;
 
         internal QuestTracker(RectTransform panel, MinimapView map, QuestDetails details)
         {
             _map = map;
             _details = details;
-            _navigationLabel = Object.Instantiate(panel.Find("Header").GetComponent<Text>(), panel, false);
+            var header = panel.Find("Header").GetComponent<Text>();
+            _navigationLabel = Object.Instantiate(header, panel, false);
+            header.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 68);
+            header.raycastTarget = true;
+            var titleButton = header.gameObject.AddComponent<Button>();
+            titleButton.targetGraphic = header;
+            titleButton.onClick.AddListener(ShowDetails);
             _navigationLabel.name = "Navigation status";
             var labelRect = _navigationLabel.rectTransform;
             labelRect.anchorMin = labelRect.anchorMax = labelRect.pivot = Vector2.up;
-            labelRect.sizeDelta = new Vector2(222, 50);
-            labelRect.anchoredPosition = new Vector2(88, -4);
+            labelRect.sizeDelta = new Vector2(185, 46);
+            labelRect.anchoredPosition = new Vector2(130, -4);
             _navigationLabel.alignment = TextAnchor.MiddleCenter;
             _navigationLabel.fontSize = 17;
             _navigationLabel.raycastTarget = false;
@@ -85,7 +91,39 @@ namespace Game.UI
                 _tabs[i] = panel.Find("Tab " + i).GetComponent<Image>();
                 WindowButton.Bind(_tabs[i].transform, () => { _filter = index; ScrollTo(0); Draw(); });
             }
+            // Capture the authored examples before recycling rows or changing tabs.
+            _activeTab = _tabs[0].sprite;
+            _plainTab = _tabs[1].sprite;
+            _focus = _template.GetComponent<Image>().sprite;
+            _normal = _rows[0].Background.sprite;
+            _talk = _template.Find("Accent").GetComponent<Image>().sprite;
+            _kill = _rows[0].Accent.sprite;
+            _collect = _rows[1].Accent.sprite;
             Draw();
+        }
+
+        private void ShowDetails()
+        {
+            if (_detailId == 0 || !_player || !_player.QuestReady ||
+                !Services.Get<IInputContextStack>().IsAllowed(InputCapability.Shortcut)) return;
+            _details.Show(_detailId, _player);
+        }
+
+        private void SelectQuest(int id)
+        {
+            if (id == 0 || !_player || !_player.QuestReady ||
+                !Services.Get<IInputContextStack>().IsAllowed(InputCapability.Shortcut)) return;
+            if (QuestRules.Read(_player.QuestStates, id) == QuestStage.Rewarded)
+            {
+                _historyId = id;
+                Draw();
+                if (_details.IsOpen) ShowDetails();
+                return;
+            }
+            _tracked = id;
+            Draw();
+            _details.Close();
+            if (_motor) _motor.NavigateToQuest(id);
         }
 
         private void AddRow(RectTransform root)
@@ -102,14 +140,7 @@ namespace Game.UI
                 Progress = root.Find("Progress").GetComponent<Text>()
             };
             _rows.Add(row);
-            WindowButton.Bind(root, () =>
-            {
-                if (row.QuestId == 0 || (!_details.IsOpen && !Services.Get<IInputContextStack>().IsAllowed(InputCapability.Shortcut))) return;
-                if (QuestRules.Read(_states, row.QuestId) != QuestStage.Rewarded)
-                    _tracked = row.QuestId;
-                Draw();
-                _details.Show(row.QuestId, _player);
-            });
+            WindowButton.Bind(root, () => SelectQuest(row.QuestId));
         }
 
         private void ScrollTo(float y)
@@ -131,7 +162,7 @@ namespace Game.UI
                 _motor = _player ? _player.GetComponent<NetworkPlayerMotor>() : null;
                 _lastMessage = null;
                 _navigationLabel.text = "";
-                _tracked = _filter = 0;
+                _historyId = _tracked = _filter = 0;
                 ScrollTo(0);
             }
             var message = _motor ? _motor.NavigationMessage : null;
@@ -212,6 +243,8 @@ namespace Game.UI
                 }
             }
             if (best != _tracked) _tracked = 0;
+            int preferred = _filter == 2 ? _historyId : best;
+            _detailId = _visible.Contains(preferred) ? preferred : _visible.Count > 0 ? _visible[0] : 0;
             int target = 0;
             Vector2? location = null;
             if (best != 0)
@@ -227,8 +260,8 @@ namespace Game.UI
             ScrollTo(follow ? _visible.IndexOf(best) * Step : _scroll.content.anchoredPosition.y);
             for (int i = 0; i < 3; i++)
             {
-                _tabs[i].color = i == _filter ? _gold : _plain;
-                _labels[i].color = i == _filter ? _plain : Color.white;
+                _tabs[i].sprite = i == _filter ? _activeTab : _plainTab;
+                _labels[i].color = i == _filter ? new Color(.18f, .11f, .06f) : Color.white;
             }
             for (int i = 0; i < _rows.Count; i++)
             {
@@ -239,9 +272,10 @@ namespace Game.UI
                 if (!row.Background.gameObject.activeSelf) continue;
                 row.QuestId = empty ? 0 : _visible[index];
                 row.Badge.Bind(empty ? null : Services.Get<IRedDotService>().Register(RedDotKeys.Quest(row.QuestId)));
-                bool selected = !empty && row.QuestId == best;
-                row.Background.color = selected ? new Color(.34f, .25f, .17f, .95f) : _plain;
-                row.Accent.color = row.Name.color = selected ? _gold : Color.white;
+                bool selected = !empty && row.QuestId == _detailId;
+                row.Background.sprite = selected ? _focus : _normal;
+                row.Name.color = selected ? _gold : Color.white;
+                row.Accent.enabled = !empty;
                 if (empty)
                 {
                     row.Name.text = _ready ? "暂无符合条件的任务" : "等待角色进入";
@@ -249,6 +283,12 @@ namespace Game.UI
                     continue;
                 }
                 var q = tables.TbQuest.Get(row.QuestId);
+                row.Accent.sprite = q.Objective switch
+                {
+                    "Kill" => _kill,
+                    "Collect" => _collect,
+                    _ => _talk
+                };
                 var stage = QuestRules.Read(_states, q.Id);
                 int npc = QuestRules.Target(stage, q.AcceptNpc, q.SubmitNpc, q.RewardNpc);
                 row.Name.text = q.Name;

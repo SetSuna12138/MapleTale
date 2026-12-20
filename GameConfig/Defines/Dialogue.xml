@@ -44,6 +44,7 @@
     <var name="Z" type="float"/>
     <var name="Radius" type="float"/>
     <var name="PreviousId" type="int"/>
+    <var name="GoldReward" type="int#range=[0,100000000]" comment="奖励金币"/>
   </bean>
   <table name="TbQuest" value="Quest" index="Id" input="Dialogue/Quest.xlsx"/>
 </module>

@@ -15,6 +15,7 @@ namespace Game.UI
         private IConfigService _config;
         private CharacterStats _stats;
         private ItemSlotView[] _slots;
+        private ItemIconView _detailIcon;
         private int[] _indices;
         private readonly Text[] _tabs = new Text[5];
         private readonly int[] _types = { 0, 1, 2, 3, 4 };
@@ -30,8 +31,8 @@ namespace Game.UI
         private Text _useLabel;
         private RectTransform _viewport;
         private bool _dragging;
-        private static readonly Color Gold = new Color32(239, 191, 118, 255);
-        private static readonly Color Tile = new Color32(65, 55, 49, 255);
+        private readonly Image[] _tabFrames = new Image[5];
+        private Sprite _activeTab, _inactiveTab;
 
 
         private void Awake()
@@ -49,11 +50,14 @@ namespace Game.UI
             {
                 int index = i;
                 var tab = tabs.GetChild(i);
+                _tabFrames[i] = tab.GetComponent<Image>();
                 _tabs[i] = tab.Find("Label").GetComponent<Text>();
                 RedDotGraphic.Attach(tab, Services.Get<IRedDotService>().Register(RedDotKeys.Category(_types[i])));
                 WindowButton.Bind(tab, () => ChangeCategory(index));
             }
 
+            _activeTab = _tabFrames[0].sprite;
+            _inactiveTab = _tabFrames[1].sprite;
             var area = content.Find("InventoryArea");
             _viewport = (RectTransform)area.Find("ScrollView/Viewport");
             var track = _viewport.Find("Content");
@@ -83,6 +87,10 @@ namespace Game.UI
             _initial.rectTransform.anchoredPosition = Vector2.zero;
             _initial.rectTransform.sizeDelta = new Vector2(128, 128);
             _initial.fontSize = 48;
+            var image = detail.Find("ItemIcon/Empty").GetComponent<Image>();
+            image.rectTransform.anchoredPosition = new Vector2(10, -10);
+            image.rectTransform.sizeDelta = new Vector2(108, 108);
+            _detailIcon = new ItemIconView(image, _initial);
             _use = WindowButton.Bind(detail.Find("ActionButtons/UseButton"), Use);
             _useLabel = _use.transform.Find("Label").GetComponent<Text>();
             _discard = WindowButton.Bind(detail.Find("ActionButtons/DiscardButton"), Discard);
@@ -90,6 +98,9 @@ namespace Game.UI
             var footer = transform.Find("Footer");
             footer.Find("CurrencyBar").gameObject.SetActive(false);
             _capacity = footer.Find("Capacity").GetComponent<Text>();
+            _capacity.resizeTextForBestFit = true;
+            _capacity.resizeTextMinSize = 14;
+            _capacity.resizeTextMaxSize = 20;
             WindowButton.Bind(footer.Find("SortButton"), () => _inventory.Request(BagAction.Sort));
         }
 
@@ -106,6 +117,8 @@ namespace Game.UI
             _inventory.Model.OnChanged -= ResetSelection;
             _inventory.Completed -= Report;
             _stats.OnChanged -= RefreshRequirement;
+            _detailIcon.Release();
+            foreach (var slot in _slots) slot.ReleaseIcon();
             _dragging = false;
         }
 
@@ -115,8 +128,8 @@ namespace Game.UI
             _page = 0;
             for (int i = 0; i < _tabs.Length; i++)
             {
-                _tabs[i].color = i == index ? Tile : Color.white;
-                _tabs[i].transform.parent.GetComponent<Image>().color = i == index ? Gold : Tile;
+                _tabs[i].color = i == index ? new Color32(51, 31, 15, 255) : Color.white;
+                _tabFrames[i].sprite = i == index ? _activeTab : _inactiveTab;
             }
             ResetSelection();
         }
@@ -155,7 +168,8 @@ namespace Game.UI
                 if (stack.Count > 0 && _config.TryGetItem(stack.ItemId, out var item))
                 {
                     ColorUtility.TryParseHtmlString(item.QualityId_Ref.Color, out var color);
-                    _slots[i].Bind(source, item.Name, stack.Count, color, source == index, true, _notifications.ItemNode(stack));
+                    _slots[i].Bind(source, item.Name, stack.Count, color, source == index, true,
+                        _notifications.ItemNode(stack), item.Icon);
                 }
                 else
                     _slots[i].Bind(-1, "", 0, Color.white, false, _filter != 0 || source >= 0);
@@ -163,14 +177,14 @@ namespace Game.UI
             _indicator.text = $"{_page + 1} / {_pages}";
             _previous.interactable = _page > 0;
             _next.interactable = _page + 1 < _pages;
-            _capacity.text = $"容量    {model.Used} / {model.Capacity}";
+            _capacity.text = $"金币 {model.Gold}    容量 {model.Used}/{model.Capacity}";
             _discardText.text = "丢弃 1 个";
             _discard.interactable = index >= 0;
             _use.interactable = false;
             _useLabel.text = "使用";
             if (index < 0)
             {
-                _initial.text = "";
+                _detailIcon.Release();
                 _title.text = "未选择物品";
                 _quality.text = "品质  —";
                 _description.text = "选择左侧格子查看物品信息";
@@ -180,7 +194,7 @@ namespace Game.UI
             _instanceId = model[index].InstanceId;
             var selected = _config.Tables.TbItem.Get(_itemId);
             _title.text = _instanceId == 0 ? selected.Name : $"{selected.Name}  #{_instanceId}";
-            _initial.text = selected.Name.Substring(0, 1);
+            _detailIcon.Bind(selected.Icon, selected.Name.Substring(0, 1), Color.white);
             if (ColorUtility.TryParseHtmlString(selected.QualityId_Ref.Color, out var tint))
                 _initial.color = tint;
             _quality.text = $"{selected.QualityId_Ref.Name}  ·  {selected.TypeId_Ref.Name}  × {model[index].Count}";
@@ -236,7 +250,7 @@ namespace Game.UI
 
         private void Report(BagResult result)
         {
-            if (result == BagResult.Success || result == BagResult.PickupFull) return;
+            if (result == BagResult.Success || result == BagResult.PickupFull || result == BagResult.GoldLimit) return;
             _description.text = result switch
             {
                 BagResult.LevelTooLow => "角色等级不足",

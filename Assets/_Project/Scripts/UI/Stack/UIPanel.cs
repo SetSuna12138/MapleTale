@@ -29,6 +29,12 @@ namespace Game.UI
 
         private bool _dismissible;
 
+        internal void ConfigureAccount()
+        {
+            _layer = UILayer.Window;
+            _policy = Policy.Modal;
+        }
+
         internal void ConfigureDialogue()
         {
             _layer = UILayer.Popup;

@@ -12,15 +12,23 @@ namespace Game.Gameplay.Inventory
         private readonly ItemStack[] _sorted;
         public InventoryModel Model { get; }
 
-        public InventoryService(IConfigService config)
+        public InventoryService(IConfigService config, int startingGold = 0)
         {
             _config = config;
             Model = new InventoryModel(config.Tables.TbInventory.Get(1).InitialCapacity);
+            Model.Gold = Math.Max(0, startingGold);
             _sorted = new ItemStack[Model.Capacity];
         }
 
         // 先确认容量，失败不写入任何格子。
         public bool TryAdd(int itemId, int count)
+        {
+            if (!TryAddCore(itemId, count)) return false;
+            Model.Notify();
+            return true;
+        }
+
+        private bool TryAddCore(int itemId, int count)
         {
             if (count <= 0 || !_config.TryGetItem(itemId, out var item) || item.MaxStack <= 0)
                 return false;
@@ -40,7 +48,6 @@ namespace Game.Gameplay.Inventory
                 for (int i = 0; i < Model.Capacity && next < last; i++)
                     if (Model[i].Count == 0)
                         Model.Set(i, ItemStack.Equipment(itemId, ++next));
-                Model.Notify();
                 return true;
             }
 
@@ -56,7 +63,6 @@ namespace Game.Gameplay.Inventory
                     count -= added;
                 }
             }
-            Model.Notify();
             return true;
         }
 

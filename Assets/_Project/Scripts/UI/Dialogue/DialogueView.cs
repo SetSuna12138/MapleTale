@@ -1,5 +1,6 @@
 using Game.Core;
 using Game.Gameplay.Player;
+using Game.Gameplay.Inventory;
 using Game.Core.Config;
 using Game.Gameplay.Dialogue;
 using UnityEngine;
@@ -12,6 +13,8 @@ namespace Game.UI
     {
         private readonly Text[] _choices = new Text[3];
         private Font _font;
+        private GroceryShopView _shop;
+        private GameObject _shopButton;
         private Text _speaker, _line, _advance;
         private BackpackLauncher _bag;
         private CharacterLauncher _character;
@@ -40,6 +43,9 @@ namespace Game.UI
                 _choices[i] = Control(686, 0, 2 - i * 48, () => Select(index));
             }
             Control(174, -256, -149, Close).text = "离开  [Esc]";
+            var browse = Control(214, -10, -149, OpenShop);
+            browse.text = "浏览商品";
+            _shopButton = browse.transform.parent.gameObject;
             _advance = Control(210, 238, -149, Advance);
         }
 
@@ -67,10 +73,20 @@ namespace Game.UI
             return Label(box.transform, 19, width - 8, 40, 0);
         }
 
+        private void OpenShop()
+        {
+            if (_actorId != GroceryShop.MerchantId || _pending is not null ||
+                !_player || !_player.QuestReady || (_shop && _shop.gameObject.activeSelf)) return;
+            _voice.Stop();
+            if (!_shop) _shop = GroceryShopView.Create(transform, _font);
+            _shop.Open(_player);
+        }
+
         internal void Begin(int id, int actorId, NetworkPlayerInventory player)
         {
             _player = player;
             _actorId = actorId;
+            _shopButton.SetActive(actorId == GroceryShop.MerchantId);
             _session = new DialogueSession(Services.Get<IConfigService>().Tables,
                 Application.systemLanguage == SystemLanguage.English);
             Enter(player && player.QuestReady ? _session.OpeningNode(id, actorId, player.QuestStates, CanSubmit) : id);
@@ -101,6 +117,7 @@ namespace Game.UI
 
         private void LateUpdate()
         {
+            if (_shop && _shop.gameObject.activeSelf) return;
             if (_session == null || _enteredFrame == Time.frameCount) return;
             if (_pending is not null)
             {
@@ -114,7 +131,7 @@ namespace Game.UI
                 {
                     Reveal();
                     _line.text = _reply != _player.QuestReply && _player.IsRewardFull
-                        ? "背包空间不足，整理后再来领取。"
+                        ? "背包空间不足或金币已达上限，奖励尚未领取。"
                         : "未确认任务进度，请靠近 NPC 后重试。";
                 }
                 return;
@@ -199,6 +216,7 @@ namespace Game.UI
 
         private void OnDisable()
         {
+            if (_shop) _shop.gameObject.SetActive(false);
             _voice?.Stop();
             _session = null;
             _pending = null;

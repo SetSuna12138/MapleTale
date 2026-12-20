@@ -15,6 +15,12 @@ namespace Game.Gameplay.Player
         public static bool CanAct(PlayerLifeState life, bool roundEnded) =>
             life == PlayerLifeState.Alive && !roundEnded;
 
+        public static Vector3 CarryVelocity(bool grounded, Vector3 measured)
+        {
+            if (grounded && measured.y > 0f) measured.y = 0f;
+            return measured;
+        }
+
         public static PlayerState Resolve(PlayerLifeState life, bool roundEnded, PlayerCombatAction action,
             bool grounded, Vector3 velocity, float runThreshold,
             PlayerMovementState previous = PlayerMovementState.Idle)
@@ -24,6 +30,9 @@ namespace Game.Gameplay.Player
                     PlayerCombatAction.None);
 
             float speedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
+            // Only presentation supplies a previous gait. Simulation uses the nominal threshold.
+            if (previous == PlayerMovementState.Run) runThreshold *= 0.95f;
+            else if (previous == PlayerMovementState.Walk) runThreshold *= 1.05f;
             var horizontal = PlayerMovementState.Idle;
             if (speedSquared >= IdleSpeed * IdleSpeed)
                 horizontal = speedSquared >= runThreshold * runThreshold

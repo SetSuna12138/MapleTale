@@ -4,6 +4,7 @@ namespace Game.Gameplay.Loot
 {
     public static class DropRules
     {
+        public const int GoldId = -1; // Zero denotes an empty prompt. Table item IDs are positive.
         public const int Capacity = 24;
         public const int Scale = 10000;
         public const float RangeSquared = 4f;
@@ -15,7 +16,11 @@ namespace Game.Gameplay.Loot
             int itemId, int count, bool expired, float distanceSquared)
         {
             if (!CanClaim(token, requested, expired, distanceSquared)) return BagResult.Stale;
-            if (!bag.TryAdd(itemId, count)) return BagResult.PickupFull;
+            if (itemId == GoldId)
+            {
+                if (!bag.TryCreditGold(count)) return BagResult.GoldLimit;
+            }
+            else if (!bag.TryAdd(itemId, count)) return BagResult.PickupFull;
             token = 0;
             return BagResult.Success;
         }
