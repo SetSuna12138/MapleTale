@@ -116,6 +116,7 @@ namespace Game.Gameplay
             settings.agentClimb = .35f;
             settings.overrideVoxelSize = true;
             settings.voxelSize = .2f;
+            settings.maxJobWorkers = 2;
             _data = new NavMeshData(settings.agentTypeID);
             _operation = NavMeshBuilder.UpdateNavMeshDataAsync(_data, settings, _sources, bounds);
             if (_operation == null) Debug.LogWarning("[Navigation] NavMesh build could not start.");

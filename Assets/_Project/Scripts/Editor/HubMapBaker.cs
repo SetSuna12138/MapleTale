@@ -1,5 +1,6 @@
 using Game.UI;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -48,7 +49,21 @@ namespace Game.Editor
                 camera.backgroundColor = new Color(0.14f, 0.23f, 0.2f);
                 camera.cullingMask = ~LayerMask.GetMask("UI", "Player", "Enemy", "PlayerHitbox", "EnemyHitbox", "Trigger");
                 camera.targetTexture = rt;
-                camera.Render();
+                bool fog = RenderSettings.fog;
+                var mist = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Renderer>(true))
+                    .FirstOrDefault(renderer => renderer.name == "VenomMist");
+                bool hidden = mist && mist.forceRenderingOff;
+                try
+                {
+                    RenderSettings.fog = false;
+                    if (mist) mist.forceRenderingOff = true;
+                    camera.Render();
+                }
+                finally
+                {
+                    RenderSettings.fog = fog;
+                    if (mist) mist.forceRenderingOff = hidden;
+                }
                 camera.targetTexture = null;
                 RenderTexture.active = rt;
                 image.ReadPixels(new Rect(0, 0, Pixels, Pixels), 0, 0);

@@ -15,6 +15,46 @@ namespace Game.Network
         [Networked] public int Revision { get; private set; }
         [Networked] public int OpenThrough { get; private set; }
         [Networked] public NetworkBool Transitioning { get; private set; }
+        [Networked] public int SequenceId { get; private set; }
+        [Networked] public Vector3 SequenceTarget { get; private set; }
+        [Networked] private TickTimer SequenceEnd { get; set; }
+        private int _presentedSequence;
+
+        public event Action<int, float> OnSequenceStarted;
+        public event Action<int> OnSequenceEnded;
+        public float SequenceSecondsLeft => SequenceEnd.RemainingTime(Runner) ?? 0f;
+        public bool IsSequenceActive => isActiveAndEnabled && Object && Object.IsValid &&
+            _scenes != null && !_scenes.HasFailed && SequenceEnd.IsRunning;
+
+        // 本阶段每个房间只有一段演出。结束后保留编号，避免再次触发。
+        public bool TryStartSequence(int id, float seconds, Vector3 target)
+        {
+            if (!HasStateAuthority || !Runner.IsForward || SequenceId != 0 ||
+                id <= 0 || seconds <= 0f || _scenes.IsDraining || _scenes.HasFailed)
+                return false;
+
+            SequenceId = id;
+            SequenceTarget = target;
+            SequenceEnd = TickTimer.CreateFromSeconds(Runner, seconds);
+            Log.Info($"[Sequence] Started {id}");
+            return true;
+        }
+
+#if UNITY_EDITOR
+        public void RearmForTest(int id)
+        {
+            if (HasStateAuthority && Runner.IsForward && !SequenceEnd.IsRunning && SequenceId == id)
+                SequenceId = 0;
+        }
+#endif
+
+        private void EndPresentation()
+        {
+            if (_presentedSequence == 0) return;
+            int id = _presentedSequence;
+            _presentedSequence = 0;
+            OnSequenceEnded?.Invoke(id);
+        }
 
         private readonly CellConfirmations _confirmations = new();
         private CellSceneManager _scenes;
@@ -47,6 +87,14 @@ namespace Game.Network
 
         public override void Render()
         {
+            if (!IsSequenceActive)
+                EndPresentation();
+            else if (_presentedSequence == 0 && SequenceSecondsLeft > 0f)
+            {
+                _presentedSequence = SequenceId;
+                OnSequenceStarted?.Invoke(SequenceId, SequenceSecondsLeft);
+            }
+
             int revision = Revision;
             if (revision != _seenRevision)
             {
@@ -80,8 +128,13 @@ namespace Game.Network
 
         public override void FixedUpdateNetwork()
         {
-            if (!HasStateAuthority || !Runner.IsForward || _scenes.HasFailed)
-                return;
+            if (!HasStateAuthority || !Runner.IsForward) return;
+            if (SequenceEnd.IsRunning && (SequenceEnd.Expired(Runner) || _scenes.HasFailed))
+            {
+                SequenceEnd = TickTimer.None;
+                Log.Info($"[Sequence] Ended {SequenceId}");
+            }
+            if (_scenes.HasFailed) return;
 
             if (_operation.IsValid)
             {
@@ -113,7 +166,7 @@ namespace Game.Network
             }
 
             int top = OpenThrough;
-            if (top > 0 && !HasDemand(top, true) && !_scenes.HasActivity(top))
+            if (top > 0 && !SequenceEnd.IsRunning && !HasDemand(top, true) && !_scenes.HasActivity(top))
                 BeginChange(top, false);
             else if (top + 1 < _scenes.Route.CellCount && HasDemand(top + 1, false))
                 BeginChange(top + 1, true);
@@ -198,6 +251,7 @@ namespace Game.Network
 
         private void OnDisable()
         {
+            EndPresentation();
             if (_events != null)
                 _events.OnReliableData.RemoveListener(OnAcknowledged);
             _events = null;

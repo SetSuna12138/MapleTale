@@ -63,6 +63,9 @@ namespace Game.UI
 
         private void OnEnable()
         {
+            if (_policy == Policy.Inventory)
+                UISounds.Queue(TryGetComponent<BackpackView>(out _) ? UISound.BackpackOpen :
+                    TryGetComponent<AreaMapView>(out _) ? UISound.MapOpen : UISound.WindowOpen);
             if (Services.TryGet(out _stack))
                 _handle = _stack.Push(this, _layer, _coversBelow);
             if (_policy == Policy.None || !Services.TryGet(out _input))
@@ -86,6 +89,9 @@ namespace Game.UI
 
         private void OnDisable()
         {
+            if (_policy == Policy.Inventory && !gameObject.activeSelf &&
+                (!transform.parent || transform.parent.gameObject.activeInHierarchy))
+                UISounds.Queue(UISound.WindowClose);
             _input?.Remove(_context);
             _context = default;
             _stack?.Close(_handle);

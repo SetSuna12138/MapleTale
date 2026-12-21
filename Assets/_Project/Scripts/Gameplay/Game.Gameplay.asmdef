@@ -8,6 +8,8 @@
         "Game.World",
         "Unity.InputSystem",
         "Unity.Cinemachine",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
         "Fusion.Unity"
     ],
     "includePlatforms": [],

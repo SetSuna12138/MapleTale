@@ -5,6 +5,7 @@ namespace Game.Gameplay.Loot
     public static class DropRules
     {
         public const int GoldId = -1; // Zero denotes an empty prompt. Table item IDs are positive.
+        public const string GoldIcon = "Assets/_Project/Art/UI/Items/UI_MapleCoin.png";
         public const int Capacity = 24;
         public const int Scale = 10000;
         public const float RangeSquared = 4f;

@@ -68,7 +68,7 @@ public sealed partial class Item : Luban.BeanBase
     public readonly int EffectId;
     public InventoryConfig.ItemEffect EffectId_Ref;
     /// <summary>
-    /// 图标占位地址
+    /// 道具图片的 Addressables 完整路径
     /// </summary>
     public readonly string Icon;
     /// <summary>

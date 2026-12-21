@@ -53,21 +53,36 @@ namespace Game.UI
         {
             _window = instance;
             var root = instance.transform;
-            root.Find("Background").GetComponent<Image>().raycastTarget = true;
+            var skin = GetComponentInParent<HudWindowSkin>(true);
+            skin.Window(root, skin.Quest);
             WindowButton.Bind(root.Find("Header/ClosePlaceholder"), () => instance.SetActive(false));
             _title = root.Find("Header/Title").GetComponent<Text>();
-            _body = root.Find("Content").gameObject.AddComponent<Text>();
+            var content = (RectTransform)root.Find("Content");
+            content.offsetMin += new Vector2(0, 36);
+            var panel = content.gameObject.AddComponent<Image>();
+            panel.raycastTarget = false;
+            skin.Panel(panel);
+            _body = new GameObject("Details", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            _body.gameObject.layer = instance.layer;
+            _body.rectTransform.SetParent(content, false);
+            _body.rectTransform.anchorMin = Vector2.zero;
+            _body.rectTransform.anchorMax = Vector2.one;
+            _body.rectTransform.offsetMin = new Vector2(24, 16);
+            _body.rectTransform.offsetMax = new Vector2(-24, -16);
+            _body.resizeTextForBestFit = true;
+            _body.resizeTextMinSize = 14;
+            _body.resizeTextMaxSize = 20;
             _body.font = _title.font;
             _body.fontSize = 20;
             _body.lineSpacing = 1.18f;
             _body.alignment = TextAnchor.UpperLeft;
             _body.color = new Color(1, .94f, .83f);
             _body.raycastTarget = false;
-            BuildNavigation(root.Find("Footer"));
+            BuildNavigation(root.Find("Footer"), skin);
             if (_owner) Render();
         }
 
-        private void BuildNavigation(Transform footer)
+        private void BuildNavigation(Transform footer, HudWindowSkin skin)
         {
             var image = new GameObject("Navigate", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             image.gameObject.layer = footer.gameObject.layer;
@@ -76,7 +91,7 @@ namespace Game.UI
             image.rectTransform.pivot = new Vector2(1, .5f);
             image.rectTransform.sizeDelta = new Vector2(184, 46);
             image.rectTransform.anchoredPosition = Vector2.zero;
-            image.color = new Color(.86f, .62f, .29f);
+            skin.Active(image);
             _navigate = WindowButton.Bind(image.transform, Navigate);
             _caption = Instantiate(_body, image.transform, false);
             _caption.rectTransform.anchorMin = Vector2.zero;

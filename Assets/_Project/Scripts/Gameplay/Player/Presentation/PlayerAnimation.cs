@@ -34,6 +34,17 @@ namespace Game.Gameplay.Player
 
         private void OnDisable() => ResetPlayback();
 
+        internal bool TryStepPhase(bool running, out int halfCycle)
+        {
+            halfCycle = 0;
+            if (!_animator || !_animator.isActiveAndEnabled) return false;
+            var current = _animator.IsInTransition(0)
+                ? _animator.GetNextAnimatorStateInfo(0) : _animator.GetCurrentAnimatorStateInfo(0);
+            if (current.fullPathHash != (running ? Run : Walk)) return false;
+            halfCycle = Mathf.FloorToInt(current.normalizedTime * 2f);
+            return true;
+        }
+
         private void ResetPlayback()
         {
             _state = 0;

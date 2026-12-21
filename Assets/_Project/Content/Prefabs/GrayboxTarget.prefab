@@ -114,8 +114,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87192f05ecb946559717ce01ddf28647, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Gameplay::Game.Gameplay.Loot.NetworkLoot
-  _mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
-  _material: {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  _pouch: {fileID: 21300000, guid: 61fa733c15518804e9511de64461f1cc, type: 3}
 --- !u!114 &2367035575183949019
 MonoBehaviour:
   m_ObjectHideFlags: 0

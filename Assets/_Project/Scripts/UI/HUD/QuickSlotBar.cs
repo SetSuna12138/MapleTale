@@ -9,9 +9,7 @@ namespace Game.UI
 {
     public sealed class QuickSlotBar : MonoBehaviour
     {
-        [SerializeField] private Sprite _healthPotion;
-        [SerializeField] private Sprite _manaPotion;
-        private readonly Image[] _icons = new Image[QuickSlots.Size];
+        private readonly ItemIconView[] _icons = new ItemIconView[QuickSlots.Size];
         private static readonly Key[] Keys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5,
             Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
         private readonly Text[] _labels = new Text[QuickSlots.Size];
@@ -32,10 +30,17 @@ namespace Game.UI
             {
                 int slot = i;
                 var root = transform.Find($"Slot {i + 1}");
-                WindowButton.Bind(root, () => Activate(slot)).navigation = new Navigation { mode = Navigation.Mode.None };
+                WindowButton.Bind(root, () => Activate(slot), UISound.Silent).navigation = new Navigation { mode = Navigation.Mode.None };
                 var icon = root.Find("Item Slot").GetComponent<Image>();
-                _icons[i] = icon;
-                icon.enabled = false;
+                var fallback = Instantiate(root.Find("Index").GetComponent<Text>(), root, false);
+                fallback.name = "ItemName";
+                fallback.rectTransform.anchoredPosition = new Vector2(8, -9);
+                fallback.rectTransform.sizeDelta = new Vector2(68, 40);
+                fallback.resizeTextForBestFit = true;
+                fallback.resizeTextMinSize = 11;
+                fallback.resizeTextMaxSize = 17;
+                fallback.raycastTarget = false;
+                _icons[i] = new ItemIconView(icon, fallback);
                 var label = Instantiate(root.Find("Index").GetComponent<Text>(), root, false);
                 label.name = "Quantity";
                 label.rectTransform.anchorMin = label.rectTransform.anchorMax = label.rectTransform.pivot = Vector2.one * 0.5f;
@@ -74,6 +79,11 @@ namespace Game.UI
             if (_bag == null) return;
             _bag.Model.OnChanged -= Refresh;
             _bag.Completed -= Report;
+            for (int i = 0; i < _icons.Length; i++)
+            {
+                _icons[i].Release();
+                _shown[i] = -1;
+            }
             _notice.text = "";
         }
 
@@ -102,9 +112,10 @@ namespace Game.UI
                 panel.TryGetComponent<BackpackView>(out var view))
             {
                 int id = view.SelectedConsumable;
-                if (id == 0) { Notify("请先在背包中选择消耗品"); return; }
+                if (id == 0) { UISounds.Queue(UISound.Error); Notify("请先在背包中选择消耗品"); return; }
                 if (_slots.Toggle(index, id))
                 {
+                    UISounds.Queue(UISound.ItemMove);
                     Refresh();
                     view.ShowBinding(_slots[index] == 0 ? "已解除绑定" : $"快捷键 {index + 1}");
                 }
@@ -114,10 +125,11 @@ namespace Game.UI
             int source = _slots.FindStack(index);
             if (source < 0)
             {
+                UISounds.Queue(UISound.Error);
                 Notify(_slots[index] == 0 ? "在背包中选中消耗品，按数字键绑定" : "该物品已用完");
                 return;
             }
-            _bag.Request(BagAction.Use, source, _slots[index]);
+            UISounds.Request(_bag, BagAction.Use, source, _slots[index]);
         }
 
         private void Report(BagResult result)
@@ -148,18 +160,10 @@ namespace Game.UI
 
         private void ShowItem(int index, string key, string itemName, long count)
         {
-            var icon = _icons[index];
             var label = _labels[index];
-            icon.sprite = key switch
-            {
-                "Item_HP_001" => _healthPotion,
-                "Item_MP_001" => _manaPotion,
-                _ => null
-            };
-            icon.enabled = icon.sprite != null;
-            icon.color = label.color = count == 0 ? Color.gray : Color.white;
-            label.alignment = icon.enabled ? TextAnchor.LowerRight : TextAnchor.MiddleCenter;
-            label.text = itemName == null ? "" : icon.enabled ? count.ToString() : $"{itemName}\n×{count}";
+            label.color = count == 0 ? Color.gray : Color.white;
+            label.text = itemName == null ? "" : count.ToString();
+            _icons[index].Bind(key, itemName, label.color);
         }
     }
 }

@@ -1,6 +1,7 @@
 using Fusion;
 using Game.Gameplay.Combat;
 using UnityEngine;
+using Cue = Game.Gameplay.Combat.CombatAudio.Cue;
 
 namespace Game.Gameplay.Player
 {
@@ -11,9 +12,17 @@ namespace Game.Gameplay.Player
         private Animator _playingEffect;
         private PlayerCombatAction _presentedImpactAction;
         private int _presentedImpactTick;
+        private CombatAudio _combatAudio;
+        private int _heardStart, _heardImpact, _heardHurt;
+        private bool _sequenceMuted;
 
         private void InitializeEffects()
         {
+            Game.Core.Services.TryGet<CombatAudio>(out _combatAudio);
+            _heardStart = ActionStartTick;
+            _heardImpact = SkillImpactTick;
+            _heardHurt = _health.HurtTick;
+            _sequenceMuted = false;
             _pooledSkillEffect = CreateEffect(_skillEffect);
             _pooledSlamEffect = CreateEffect(_slamEffect);
             _playingEffect = null;
@@ -36,6 +45,53 @@ namespace Game.Gameplay.Player
         {
             ApplySkillCue();
             RenderSkillImpact();
+            RenderCombatAudio();
+        }
+
+        private void RenderCombatAudio()
+        {
+            if (_combatAudio == null) return;
+            if (_health.IsSequenceActive)
+            {
+                if (!_sequenceMuted && HasInputAuthority) _combatAudio.StopAll();
+                _sequenceMuted = true;
+                _heardStart = ActionStartTick;
+                _heardImpact = SkillImpactTick;
+                _heardHurt = _health.HurtTick;
+                return;
+            }
+            _sequenceMuted = false;
+            bool local = HasInputAuthority;
+            if (CurrentAction != PlayerCombatAction.None && ActionStartTick > _heardStart)
+            {
+                float age = RenderTickOffset(ActionStartTick);
+                if (age >= 0)
+                {
+                    _heardStart = ActionStartTick;
+                    if (age < 12 && CurrentAction == PlayerCombatAction.BasicAttack)
+                        _combatAudio.Play(Cue.Swing, transform.position, local);
+                    else if (age < 12 && CurrentAction == PlayerCombatAction.Slam && !SlamHasLanded)
+                        _combatAudio.Play(Cue.SlamWindup, transform.position, local);
+                    else if (age < 12 && CurrentAction == PlayerCombatAction.Skill && !HasSlam)
+                        _combatAudio.Play(Cue.Spin, transform.position, local);
+                }
+            }
+            if (SkillImpactAction != PlayerCombatAction.None && SkillImpactTick > _heardImpact)
+            {
+                float age = RenderTickOffset(SkillImpactTick);
+                if (age >= 0)
+                {
+                    _heardImpact = SkillImpactTick;
+                    if (age < 18)
+                        _combatAudio.Play(SkillImpactAction == PlayerCombatAction.Slam ? Cue.SlamImpact : Cue.Spin,
+                            SkillImpactPosition, local);
+                }
+            }
+            if (_health.HurtTick <= _heardHurt) return;
+            _heardHurt = _health.HurtTick;
+            if ((uint)(Runner.Tick.Raw - _heardHurt) >= 18) return;
+            _combatAudio.Play(_health.HurtCritical ? Cue.Critical : Cue.Hit, transform.position, local);
+            _combatAudio.Play(_health.IsDowned ? Cue.PlayerDown : Cue.PlayerHurt, transform.position, local);
         }
 
         public override void Despawned(NetworkRunner runner, bool hasState)

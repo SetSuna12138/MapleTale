@@ -23,6 +23,8 @@ namespace Game.UI
         [SerializeField] private RectTransform[] _shortcutTargets;
 
         private bool _busy;
+        private bool _connected;
+        private SessionLoadingView _loading;
 
         private void OnEnable() => PlayerInputReader.RegisterMouseAttackFilter(ConsumesMousePress);
         private void OnDisable() => PlayerInputReader.UnregisterMouseAttackFilter(ConsumesMousePress);
@@ -41,7 +43,12 @@ namespace Game.UI
             return false;
         }
 
-        private void Start() => ShowTitle();
+        private void Start()
+        {
+            foreach (var button in GetComponentsInChildren<Button>(true))
+                ButtonSound.Attach(button, button == _back ? UISound.Cancel : UISound.Click);
+            ShowTitle();
+        }
 
         public void ShowTitle()
         {
@@ -71,6 +78,16 @@ namespace Game.UI
         public void SetBusy(bool busy)
         {
             _busy = busy;
+            if (!_connected)
+            {
+                if (busy)
+                {
+                    if (!_loading)
+                        _loading = SessionLoadingView.Create(transform, _backdrop, _sessionPanel, _roomStatus.font, _leave);
+                    _loading.Show();
+                }
+                else if (_loading) _loading.Hide();
+            }
             _create.interactable = !busy;
             _join.interactable = !busy;
             _back.interactable = !busy;
@@ -83,9 +100,16 @@ namespace Game.UI
 
         public void SetConnected(bool connected)
         {
-            _backdrop.SetActive(!connected);
+            _connected = connected;
             _roomPanel.SetActive(!connected);
-            _sessionPanel.SetActive(connected);
+            if (connected && _loading && _loading.gameObject.activeSelf)
+                _loading.WaitForPlayer();
+            else
+            {
+                _sessionPanel.SetActive(connected);
+                if (_loading) _loading.Hide();
+                _backdrop.SetActive(!connected);
+            }
             Select(connected ? null : _create.gameObject);
         }
 

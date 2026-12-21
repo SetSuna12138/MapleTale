@@ -1,6 +1,7 @@
 using Game.Core;
 using Game.Core.Config;
 using Game.Gameplay.Inventory;
+using Game.Gameplay.Loot;
 using Game.Gameplay.Attributes;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -16,6 +17,8 @@ namespace Game.UI
         private CharacterStats _stats;
         private ItemSlotView[] _slots;
         private ItemIconView _detailIcon;
+        private ItemIconView _coin;
+        private Text _gold;
         private int[] _indices;
         private readonly Text[] _tabs = new Text[5];
         private readonly int[] _types = { 0, 1, 2, 3, 4 };
@@ -53,7 +56,7 @@ namespace Game.UI
                 _tabFrames[i] = tab.GetComponent<Image>();
                 _tabs[i] = tab.Find("Label").GetComponent<Text>();
                 RedDotGraphic.Attach(tab, Services.Get<IRedDotService>().Register(RedDotKeys.Category(_types[i])));
-                WindowButton.Bind(tab, () => ChangeCategory(index));
+                WindowButton.Bind(tab, () => ChangeCategory(index), UISound.Tab);
             }
 
             _activeTab = _tabFrames[0].sprite;
@@ -91,21 +94,36 @@ namespace Game.UI
             image.rectTransform.anchoredPosition = new Vector2(10, -10);
             image.rectTransform.sizeDelta = new Vector2(108, 108);
             _detailIcon = new ItemIconView(image, _initial);
-            _use = WindowButton.Bind(detail.Find("ActionButtons/UseButton"), Use);
+            _use = WindowButton.Bind(detail.Find("ActionButtons/UseButton"), Use, UISound.Silent);
             _useLabel = _use.transform.Find("Label").GetComponent<Text>();
-            _discard = WindowButton.Bind(detail.Find("ActionButtons/DiscardButton"), Discard);
+            _discard = WindowButton.Bind(detail.Find("ActionButtons/DiscardButton"), Discard, UISound.Silent);
             _discardText = _discard.transform.Find("Label").GetComponent<Text>();
             var footer = transform.Find("Footer");
-            footer.Find("CurrencyBar").gameObject.SetActive(false);
+            _gold = footer.Find("CurrencyBar").GetComponent<Text>();
+            _gold.rectTransform.anchoredPosition = new Vector2(727, -6);
+            _gold.rectTransform.sizeDelta = new Vector2(124, 48);
+            _gold.resizeTextForBestFit = true;
+            _gold.resizeTextMinSize = 14;
+            _gold.resizeTextMaxSize = 20;
+            var coin = new GameObject("Maple Coin", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            var rect = coin.rectTransform;
+            rect.SetParent(footer, false);
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.up;
+            rect.anchoredPosition = new Vector2(690, -15);
+            rect.sizeDelta = new Vector2(30, 30);
+            _coin = new ItemIconView(coin);
             _capacity = footer.Find("Capacity").GetComponent<Text>();
+            _capacity.rectTransform.anchoredPosition = new Vector2(856, -6);
+            _capacity.rectTransform.sizeDelta = new Vector2(124, 48);
             _capacity.resizeTextForBestFit = true;
             _capacity.resizeTextMinSize = 14;
             _capacity.resizeTextMaxSize = 20;
-            WindowButton.Bind(footer.Find("SortButton"), () => _inventory.Request(BagAction.Sort));
+            WindowButton.Bind(footer.Find("SortButton"), () => UISounds.Request(_inventory, BagAction.Sort), UISound.Silent);
         }
 
         private void OnEnable()
         {
+            _coin.Bind(DropRules.GoldIcon, null, Color.white);
             _inventory.Model.OnChanged += ResetSelection;
             _inventory.Completed += Report;
             _stats.OnChanged += RefreshRequirement;
@@ -118,6 +136,7 @@ namespace Game.UI
             _inventory.Completed -= Report;
             _stats.OnChanged -= RefreshRequirement;
             _detailIcon.Release();
+            _coin.Release();
             foreach (var slot in _slots) slot.ReleaseIcon();
             _dragging = false;
         }
@@ -140,6 +159,7 @@ namespace Game.UI
             if (target < 0 || target >= _pages)
                 return;
             _page = target;
+            UISounds.Queue(UISound.Tab);
             ResetSelection();
         }
 
@@ -177,7 +197,8 @@ namespace Game.UI
             _indicator.text = $"{_page + 1} / {_pages}";
             _previous.interactable = _page > 0;
             _next.interactable = _page + 1 < _pages;
-            _capacity.text = $"金币 {model.Gold}    容量 {model.Used}/{model.Capacity}";
+            _gold.text = model.Gold.ToString();
+            _capacity.text = $"容量 {model.Used}/{model.Capacity}";
             _discardText.text = "丢弃 1 个";
             _discard.interactable = index >= 0;
             _use.interactable = false;
@@ -245,7 +266,7 @@ namespace Game.UI
 
         private void Use()
         {
-            if (_selected >= 0) _inventory.Request(BagAction.Use, _selected, _itemId, _instanceId);
+            if (_selected >= 0) UISounds.Request(_inventory, BagAction.Use, _selected, _itemId, _instanceId);
         }
 
         private void Report(BagResult result)
@@ -269,10 +290,11 @@ namespace Game.UI
             if (!_confirm)
             {
                 _confirm = true;
+                UISounds.Queue(UISound.Click);
                 _discardText.text = "确认丢弃 1 个";
                 return;
             }
-            _inventory.Request(BagAction.Discard, _selected, _itemId, _instanceId);
+            UISounds.Request(_inventory, BagAction.Discard, _selected, _itemId, _instanceId);
         }
 
         public void OnBeginDrag(PointerEventData data)

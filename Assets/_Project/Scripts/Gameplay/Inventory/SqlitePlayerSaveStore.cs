@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using static Game.Gameplay.Inventory.SqliteConnection;
 
 namespace Game.Gameplay.Inventory
@@ -42,28 +43,42 @@ namespace Game.Gameplay.Inventory
             {
                 long version = -1;
                 db.Query("PRAGMA user_version", r => version = Number(r, 0));
-                if (version == 2) return db;
-                if (version == 1)
-                {
-                    LocalAccountService.Migrate(db);
-                    return db;
-                }
-                if (version != 0) throw new NotSupportedException("Unsupported save database version.");
-                db.Execute("BEGIN IMMEDIATE");
-                db.Execute("CREATE TABLE Player(id TEXT PRIMARY KEY, level INTEGER NOT NULL CHECK(level>0), xp INTEGER NOT NULL CHECK(xp>=0), capacity INTEGER NOT NULL, saved INTEGER NOT NULL) STRICT");
-                const string owner = "player TEXT PRIMARY KEY REFERENCES Player(id) ON DELETE CASCADE";
-                db.Execute($"CREATE TABLE PlayerCurrency({owner}, gold INTEGER NOT NULL CHECK(gold>=0)) STRICT");
-                db.Execute($"CREATE TABLE Recovery({owner}, snapshot TEXT NOT NULL) STRICT");
-                const string child = "player TEXT NOT NULL REFERENCES Player(id) ON DELETE CASCADE";
-                db.Execute($"CREATE TABLE PlayerInventory({child}, slot INTEGER, item INTEGER, count INTEGER CHECK(count>0), instance INTEGER, PRIMARY KEY(player,slot)) STRICT");
-                db.Execute($"CREATE TABLE PlayerEquipment({child}, slot INTEGER, item INTEGER, instance INTEGER CHECK(instance>0), PRIMARY KEY(player,slot)) STRICT");
-                db.Execute($"CREATE TABLE PlayerQuest({child}, quest INTEGER, stage INTEGER CHECK(stage BETWEEN 0 AND 3), progress INTEGER CHECK(progress>=0), PRIMARY KEY(player,quest)) STRICT");
-                db.Execute("PRAGMA user_version=1");
-                db.Execute("COMMIT");
-                LocalAccountService.Migrate(db);
+                if (version < 0 || version > 3) throw new NotSupportedException("Unsupported save database version.");
+                if (version == 0) CreateDatabase(db);
+                if (version < 2) LocalAccountService.Migrate(db);
+                if (version < 3) MigrateAchievements(db);
                 return db;
             }
             catch { db.Dispose(); throw; }
+        }
+
+        private static void CreateDatabase(SqliteConnection db)
+        {
+            db.Execute("BEGIN IMMEDIATE");
+            db.Execute("CREATE TABLE Player(id TEXT PRIMARY KEY, level INTEGER NOT NULL CHECK(level>0), xp INTEGER NOT NULL CHECK(xp>=0), capacity INTEGER NOT NULL, saved INTEGER NOT NULL) STRICT");
+            const string owner = "player TEXT PRIMARY KEY REFERENCES Player(id) ON DELETE CASCADE";
+            db.Execute($"CREATE TABLE PlayerCurrency({owner}, gold INTEGER NOT NULL CHECK(gold>=0)) STRICT");
+            db.Execute($"CREATE TABLE Recovery({owner}, snapshot TEXT NOT NULL) STRICT");
+            const string child = "player TEXT NOT NULL REFERENCES Player(id) ON DELETE CASCADE";
+            db.Execute($"CREATE TABLE PlayerInventory({child}, slot INTEGER, item INTEGER, count INTEGER CHECK(count>0), instance INTEGER, PRIMARY KEY(player,slot)) STRICT");
+            db.Execute($"CREATE TABLE PlayerEquipment({child}, slot INTEGER, item INTEGER, instance INTEGER CHECK(instance>0), PRIMARY KEY(player,slot)) STRICT");
+            db.Execute($"CREATE TABLE PlayerQuest({child}, quest INTEGER, stage INTEGER CHECK(stage BETWEEN 0 AND 3), progress INTEGER CHECK(progress>=0), PRIMARY KEY(player,quest)) STRICT");
+            db.Execute("PRAGMA user_version=1");
+            db.Execute("COMMIT");
+        }
+
+        private static void MigrateAchievements(SqliteConnection db)
+        {
+            db.Execute("BEGIN IMMEDIATE");
+            db.Execute(@"CREATE TABLE PlayerAchievement(
+                player TEXT PRIMARY KEY REFERENCES Player(id) ON DELETE CASCADE,
+                unlocked INTEGER NOT NULL CHECK(unlocked BETWEEN 0 AND 1073741823),
+                claimed INTEGER NOT NULL CHECK((claimed & ~unlocked)=0),
+                stats TEXT NOT NULL) STRICT");
+            db.Execute("INSERT INTO PlayerAchievement SELECT id,0,0,'[]' FROM Player");
+            db.Execute("ALTER TABLE Recovery ADD COLUMN version INTEGER NOT NULL DEFAULT 1");
+            db.Execute("PRAGMA user_version=3");
+            db.Execute("COMMIT");
         }
 
         public List<string> Players()
@@ -107,6 +122,14 @@ namespace Game.Gameplay.Inventory
                 data.Objectives[i] = checked((int)Number(r, 2));
             }, _id);
             if (data.Gold < 0) throw new InvalidDataException("Missing wallet.");
+            data.AchievementStats = null;
+            db.Query("SELECT unlocked,claimed,stats FROM PlayerAchievement WHERE player=?", r =>
+            {
+                data.AchievementUnlocked = checked((int)Number(r, 0));
+                data.AchievementClaimed = checked((int)Number(r, 1));
+                data.AchievementStats = JsonConvert.DeserializeObject<int[]>(Text(r, 2));
+            }, _id);
+            if (!data.ValidAchievements()) throw new InvalidDataException("Invalid achievement snapshot.");
             return data;
         }
 
@@ -117,7 +140,7 @@ namespace Game.Gameplay.Inventory
             db.Execute("BEGIN");
             PlayerData data;
             try { data = Read(db); }
-            catch (Exception e) when (e is InvalidDataException || e is OverflowException)
+            catch (Exception e) when (e is InvalidDataException || e is OverflowException || e is JsonException)
             {
                 return Recover(db, validate);
             }
@@ -135,9 +158,15 @@ namespace Game.Gameplay.Inventory
         private PlayerData Recover(SqliteConnection db, Func<PlayerData, bool> validate)
         {
             PlayerData previous = null;
-            db.Query("SELECT snapshot FROM Recovery WHERE player=?", r =>
-                previous = JsonConvert.DeserializeObject<PlayerData>(Text(r, 0)), _id);
-            if (previous?.PlayerId != _id || !validate(previous))
+            db.Query("SELECT snapshot,version FROM Recovery WHERE player=?", r =>
+            {
+                var json = JObject.Parse(Text(r, 0));
+                long version = Number(r, 1);
+                if (version == 1) PlayerSaveStore.MigrateV1(json);
+                else if (version != PlayerSaveStore.Version) throw new InvalidDataException("Invalid recovery version.");
+                previous = json.ToObject<PlayerData>();
+            }, _id);
+            if (previous?.PlayerId != _id || !previous.ValidAchievements() || !validate(previous))
                 throw new InvalidDataException("No valid SQLite player snapshot.");
             Recovered = true;
             return previous;
@@ -147,7 +176,7 @@ namespace Game.Gameplay.Inventory
         {
             if (data.PlayerId != _id || data.Objectives?.Length != 32 ||
                 data.Equipment?.Length != InventoryService.SlotCount || data.Slots == null ||
-                data.Slots.Length < 1 || data.Slots.Length > 210)
+                data.Slots.Length < 1 || data.Slots.Length > 210 || !data.ValidAchievements())
                 throw new InvalidDataException("Invalid player snapshot.");
             using var db = Open();
             // Closing the connection rolls back any uncommitted changes.
@@ -156,8 +185,11 @@ namespace Game.Gameplay.Inventory
             db.Execute("INSERT INTO Player VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET level=excluded.level,xp=excluded.xp,capacity=excluded.capacity,saved=excluded.saved",
                 _id, data.Level, data.Experience, data.Slots.Length, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
             if (previous != null)
-                db.Execute("INSERT OR REPLACE INTO Recovery VALUES(?,?)", _id, JsonConvert.SerializeObject(previous));
+                db.Execute("INSERT OR REPLACE INTO Recovery VALUES(?,?,?)", _id, JsonConvert.SerializeObject(previous),
+                    PlayerSaveStore.Version);
             db.Execute("INSERT OR REPLACE INTO PlayerCurrency VALUES(?,?)", _id, data.Gold);
+            db.Execute("INSERT OR REPLACE INTO PlayerAchievement VALUES(?,?,?,?)", _id, data.AchievementUnlocked,
+                data.AchievementClaimed, JsonConvert.SerializeObject(data.AchievementStats));
             db.Execute("DELETE FROM PlayerInventory WHERE player=?", _id);
             db.Execute("DELETE FROM PlayerEquipment WHERE player=?", _id);
             db.Execute("DELETE FROM PlayerQuest WHERE player=?", _id);

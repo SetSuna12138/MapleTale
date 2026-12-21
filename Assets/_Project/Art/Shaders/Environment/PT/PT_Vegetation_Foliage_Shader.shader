@@ -355,6 +355,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -411,7 +412,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 
 				float simplePerlin2D308 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D308 = simplePerlin2D308*0.5 + 0.5;
-				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				#ifdef _WINDMASKONOFF_ON
 				float staticSwitch780 = ( ( 1.0 - input.texcoord.y ) * 5.0 );
 				#else
@@ -1038,6 +1039,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -1092,7 +1094,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 
 				float simplePerlin2D308 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D308 = simplePerlin2D308*0.5 + 0.5;
-				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				#ifdef _WINDMASKONOFF_ON
 				float staticSwitch780 = ( ( 1.0 - input.ase_texcoord.y ) * 5.0 );
 				#else
@@ -1409,6 +1411,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -1460,7 +1463,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 
 				float simplePerlin2D308 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D308 = simplePerlin2D308*0.5 + 0.5;
-				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				#ifdef _WINDMASKONOFF_ON
 				float staticSwitch780 = ( ( 1.0 - input.ase_texcoord.y ) * 5.0 );
 				#else
@@ -1756,6 +1759,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -1812,7 +1816,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 
 				float simplePerlin2D308 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D308 = simplePerlin2D308*0.5 + 0.5;
-				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				#ifdef _WINDMASKONOFF_ON
 				float staticSwitch780 = ( ( 1.0 - input.texcoord0.y ) * 5.0 );
 				#else
@@ -2150,6 +2154,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -2206,7 +2211,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 
 				float simplePerlin2D308 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D308 = simplePerlin2D308*0.5 + 0.5;
-				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				#ifdef _WINDMASKONOFF_ON
 				float staticSwitch780 = ( ( 1.0 - input.ase_texcoord.y ) * 5.0 );
 				#else
@@ -2530,6 +2535,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -2581,7 +2587,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 
 				float simplePerlin2D308 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D308 = simplePerlin2D308*0.5 + 0.5;
-				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				#ifdef _WINDMASKONOFF_ON
 				float staticSwitch780 = ( ( 1.0 - input.ase_texcoord.y ) * 5.0 );
 				#else
@@ -2903,6 +2909,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -2962,7 +2969,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 
 				float simplePerlin2D308 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D308 = simplePerlin2D308*0.5 + 0.5;
-				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				#ifdef _WINDMASKONOFF_ON
 				float staticSwitch780 = ( ( 1.0 - input.ase_texcoord.y ) * 5.0 );
 				#else
@@ -3221,6 +3228,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -3280,7 +3288,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 
 				float simplePerlin2D308 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D308 = simplePerlin2D308*0.5 + 0.5;
-				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult316 = (float4(( ( ( ( simplePerlin2D308 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				#ifdef _WINDMASKONOFF_ON
 				float staticSwitch780 = ( ( 1.0 - input.ase_texcoord.y ) * 5.0 );
 				#else
@@ -3546,6 +3554,7 @@ Shader "Polytope Studio/PT_Vegetation_Foliage_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;

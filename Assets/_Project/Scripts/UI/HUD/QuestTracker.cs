@@ -50,6 +50,7 @@ namespace Game.UI
             header.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 68);
             header.raycastTarget = true;
             var titleButton = header.gameObject.AddComponent<Button>();
+            ButtonSound.Attach(titleButton);
             titleButton.targetGraphic = header;
             titleButton.onClick.AddListener(ShowDetails);
             _navigationLabel.name = "Navigation status";

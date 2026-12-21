@@ -1,6 +1,7 @@
 using Fusion;
 using Game.Gameplay.Attributes;
 using Game.Gameplay.Combat;
+using Game.Network;
 
 namespace Game.Gameplay.Player
 {
@@ -25,7 +26,11 @@ namespace Game.Gameplay.Player
 
         public PlayerLifeState Life => PlayerStateMachine.LifeFromHp(Hp);
         public bool IsDowned => Life == PlayerLifeState.Downed;
-        public bool CanAct => PlayerStateMachine.CanAct(Life, RoundEnded);
+        // 从当前房间快照读取，预测重演、晚加入和主机 RPC 校验共用同一权限。
+        internal bool IsSequenceActive => Runner && Runner.SceneManager is CellSceneManager scenes &&
+            scenes.State != null && scenes.State.IsSequenceActive;
+        internal bool ActionsBlocked => RoundEnded || IsSequenceActive;
+        public bool CanAct => PlayerStateMachine.CanAct(Life, ActionsBlocked);
         internal int EntryTick { get; private set; }
         internal NetworkPlayerCombat Combat => _combat;
 
@@ -149,13 +154,23 @@ namespace Game.Gameplay.Player
             if (HasStateAuthority && rank.TrySpend(Mp, out int remaining)) Mp = remaining;
         }
 
-        internal void TakeEnemyHit(NetworkMonster attacker, int skillId, int damage)
+        [Networked] internal int HurtTick { get; private set; }
+        [Networked] internal NetworkBool HurtCritical { get; private set; }
+
+        private void MarkHurt(bool critical)
+        {
+            HurtCritical = critical || (HurtTick == Runner.Tick.Raw && HurtCritical);
+            HurtTick = Runner.Tick.Raw;
+        }
+
+        internal void TakeEnemyHit(NetworkMonster attacker, int skillId, int damage, bool critical = false)
         {
             if (!HasStateAuthority || !CanAct || _combat.IsInvulnerable || attacker == null ||
                 attacker.Runner != Runner || !CombatHit.TryApply(Hp, damage, out int remaining))
                 return;
 
             Hp = remaining;
+            MarkHurt(critical);
             if (IsDowned) Down(attacker);
             else ApplySkillEffects(skillId, attacker);
         }
@@ -182,7 +197,7 @@ namespace Game.Gameplay.Player
 
         internal void Revive()
         {
-            if (HasStateAuthority && IsDowned && !RoundEnded)
+            if (HasStateAuthority && IsDowned && !ActionsBlocked)
                 Hp = Stats.ReviveHp;
         }
 

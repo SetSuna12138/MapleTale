@@ -11,9 +11,8 @@ namespace Game.UI
     {
         private const string Remember = "MapleTale.RememberedAccount";
         private static readonly Color Gold = new Color32(245, 206, 134, 255);
-        private static readonly Color Ink = new Color32(22, 29, 30, 247);
-        private static readonly Color Primary = new Color32(42, 92, 74, 255);
-        private static readonly Color Secondary = new Color32(72, 60, 52, 255);
+        private static readonly Color Ink = new Color32(57, 32, 14, 255);
+        private HudWindowSkin _skin;
         private EntryMenuView _menu;
         private IAccountService _accounts;
         private GameObject _title, _rooms, _root;
@@ -40,6 +39,8 @@ namespace Game.UI
             _accounts = Services.Get<IAccountService>();
             _title = transform.Find("Title Panel").gameObject;
             _rooms = transform.Find("Rooms Panel").gameObject;
+            _skin = GetComponentInChildren<HudWindowSkin>(true);
+            StyleRooms();
             _font = _rooms.GetComponentInChildren<Text>(true).font;
             _remember = PlayerPrefs.HasKey(Remember);
             foreach (var button in _title.GetComponentsInChildren<Button>(true))
@@ -58,6 +59,33 @@ namespace Game.UI
                 {
                     if (_title.activeSelf && _accounts.Username != null) Open();
                 });
+        }
+
+        private void StyleRooms()
+        {
+            var card = _rooms.transform.Find("Room Card");
+            _skin.Frame(card.GetComponent<Image>());
+            var rule = card.Find("Gold Rule").GetComponent<Image>();
+            _skin.Divider(rule);
+            rule.rectTransform.anchorMin = rule.rectTransform.anchorMax = new Vector2(.5f, 1);
+            rule.rectTransform.pivot = new Vector2(.5f, .5f);
+            rule.rectTransform.anchoredPosition = new Vector2(0, -116);
+            rule.rectTransform.sizeDelta = new Vector2(448, 4);
+            var field = card.Find("Join Code Field");
+            _skin.Row(field.GetComponent<Image>());
+            _skin.Panel(field.Find("InputField (TMP)").GetComponent<Image>());
+            foreach (var button in card.GetComponentsInChildren<Button>(true))
+            {
+                var face = button.transform.Find("Button Face").GetComponent<Image>();
+                button.GetComponent<Image>().enabled = false;
+                face.enabled = true;
+                face.raycastTarget = true;
+                button.targetGraphic = face;
+                bool primary = button.name == "Create Room";
+                if (primary) _skin.Active(face);
+                else _skin.Button(face);
+                button.transform.Find("Label").GetComponent<Graphic>().color = primary ? Ink : Gold;
+            }
         }
 
         private void Open()
@@ -101,7 +129,8 @@ namespace Game.UI
                 Destroy(_card.gameObject);
             }
             _card = Box(_root.transform, "Panel", 0, 0, 640, 640);
-            _card.gameObject.AddComponent<Image>().color = Ink;
+            _skin.Frame(_card.gameObject.AddComponent<Image>());
+            _skin.Divider(Box(_card, "Divider", 0, 230, 540, 4).gameObject.AddComponent<Image>());
             Label(heading, 0, 260, 540, 38, Gold);
             Label(sub, 0, 206, 610, 19, Color.white);
             _message = Label("", 0, -267, 610, 18, Gold);
@@ -230,6 +259,7 @@ namespace Game.UI
 
         private void Error(Exception e)
         {
+            UISounds.Queue(UISound.Error);
             if (!_message || !_message.gameObject.activeInHierarchy) Login(false, "");
             _message.text = e is ArgumentException ? e.Message : "账号数据库读取失败，请检查控制台。";
             if (!(e is ArgumentException)) Game.Foundation.Log.Error("[Account] " + e.Message);
@@ -249,6 +279,7 @@ namespace Game.UI
             var label = Box(_card, "Label", x, y, width, 54).gameObject.AddComponent<Text>();
             label.font = _font;
             label.fontSize = size;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
             label.color = color;
             label.alignment = TextAnchor.MiddleCenter;
             label.raycastTarget = false;
@@ -261,11 +292,13 @@ namespace Game.UI
         {
             var rt = Box(_card, text, x, y, width, 54);
             var image = rt.gameObject.AddComponent<Image>();
-            image.color = primary ? Primary : Secondary;
+            if (primary) _skin.Active(image);
+            else _skin.Button(image);
             var button = rt.gameObject.AddComponent<Button>();
+            ButtonSound.Attach(button, primary ? UISound.Confirm : UISound.Click);
             button.targetGraphic = image;
             button.onClick.AddListener(() => Try(action));
-            var label = Label(text, 0, 0, width - 8, 22, primary ? Color.white : Gold);
+            var label = Label(text, 0, 0, width - 8, 22, primary ? Ink : Gold);
             label.transform.SetParent(rt, false);
             return label;
         }
@@ -276,7 +309,7 @@ namespace Game.UI
             var rt = Box(_card, caption, 68, y, 374, 54);
             rt.gameObject.SetActive(false);
             var image = rt.gameObject.AddComponent<Image>();
-            image.color = new Color32(55, 65, 61, 255);
+            _skin.Row(image);
             var area = Box(rt, "Viewport", 0, 0, 344, 48);
             area.gameObject.AddComponent<RectMask2D>();
             var label = Box(area, "Value", 0, 0, 344, 48).gameObject.AddComponent<TextMeshProUGUI>();

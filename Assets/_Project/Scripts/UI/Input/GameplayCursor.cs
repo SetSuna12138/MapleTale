@@ -43,7 +43,7 @@ namespace Game.UI
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused && _input?.Cursor == CursorPolicy.Locked)
+            if (!focused && _input?.Cursor == CursorPolicy.Locked && _input.IsAllowed(InputCapability.ToggleCursor))
                 Release();
         }
 

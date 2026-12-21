@@ -15,7 +15,7 @@ namespace Game.UI
         {
             _window.gameObject.SetActive(false);
             _window.gameObject.AddComponent<UIPanel>().ConfigureInventory();
-            _window.gameObject.AddComponent<SettingsView>().Build(_code, _leave);
+            _window.gameObject.AddComponent<SettingsView>().Build(_code, _leave, GetComponent<HudWindowSkin>());
             WindowButton.Bind(_entry.transform, Toggle);
         }
 

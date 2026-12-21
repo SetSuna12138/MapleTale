@@ -43,7 +43,10 @@ namespace Game.Gameplay.Combat
         private void DealDamage(NetworkPlayerHealth closest)
         {
             double power = DamageRules.BeforeDefense(_attack, _enemy.BaseAttack, _enemy.Strength, _enemy.Intelligence);
-            closest.TakeEnemyHit(this, _attack.Id, CombatHit.Damage(this, closest, power, _attack.DefenseK, Random.Range(0, 100)));
+            StrikeTick = Runner.Tick.Raw;
+            int roll = Random.Range(0, 100);
+            closest.TakeEnemyHit(this, _attack.Id, CombatHit.Damage(this, closest, power, _attack.DefenseK, roll),
+                roll < _enemy.CritPercent);
         }
     }
 }

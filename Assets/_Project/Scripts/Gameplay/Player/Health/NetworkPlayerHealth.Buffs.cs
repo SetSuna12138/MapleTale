@@ -44,7 +44,7 @@ namespace Game.Gameplay.Player
 
         internal void TickEffects()
         {
-            if (!HasStateAuthority || !CanAct) return;
+            if (!HasStateAuthority || IsDowned || RoundEnded) return;
             int now = Runner.Tick.Raw;
             for (int i = 0; i < Effects.Length; i++)
             {
@@ -53,7 +53,13 @@ namespace Game.Gameplay.Player
                 var row = _buffTable.Get(state.Id);
                 if (BuffRules.Due(now, state.EndTick, state.NextPulse, row.IntervalTicks))
                 {
-                    Hp = BuffRules.Pulse(Hp, Stats.MaxHp, row.Amount, (BuffSlot)i);
+                    // 保留原到期时间，跳过演出期间的脉冲，避免恢复时逐 tick 补扣。
+                    if (!IsSequenceActive)
+                    {
+                        int before = Hp;
+                        Hp = BuffRules.Pulse(Hp, Stats.MaxHp, row.Amount, (BuffSlot)i);
+                        if (Hp < before) MarkHurt(false);
+                    }
                     if (Hp == 0)
                     {
                         NetworkMonster attacker = null;

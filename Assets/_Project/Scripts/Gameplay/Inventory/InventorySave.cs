@@ -9,8 +9,8 @@ namespace Game.Gameplay.Inventory
         public void Capture(PlayerData data)
         {
             data.Gold = Model.Gold;
-            data.Slots = new long[Model.Capacity];
-            data.Equipment = new long[SlotCount];
+            if (data.Slots?.Length != Model.Capacity) data.Slots = new long[Model.Capacity];
+            if (data.Equipment?.Length != SlotCount) data.Equipment = new long[SlotCount];
             for (int i = 0; i < Model.Capacity; i++) data.Slots[i] = Model[i].Pack();
             for (int i = 0; i < SlotCount; i++) data.Equipment[i] = _gear[i].Pack();
         }

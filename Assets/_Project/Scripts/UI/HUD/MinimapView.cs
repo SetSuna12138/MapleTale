@@ -16,6 +16,27 @@ namespace Game.UI
         [SerializeField] private Text _message;
         [SerializeField] private Text _coordinates;
         [SerializeField] private Text _location;
+        [SerializeField] private Image _weatherSun;
+        [SerializeField] private RawImage _weatherIcon;
+        [SerializeField] private Text _clock;
+
+        public void SetClock(int minute) => _clock.text = $"{minute / 60:00}:{minute % 60:00}";
+
+        public void SetWeather(string state)
+        {
+            // Normalized square crops in UI_Weather, with the origin at bottom left.
+            var crop = state switch
+            {
+                "阴" => new Rect(.032f, .498f, .448f, .448f),
+                "雨" => new Rect(.553f, .531f, .39f, .39f),
+                "雾" => new Rect(.032f, .014f, .454f, .454f),
+                "月" => new Rect(.532f, .047f, .41f, .41f),
+                _ => default
+            };
+            _weatherSun.enabled = crop.width == 0;
+            _weatherIcon.enabled = crop.width > 0;
+            _weatherIcon.uvRect = crop;
+        }
         [SerializeField, Range(50, 200)] private float _widthMetres = 100;
         private LocalPlayerAnchor _local;
         private AreaMapView _large;

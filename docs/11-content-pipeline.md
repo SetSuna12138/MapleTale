@@ -28,7 +28,7 @@
 
 ## 2. 配置表
 
-道具图标填在 `GameConfig/Datas/Item/Item.xlsx` 的 `icon` 列。图片放入 `Assets/_Project/Art/UI/Items/`，导入为单张 Sprite，在 Default Local Group 注册与项目相对路径一致的 Address，例如 `Assets/_Project/Art/UI/Items/UI_HealthPotion.png`。路径区分大小写，带扩展名。改表后执行 Luban 导出。背包格、详情和快捷栏共用该路径，换绑或关闭时释放各自的加载句柄。
+道具图标填在 `GameConfig/Datas/Item/Item.xlsx` 的 `Icon` 列。图片放入 `Assets/_Project/Art/UI/Items/`，导入为单张 Sprite，在 Default Local Group 注册与项目相对路径一致的 Address，例如 `Assets/_Project/Art/UI/Items/UI_HealthPotion.png`。路径区分大小写，带扩展名。改表后执行 Luban 导出。背包、快捷栏、角色装备位、装备详情、图鉴掉落及商店买卖列表与详情共用该路径，换绑或关闭时释放各自的加载句柄。
 
 Default Local Group 下以 GameConfig 标签加载二进制，地址为 Config/<文件名>.bytes。文件名必须和生成的 Tables 构造函数请求的键一致。加载器复制 TextAsset.bytes 后在 finally 释放批量句柄。ConfigService 解析并验证默认容量和物品引用，成功后才发布整套表。运行时不读取调试 JSON。
 
@@ -187,4 +187,78 @@ Character、Skill、Enemy 三张表使用 GameConfig 标签，结构版本 3。�
 
 ## 运行时导航的碰撞网格
 
+灯藤古树 `ENV_LanternOak.fbx` 的树干 `Collision_Bole` 和平台 `Collision_Decks` 由同一 Prefab 的两个 MeshCollider 引用。分区加载后运行时导航需要读取这两份网格。重新导入时保留该 FBX 的 Read/Write Enabled 和原 GUID。此选项对整个模型生效。
+
 主城 Stone_1、Stone_2、Stone_3 的 MeshCollider 参与运行时 NavMesh 构建。重新导入这三个 FBX 时保留 Read/Write Enabled 和原 GUID。主城森林巡逻员 1008 使用 hub.patrol，巡防卫兵 1010 使用 hub.patrol_guard。
+
+### 成就配置（结构版本 20）
+
+[Achievement.xlsx](../GameConfig/Datas/Character/Achievement.xlsx) 对应 `TbAchievement`。导出后将 `Config/achievementconfig_tbachievement.bytes` 和其他配置一起按 `GameConfig` 标签打包。每项成就的 Id 在 1 至 30 之间，关联已解锁与已领取记录，上线后保留编号，调整顺序改 Sort。首批 12 条分战斗、冒险、成长和交易四类。Icon 留空时使用现有奖杯，奖励图片取道具表。PreviousId 填 0，Hidden 填 false。
+
+| StatType | TargetId | ConditionType |
+|---|---|---|
+| Level、Equip | 0 | Max，分别记录最高角色等级和同时穿戴装备的最高件数 |
+| Kill、Talk、Quest | 0 表示全部，也可指定非训练怪物、NPC 或任务编号 | Count 累计次数，Flag 首次达成，Distinct 对不同目标去重 |
+| Collect | 0 表示全部，也可指定道具编号 | 按成功拾取的非金币道具数量累计，支持 Count、Flag、Distinct |
+| Buy、Sell | 0 表示全部，也可指定道具编号 | 同上，Count 按成功交易次数计算 |
+
+Required 为正整数。Flag 要求 Required 为 1，Distinct 要求 TargetId 为 0。GoldReward 为非负整数。纯金币奖励要求金币大于 0，RewardItemId、RewardCount 均填 0。道具奖励引用可堆叠道具，数量为 1 到该道具的 MaxStack，可附带金币。加载配置时校验条件、编号和奖励。
+
+## 区域天空盒
+
+来源为 Free Game 3D Assets，[CC0 1.0 许可](https://3d.freegameui.net/license)。允许修改、商用和随游戏分发，无署名要求。仅引入 PNG，未导入第三方脚本。以下原图保存在 Assets/_Project/Art/Environment/Textures/FreeGameUI，下载版本以 SHA-256 标识。
+
+| 全景 | 文件 | SHA-256 |
+|---|---|---|
+| [动漫白天积云](https://3d.freegameui.net/skyboxes/anime-day-cumulus) | T_DayCumulus.png | 7B99ECEC35F987F08F65033D07259F0EB736A5D1656CA9895EF70C75857E2C9F |
+| [动漫夜间青绿浓雾](https://3d.freegameui.net/skyboxes/anime-night-fog) | T_NightFog.png | 020B7979E649AE676FEA9167D5957DB185DE199C7DC110FAA35C5F6D88A65129 |
+| [动漫夜间雨云](https://3d.freegameui.net/skyboxes/anime-night-rain) | T_NightRain.png | FB739CCAD926BD39E1D23A4FF4C25AB96E115B18B10E89AF9CBA3FDE412E1062 |
+
+原图 4096 × 2048，Unity 最大边 2048，sRGB、Mipmaps，横向 Repeat，纵向 Clamp，禁用 CPU 读取。MAT_RegionalSky 通过启动场景引用，运行时使用材质实例。MAT_ForestRain 使用 URP 内置无光照透明粒子着色器。
+
+夜间补充同一来源的 [动漫无月星空](https://3d.freegameui.net/skyboxes/anime-night-starry-moonless)，CC0 1.0。文件 T_NightStars.png，SHA-256 为 EA5BA6785902C9C12492006443325927D8029CBF90D84119130A118E1B6FEA90。沿用 2048 导入设置，绑定 MAT_RegionalSky 的 Stars 贴图。日月由着色器根据主光轨迹绘制。
+
+
+### 吊桥古龙
+
+用户提供的源 FBX 和四张原图由 model_fbx/dragon-head 移至 Tools/DragonHead。导出脚本见 Tools/DragonHead/Export.py。Unity 用 Assets/_Project/Art/Characters 下的演出网格、三张贴图和材质，场景序列化引用，无运行时文件读取。来源未附许可，公开分发前须补齐凭证。见[记录](art/bridge-dragon.md)。
+
+
+吊桥第五阶段从 3D Valley 免费库取得四段 CC0 音效，原件位于 Tools/BridgeSources，使用 Tools/BridgeThreatAudio.py 离线混合。三段 WAV 由 BootstrapEntry 直接引用。原始链接、授权及重制方式见[音效记录](art/bridge-audio.md)。
+
+
+BootstrapEntry 的 SessionMenu 直接引用 MAT_ForestWard 和三段 WAV。Tools/BridgeTreeAudio.py 使用 3D Valley 获取的 Wyzowl CC0 录音制作神光、冲击波。Tools/BridgeForestKing.py 处理独立合成的中文干声。母版均留在 Tools/BridgeSources，见[制作记录](art/bridge-audio.md)。
+
+
+第七阶段新增三个预载 WAV，由 BootstrapEntry 的 SessionMenu 引用。Tools/BridgeRetreatAudio.py 加工两份 3D Valley CC0 原声，Tools/BridgeDragonWhisper.py 处理中文合成干声。来源见[退场音效](art/bridge-audio.md)与[古龙低语](art/bridge-dragon-whisper.md)。
+
+
+界面短音效由 Tools/UiAudio.py 从 Tools/UiSources 中的七份 3D Valley CC0 母版加工，路径 Assets/_Project/Audio/SFX/SFX_UI*.wav。保留 .meta 和枚举顺序。每次新增类型需同步两个入口 GameBootstrap 的 _uiSounds 引用，详见[制作单](art/ui-audio.md)。
+
+
+玩家动作 WAV 位于 Assets/_Project/Audio/SFX，使用 Tools/PlayerAudio.py 离线重制。两套启动场景的 GameBootstrap._playerSounds 按 StepGrass、StepDirt、StepStone、StepWood、Jump、LandLight、LandHeavy、Dodge、Gear 顺序引用，每组 01–04。保留同名 GUID，见[母版和许可](art/player-audio.md)。
+
+
+### 战斗音效接入
+
+BootstrapEntry 和 Bootstrap 场景的 GameBootstrap._combatSounds 按 CombatAudio.Cue 顺序直接引用 SFX_Combat 各类 01–03。保留已有 meta，离线制作见 [CombatAudio.py](../Tools/CombatAudio.py) 与[音源记录](art/combat-audio.md)。
+
+
+### 环境音效
+
+BootstrapEntry 的 SessionWeather._ambienceClips 按 Birds、Leaves、Stream、Waterfall、Night、Creak01–03 顺序引用 SFX_Ambience 系列，前五项循环，后三项单次播放。见[制作脚本](../Tools/AmbienceAudio.py)和[来源记录](art/ambience-audio.md)。
+
+
+### 天气音效
+
+BootstrapEntry 的 SessionWeather._weatherClips 按 LightRain、HeavyRain、Grass、Dirt、Stone、Wood、Thunder01–03、Gust01–02 引用 SFX_Weather 系列。前六条循环，后五条单次播放。材质顺序与 PlayerActionBank.GroundMaterial 保持一致。见[制作脚本](../Tools/WeatherAudio.py)及[来源记录](art/weather-audio.md)。
+
+
+### 背景音乐切换
+
+BootstrapEntry 的 SessionWeather._musicClips 按 Hub、Forest、Combat、Boss、Story 引用 Audio/Music 下的 MUS_ 曲目。前四首循环，剧情曲覆盖 40 秒演出。替换时保留 GUID 和数组顺序。来源及许可见[音乐素材记录](art/music.md)。
+
+
+### 地面掉落图标
+
+地面道具从 TbItem.Icon 取 Addressables Sprite 地址，与背包共用。金币和背包余额通过 DropRules.GoldIcon 共用默认本地组的 UI_MapleCoin.png。掉落物加载期间或缺图时回退到预制体引用的 UI_Bundle 钱袋。

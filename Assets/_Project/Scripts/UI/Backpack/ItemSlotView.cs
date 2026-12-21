@@ -36,7 +36,11 @@ namespace Game.UI
             _name.rectTransform.sizeDelta = new Vector2(72, 48);
             _icon = new ItemIconView(root.Find("ItemIcon").GetComponent<Image>(), _name);
             _count.gameObject.AddComponent<Outline>();
-            WindowButton.Bind(root, () => select(_slot));
+            WindowButton.Bind(root, () =>
+            {
+                if (_slot >= 0) UISounds.Queue(UISound.ItemMove);
+                select(_slot);
+            }, UISound.Silent);
         }
 
         public void ReleaseIcon() => _icon.Release();

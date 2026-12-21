@@ -1,6 +1,5 @@
 using Game.Core;
 using Game.Gameplay.Combat;
-using System.Text;
 using System.Collections.Generic;
 using Game.Core.Config;
 using UnityEngine;
@@ -14,7 +13,8 @@ namespace Game.UI
     {
         private static readonly Color32 Gold = new(241, 190, 110, 255);
         private static readonly Color32 Ink = new(49, 37, 30, 255);
-        private static readonly Color32 Dark = new(62, 53, 49, 255);
+        private HudWindowSkin _skin;
+        private readonly List<(Image Image, ItemIconView Icon, Text Text)> _drops = new();
         private static readonly Color32 Cream = new(255, 240, 213, 255);
         private readonly Image[] _tabs = new Image[2];
         private readonly Image[] _items = new Image[MonsterCatalog.Entries.Length];
@@ -35,7 +35,23 @@ namespace Game.UI
 
         private void Awake()
         {
-            ((RectTransform)transform).sizeDelta = new Vector2(980, 660);
+            BuildLayout(GetComponentInParent<HudWindowSkin>());
+            var dots = Services.Get<IRedDotService>();
+            RedDotGraphic.Attach(_tabs[0].transform, dots.Register(RedDotKeys.Monsters));
+            RedDotGraphic.Attach(_tabs[1].transform, dots.Register(RedDotKeys.Bosses));
+            for (int i = 0; i < _items.Length; i++)
+            {
+                var entry = MonsterCatalog.Entries[i];
+                if (entry.EnemyId > 0)
+                    RedDotGraphic.Attach(_items[i].transform, dots.Register(RedDotKeys.Species(entry.EnemyId, entry.Boss)));
+            }
+        }
+
+        private void BuildLayout(HudWindowSkin skin)
+        {
+            _skin = skin;
+            skin.Window(transform, skin.Book);
+            ((RectTransform)transform).sizeDelta = new Vector2(980, 680);
             var title = transform.Find("Header/Title").GetComponent<Text>();
             title.text = "怪物图鉴";
             _font = title.font;
@@ -43,22 +59,18 @@ namespace Game.UI
             _content = transform.Find("Content");
             _tabs[0] = ButtonAt("小怪", 0, 0, 144, 46, () => Filter(false));
             _tabs[1] = ButtonAt("BOSS", 150, 0, 144, 46, () => Filter(true));
-            var dots = Services.Get<IRedDotService>();
-            RedDotGraphic.Attach(_tabs[0].transform, dots.Register(RedDotKeys.Monsters));
-            RedDotGraphic.Attach(_tabs[1].transform, dots.Register(RedDotKeys.Bosses));
             for (int i = 0; i < _items.Length; i++)
             {
                 int index = i;
                 _items[i] = ButtonAt("条目 " + (i + 1), 0, 64, 294, 54, () => Select(index));
-                var entry = MonsterCatalog.Entries[i];
-                if (entry.EnemyId > 0)
-                    RedDotGraphic.Attach(_items[i].transform, dots.Register(RedDotKeys.Species(entry.EnemyId, entry.Boss)));
             }
             var bg = GraphicAt<Image>("Display", 316, 0, 616, 510);
-            bg.color = new Color32(29, 45, 44, 255);
+            skin.Panel(bg);
+            skin.Divider(GraphicAt<Image>("Rule", 340, 54, 568, 2));
             _title = Label("Name", 330, 10, 588, 44, 28);
             _title.color = Gold;
             _preview = GraphicAt<RawImage>("Model", 441, 58, 366, 314);
+            _preview.enabled = false;
             _status = Label("Status", 350, 160, 550, 84, 19);
             ButtonAt("＜", 342, 186, 54, 54, () => Rotate(-45));
             ButtonAt("＞", 852, 186, 54, 54, () => Rotate(45));
@@ -99,7 +111,7 @@ namespace Game.UI
         private Image ButtonAt(string caption, float x, float y, float w, float h, UnityEngine.Events.UnityAction action)
         {
             var image = GraphicAt<Image>(caption, x, y, w, h);
-            image.color = Dark;
+            _skin.Button(image);
             var label = Label("Label", 0, 0, w, h, 21);
             label.rectTransform.SetParent(image.transform, false);
             label.text = caption;
@@ -107,9 +119,10 @@ namespace Game.UI
             return image;
         }
 
-        private static void Highlight(Image button, bool selected)
+        private void Highlight(Image button, bool selected)
         {
-            button.color = selected ? Gold : Dark;
+            if (selected) _skin.Active(button);
+            else _skin.Row(button);
             button.GetComponentInChildren<Text>(true).color = selected ? Ink : Cream;
         }
 
@@ -125,7 +138,6 @@ namespace Game.UI
             _camera.transform.SetParent(_stage, false);
             _camera.cullingMask = 1 << 31;
             _camera.clearFlags = CameraClearFlags.SolidColor;
-            _camera.backgroundColor = new Color32(29, 45, 44, 255);
             _camera.orthographic = true;
             _camera.farClipPlane = 12;
             _camera.allowHDR = false;
@@ -133,6 +145,7 @@ namespace Game.UI
             _texture = new RenderTexture(732, 628, 24);
             _camera.targetTexture = _texture;
             _preview.texture = _texture;
+            _preview.enabled = true;
             Filter(_boss);
         }
 
@@ -159,19 +172,49 @@ namespace Game.UI
             _summary.text = $"已投放物种      遭遇  {seen} / {total}          击杀  {defeated} / {total}";
         }
 
-        private static string Drops(int enemyId)
+        private void ClearDrops()
         {
-            var tables = Services.Get<IConfigService>().Tables;
-            var line = new StringBuilder();
+            foreach (var drop in _drops)
+            {
+                drop.Icon.Release();
+                drop.Text.gameObject.SetActive(false);
+            }
+        }
+
+        private void ShowDrops(IConfigService config, int enemyId)
+        {
+            var tables = config.Tables;
+            int count = 0;
+            foreach (var row in tables.TbDrop.DataList)
+                if (row.EnemyId == enemyId) count++;
+            _note.text = count == 0 ? "暂无配置掉落" : "";
+            if (count == 0) return;
+            float width = 580f / count;
+            int index = 0;
             foreach (var row in tables.TbDrop.DataList)
             {
                 if (row.EnemyId != enemyId) continue;
-                if (line.Length > 0) line.Append("     ");
-                line.Append(tables.TbItem.Get(row.ItemId).Name).Append(" ×").Append(row.MinCount);
-                if (row.MaxCount != row.MinCount) line.Append("–").Append(row.MaxCount);
-                line.Append($" ({row.Chance / 100f:0.##}%)");
+                if (_drops.Count == index)
+                {
+                    var image = GraphicAt<Image>("Drop", 0, 448, 42, 42);
+                    var text = Label("Drop info", 0, 443, 140, 52, 17);
+                    text.alignment = TextAnchor.MiddleLeft;
+                    text.resizeTextForBestFit = true;
+                    text.resizeTextMinSize = 12;
+                    text.resizeTextMaxSize = 17;
+                    _drops.Add((image, new ItemIconView(image), text));
+                }
+                var drop = _drops[index];
+                var item = tables.TbItem.Get(row.ItemId);
+                float x = 334 + width * index++;
+                drop.Image.rectTransform.anchoredPosition = new Vector2(x, -448);
+                drop.Icon.Bind(item.Icon, null, Color.white);
+                drop.Text.gameObject.SetActive(true);
+                drop.Text.rectTransform.anchoredPosition = new Vector2(x + 48, -443);
+                drop.Text.rectTransform.sizeDelta = new Vector2(width - 50, 52);
+                string range = row.MaxCount == row.MinCount ? "" : $"–{row.MaxCount}";
+                drop.Text.text = $"{item.Name}\n×{row.MinCount}{range}  ·  {row.Chance / 100f:0.##}%";
             }
-            return line.Length == 0 ? "暂无配置掉落" : "掉落   " + line;
         }
 
         private void Filter(bool bosses)
@@ -208,15 +251,17 @@ namespace Game.UI
             Highlight(_items[index], true);
             _selected = index;
             var entry = MonsterCatalog.Entries[index];
-            var enemy = Services.Get<IConfigService>().Tables.TbEnemy.GetOrDefault(entry.EnemyId);
+            var config = Services.Get<IConfigService>();
+            var enemy = config.Tables.TbEnemy.GetOrDefault(entry.EnemyId);
+            ClearDrops();
             var stage = _journal.Get(entry.EnemyId);
             bool hidden = stage == Discovery.Unknown;
-            _camera.backgroundColor = hidden ? new Color32(108, 132, 124, 255) : new Color32(29, 45, 44, 255);
+            _camera.backgroundColor = hidden ? new Color32(148, 118, 87, 255) : new Color32(54, 39, 30, 255);
             _title.text = hidden ? "未发现" : enemy is null ? entry.Name : enemy.Name;
             if (stage == Discovery.Defeated && enemy is not null)
             {
                 _details.text = $"Lv. {enemy.Level}    {enemy.Rank}    ·    击败经验 {enemy.ExpReward}\n生命  {enemy.MaxHp}      基础攻击  {enemy.BaseAttack}      防御  {enemy.Defense}";
-                _note.text = Drops(entry.EnemyId);
+                ShowDrops(config, entry.EnemyId);
             }
             else
             {
@@ -301,6 +346,7 @@ namespace Game.UI
 
         private void OnDisable()
         {
+            ClearDrops();
             if (_journal != null) _journal.Changed -= OnDiscovery;
             _generation++;
             ReleaseModel();

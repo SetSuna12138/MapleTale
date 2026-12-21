@@ -27,9 +27,11 @@ namespace Game.Gameplay.Player
         private NetworkPlayerHealth _health;
         private NetworkPlayerRevive _revive;
         private PlayerAnimation _animation;
+        private PlayerMotionAudio _motionAudio;
         private NetworkCharacterController _motor;
         private CharacterController _controller;
         private CellSceneManager _cells;
+        public bool EntrySceneReady => _cells && _cells.IsReady(0);
         private NetworkPlayerCombat _combat;
         private PlayerInputReader _reader;
         private NetworkEvents _events;
@@ -107,6 +109,9 @@ namespace Game.Gameplay.Player
             _health = GetComponent<NetworkPlayerHealth>();
             _revive = GetComponent<NetworkPlayerRevive>();
             TryGetComponent(out _animation);
+            if (Services.TryGet<PlayerActionBank>(out var bank))
+                _motionAudio = new PlayerMotionAudio(bank, _animation, GetComponent<NetworkPlayerInventory>(),
+                    Object.HasInputAuthority, Object.InputAuthority.PlayerId);
             PresentedState = default;
             if (Object.HasStateAuthority)
             {
@@ -203,7 +208,7 @@ namespace Game.Gameplay.Player
         }
 
         private PlayerState ReadState(PlayerMovementState previous = PlayerMovementState.Idle) =>
-            PlayerStateMachine.Resolve(_health.Life, _health.RoundEnded, _combat.CurrentAction,
+            PlayerStateMachine.Resolve(_health.Life, _health.ActionsBlocked, _combat.CurrentAction,
                 _motor.Grounded, _motor.Velocity, (_health.Stats.WalkSpeed + _health.Stats.SprintSpeed) * 0.5f, previous);
 
         public override void Render()
@@ -218,13 +223,14 @@ namespace Game.Gameplay.Player
             PresentedState = ReadState(PresentedState.Movement);
             if (_animation != null && _animation.isActiveAndEnabled)
                 _animation.Apply(PresentedState, _combat);
+            _motionAudio?.Present(PresentedState, transform.position, _motor.Velocity.y,
+                _combat.CurrentActionStartTick, Runner.GetPhysicsScene());
         }
 
         public override void FixedUpdateNetwork()
         {
             if (!Object.HasStateAuthority && !Object.HasInputAuthority)
                 return;
-
             if (HasStateAuthority) _health.TickEffects();
             bool hasInput = GetInput(out PlayerTickInput input);
             _combat.Simulate(_health.CanAct, _motor.Grounded, hasInput, input);
@@ -236,7 +242,6 @@ namespace Game.Gameplay.Player
 
             if (state.CanAct && (hasInput || state.IsDodging) && _motor.Grounded)
                 GroundGrace = TickTimer.CreateFromSeconds(Runner, 0.1f);
-
             if (hasInput && input.JumpSequence != LastJumpSequence)
             {
                 LastJumpSequence = input.JumpSequence;
@@ -257,14 +262,12 @@ namespace Game.Gameplay.Player
             {
                 case PlayerMotorCommand.WaitForInput:
                     return;
-
                 case PlayerMotorCommand.Stop:
                     StopMovement();
-                    Move(Vector3.zero);
+                    if (!_health.IsSequenceActive) Move(Vector3.zero);
                     if (HasStateAuthority && state.IsDowned)
                         _revive.Advance(_health);
                     return;
-
                 case PlayerMotorCommand.Dodge:
                     Vector3 velocity = _combat.GetDodgeVelocity();
                     _motor.Velocity = new Vector3(velocity.x, _motor.Velocity.y, velocity.z);
@@ -404,6 +407,8 @@ namespace Game.Gameplay.Player
 
         private void OnDisable()
         {
+            _motionAudio?.Stop();
+            _motionAudio = null;
             _follower?.Stop();
             _follower = null;
             _localAnchor?.Unbind(transform);

@@ -345,6 +345,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -396,7 +397,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 
 				float simplePerlin2D321 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D321 = simplePerlin2D321*0.5 + 0.5;
-				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				float4 lerpResult330 = lerp( input.positionOS , appendResult329 , ( input.positionOS.y * 2.0 ));
 				float4 transform331 = mul(GetWorldToObjectMatrix(),float4( _WorldSpaceCameraPos , 0.0 ));
 				float4 temp_cast_2 = (transform331.w).xxxx;
@@ -1021,6 +1022,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -1075,7 +1077,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 
 				float simplePerlin2D321 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D321 = simplePerlin2D321*0.5 + 0.5;
-				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				float4 lerpResult330 = lerp( input.positionOS , appendResult329 , ( input.positionOS.y * 2.0 ));
 				float4 transform331 = mul(GetWorldToObjectMatrix(),float4( _WorldSpaceCameraPos , 0.0 ));
 				float4 temp_cast_2 = (transform331.w).xxxx;
@@ -1384,6 +1386,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -1435,7 +1438,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 
 				float simplePerlin2D321 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D321 = simplePerlin2D321*0.5 + 0.5;
-				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				float4 lerpResult330 = lerp( input.positionOS , appendResult329 , ( input.positionOS.y * 2.0 ));
 				float4 transform331 = mul(GetWorldToObjectMatrix(),float4( _WorldSpaceCameraPos , 0.0 ));
 				float4 temp_cast_2 = (transform331.w).xxxx;
@@ -1719,6 +1722,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -1770,7 +1774,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 
 				float simplePerlin2D321 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D321 = simplePerlin2D321*0.5 + 0.5;
-				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				float4 lerpResult330 = lerp( input.positionOS , appendResult329 , ( input.positionOS.y * 2.0 ));
 				float4 transform331 = mul(GetWorldToObjectMatrix(),float4( _WorldSpaceCameraPos , 0.0 ));
 				float4 temp_cast_2 = (transform331.w).xxxx;
@@ -2096,6 +2100,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -2147,7 +2152,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 
 				float simplePerlin2D321 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D321 = simplePerlin2D321*0.5 + 0.5;
-				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				float4 lerpResult330 = lerp( input.positionOS , appendResult329 , ( input.positionOS.y * 2.0 ));
 				float4 transform331 = mul(GetWorldToObjectMatrix(),float4( _WorldSpaceCameraPos , 0.0 ));
 				float4 temp_cast_2 = (transform331.w).xxxx;
@@ -2463,6 +2468,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -2514,7 +2520,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 
 				float simplePerlin2D321 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D321 = simplePerlin2D321*0.5 + 0.5;
-				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				float4 lerpResult330 = lerp( input.positionOS , appendResult329 , ( input.positionOS.y * 2.0 ));
 				float4 transform331 = mul(GetWorldToObjectMatrix(),float4( _WorldSpaceCameraPos , 0.0 ));
 				float4 temp_cast_2 = (transform331.w).xxxx;
@@ -2828,6 +2834,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -2887,7 +2894,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 
 				float simplePerlin2D321 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D321 = simplePerlin2D321*0.5 + 0.5;
-				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				float4 lerpResult330 = lerp( input.positionOS , appendResult329 , ( input.positionOS.y * 2.0 ));
 				float4 transform331 = mul(GetWorldToObjectMatrix(),float4( _WorldSpaceCameraPos , 0.0 ));
 				float4 temp_cast_2 = (transform331.w).xxxx;
@@ -3138,6 +3145,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -3197,7 +3205,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 
 				float simplePerlin2D321 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D321 = simplePerlin2D321*0.5 + 0.5;
-				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				float4 lerpResult330 = lerp( input.positionOS , appendResult329 , ( input.positionOS.y * 2.0 ));
 				float4 transform331 = mul(GetWorldToObjectMatrix(),float4( _WorldSpaceCameraPos , 0.0 ));
 				float4 temp_cast_2 = (transform331.w).xxxx;
@@ -3458,6 +3466,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -3509,7 +3518,7 @@ Shader "Polytope Studio/PT_Vegetation_Flowers_Shader"
 
 				float simplePerlin2D321 = snoise( (input.positionOS*1.0 + ( _TimeParameters.x * _WindMovement )).xy*_WindDensity );
 				simplePerlin2D321 = simplePerlin2D321*0.5 + 0.5;
-				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
+				float4 appendResult329 = (float4(( ( ( ( simplePerlin2D321 - 0.5 ) / 10.0 ) * _WindStrength * (1.0 - _MapleBridgeStillness) ) + input.positionOS.x ) , input.positionOS.y , input.positionOS.z , 1.0));
 				float4 lerpResult330 = lerp( input.positionOS , appendResult329 , ( input.positionOS.y * 2.0 ));
 				float4 transform331 = mul(GetWorldToObjectMatrix(),float4( _WorldSpaceCameraPos , 0.0 ));
 				float4 temp_cast_2 = (transform331.w).xxxx;

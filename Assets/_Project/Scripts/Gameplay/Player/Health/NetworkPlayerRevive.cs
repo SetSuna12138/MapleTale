@@ -23,7 +23,7 @@ namespace Game.Gameplay.Player
 
         internal void Advance(NetworkPlayerHealth health)
         {
-            if (health.RoundEnded)
+            if (health.ActionsBlocked)
             {
                 if (Rescuer != PlayerRef.None)
                     Clear();

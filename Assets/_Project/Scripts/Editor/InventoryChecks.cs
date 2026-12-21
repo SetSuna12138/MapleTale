@@ -187,7 +187,7 @@ namespace Game.Editor
                 Require(store.Load(_ => true).Gold == 123 && store.Recovered, "Recover previous save");
                 store.Save(data);
                 Require(store.Load(_ => true).Gold == 145 && !store.Recovered, "Repair primary");
-                File.WriteAllText(path, "{\"version\":2,\"timestamp\":1,\"worldId\":\"world_01\",\"data\":{}}");
+                File.WriteAllText(path, "{\"version\":3,\"timestamp\":1,\"worldId\":\"world_01\",\"data\":{}}");
                 try { store.Load(_ => true); throw new Exception("Future version overwritten"); }
                 catch (NotSupportedException) { }
                 File.WriteAllText(path, "{");

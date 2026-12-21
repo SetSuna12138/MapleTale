@@ -3,6 +3,7 @@ using Game.Core;
 using Game.Core.Config;
 using Game.Gameplay.Dialogue;
 using Game.Gameplay.Interaction;
+using Game.Network;
 
 namespace Game.Gameplay.Player
 {
@@ -39,7 +40,12 @@ namespace Game.Gameplay.Player
 
         public override void FixedUpdateNetwork()
         {
-            if (!HasStateAuthority || !_checkingAreas || !_health.CanAct) return;
+#if UNITY_EDITOR
+            if (_testAction != TestAction.None && HasStateAuthority && Runner.IsForward) ApplyTestAction();
+#endif
+            if (!HasStateAuthority || !_health.CanAct) return;
+            if (Runner.IsForward) TryStartBridgeSequence();
+            if (!_checkingAreas || _health.IsSequenceActive) return;
             var p = transform.position;
             _checkingAreas = false;
             foreach (var q in Services.Get<IConfigService>().Tables.TbQuest.DataList)
@@ -51,21 +57,34 @@ namespace Game.Gameplay.Player
             }
         }
 
+        private void TryStartBridgeSequence()
+        {
+            const int urgentLetter = 10;
+            if (QuestRules.Read(QuestStates, urgentLetter) != QuestStage.Active ||
+                Progress(urgentLetter) != 0) return;
+
+            // Cell_Forest_01 / MountainSpan 中段，桥面约 Y=29，排除谷底和上方路线。
+            var p = transform.position;
+            if (p.z < 295f || p.z > 303f || p.x < -2.4f || p.x > 2.4f ||
+                p.y < 28f || p.y > 32f) return;
+
+            if (Runner.SceneManager is CellSceneManager scenes && scenes.State is { } state &&
+                state.OpenThrough >= 1)
+                state.TryStartSequence(BridgeSequenceController.SequenceId, BridgeSequenceController.Duration,
+                    p + UnityEngine.Vector3.up * 1.55f);
+        }
+
         internal void TalkedTo(int npcId)
         {
-            foreach (var q in Services.Get<IConfigService>().Tables.TbQuest.DataList)
-            {
-                if (q.Objective != "Talk" || q.TargetId != npcId ||
-                    QuestRules.Read(QuestStates, q.Id) != QuestStage.Active || CanSubmit(q.Id)) continue;
-                RPC_TalkObjective(npcId);
-                return;
-            }
+            if (HasInputAuthority) RPC_TalkObjective(npcId);
         }
 
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
         private void RPC_TalkObjective(int npcId)
         {
-            if (_health.CanAct && InInteractionRange(npcId)) CreditObjective("Talk", npcId, 1);
+            if (!_health.CanAct || !InInteractionRange(npcId)) return;
+            RecordStat(PlayerStat.Talk, npcId);
+            CreditObjective("Talk", npcId, 1);
         }
 
         private bool InInteractionRange(int npcId)

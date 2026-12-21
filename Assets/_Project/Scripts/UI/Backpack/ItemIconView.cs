@@ -12,7 +12,7 @@ namespace Game.UI
         private AsyncOperationHandle<Sprite> _handle;
         private string _path;
 
-        internal ItemIconView(Image image, Text fallback)
+        internal ItemIconView(Image image, Text fallback = null)
         {
             _image = image;
             _fallback = fallback;
@@ -21,13 +21,13 @@ namespace Game.UI
             image.preserveAspect = true;
             image.raycastTarget = false;
             image.color = Color.white;
-            fallback.enabled = false;
+            if (fallback) fallback.enabled = false;
         }
 
         internal void Bind(string path, string fallback, Color tint)
         {
             _image.color = tint;
-            _fallback.text = fallback;
+            if (_fallback) _fallback.text = fallback;
             if (_path != path)
             {
                 Release();
@@ -38,7 +38,7 @@ namespace Game.UI
                     _handle.Completed += OnLoaded;
                 }
             }
-            _fallback.enabled = !_image.enabled && !string.IsNullOrEmpty(fallback);
+            if (_fallback) _fallback.enabled = !_image.enabled && !string.IsNullOrEmpty(fallback);
         }
 
         private void OnLoaded(AsyncOperationHandle<Sprite> result)
@@ -47,7 +47,7 @@ namespace Game.UI
             if (result.Status != AsyncOperationStatus.Succeeded || !result.Result) return;
             _image.sprite = result.Result;
             _image.enabled = true;
-            _fallback.enabled = false;
+            if (_fallback) _fallback.enabled = false;
         }
 
         internal void Release()

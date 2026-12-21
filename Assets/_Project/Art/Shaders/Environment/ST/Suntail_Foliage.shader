@@ -371,6 +371,7 @@ Shader "Raygeas/Suntail Foliage"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -451,7 +452,7 @@ Shader "Raygeas/Suntail Foliage"
 				float staticSwitch376 = temp_output_231_0;
 				#endif
 				#ifdef _ENABLEWIND_ON
-				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * 30 ) );
+				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * (1.0 - _MapleBridgeStillness) * 30 ) );
 				#else
 				float staticSwitch341 = 0.0;
 				#endif
@@ -1068,6 +1069,7 @@ Shader "Raygeas/Suntail Foliage"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -1150,7 +1152,7 @@ Shader "Raygeas/Suntail Foliage"
 				float staticSwitch376 = temp_output_231_0;
 				#endif
 				#ifdef _ENABLEWIND_ON
-				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * 30 ) );
+				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * (1.0 - _MapleBridgeStillness) * 30 ) );
 				#else
 				float staticSwitch341 = 0.0;
 				#endif
@@ -1477,6 +1479,7 @@ Shader "Raygeas/Suntail Foliage"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -1556,7 +1559,7 @@ Shader "Raygeas/Suntail Foliage"
 				float staticSwitch376 = temp_output_231_0;
 				#endif
 				#ifdef _ENABLEWIND_ON
-				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * 30 ) );
+				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * (1.0 - _MapleBridgeStillness) * 30 ) );
 				#else
 				float staticSwitch341 = 0.0;
 				#endif
@@ -1847,6 +1850,7 @@ Shader "Raygeas/Suntail Foliage"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -1926,7 +1930,7 @@ Shader "Raygeas/Suntail Foliage"
 				float staticSwitch376 = temp_output_231_0;
 				#endif
 				#ifdef _ENABLEWIND_ON
-				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * 30 ) );
+				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * (1.0 - _MapleBridgeStillness) * 30 ) );
 				#else
 				float staticSwitch341 = 0.0;
 				#endif
@@ -2261,6 +2265,7 @@ Shader "Raygeas/Suntail Foliage"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -2340,7 +2345,7 @@ Shader "Raygeas/Suntail Foliage"
 				float staticSwitch376 = temp_output_231_0;
 				#endif
 				#ifdef _ENABLEWIND_ON
-				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * 30 ) );
+				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * (1.0 - _MapleBridgeStillness) * 30 ) );
 				#else
 				float staticSwitch341 = 0.0;
 				#endif
@@ -2681,6 +2686,7 @@ Shader "Raygeas/Suntail Foliage"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -2760,7 +2766,7 @@ Shader "Raygeas/Suntail Foliage"
 				float staticSwitch376 = temp_output_231_0;
 				#endif
 				#ifdef _ENABLEWIND_ON
-				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * 30 ) );
+				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * (1.0 - _MapleBridgeStillness) * 30 ) );
 				#else
 				float staticSwitch341 = 0.0;
 				#endif
@@ -3163,6 +3169,7 @@ Shader "Raygeas/Suntail Foliage"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -3245,7 +3252,7 @@ Shader "Raygeas/Suntail Foliage"
 				float staticSwitch376 = temp_output_231_0;
 				#endif
 				#ifdef _ENABLEWIND_ON
-				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * 30 ) );
+				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * (1.0 - _MapleBridgeStillness) * 30 ) );
 				#else
 				float staticSwitch341 = 0.0;
 				#endif
@@ -3702,6 +3709,7 @@ Shader "Raygeas/Suntail Foliage"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -3789,7 +3797,7 @@ Shader "Raygeas/Suntail Foliage"
 				float staticSwitch376 = temp_output_231_0;
 				#endif
 				#ifdef _ENABLEWIND_ON
-				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * 30 ) );
+				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * (1.0 - _MapleBridgeStillness) * 30 ) );
 				#else
 				float staticSwitch341 = 0.0;
 				#endif
@@ -4047,6 +4055,7 @@ Shader "Raygeas/Suntail Foliage"
 				float _TessMaxDisp;
 			#endif
 			CBUFFER_END
+			float _MapleBridgeStillness;
 
 			#ifdef SCENEPICKINGPASS
 				float4 _SelectionID;
@@ -4134,7 +4143,7 @@ Shader "Raygeas/Suntail Foliage"
 				float staticSwitch376 = temp_output_231_0;
 				#endif
 				#ifdef _ENABLEWIND_ON
-				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * 30 ) );
+				float staticSwitch341 = ( staticSwitch376 * ( _WindForce * (1.0 - _MapleBridgeStillness) * 30 ) );
 				#else
 				float staticSwitch341 = 0.0;
 				#endif

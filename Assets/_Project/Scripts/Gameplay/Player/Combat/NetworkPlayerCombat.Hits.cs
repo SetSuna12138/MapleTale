@@ -36,8 +36,9 @@ namespace Game.Gameplay.Player
             SkillImpactPosition = transform.position;
         }
 
-        internal int SkillDamageAt(Collider target)
+        internal int SkillDamageAt(Collider target, out bool critical)
         {
+            critical = false;
             if (!HasStateAuthority || SkillImpactAction == PlayerCombatAction.None || SkillImpactTick != Runner.Tick.Raw ||
                 (_attackTargetMask.value & (1 << target.gameObject.layer)) == 0)
                 return 0;
@@ -48,12 +49,14 @@ namespace Game.Gameplay.Player
             Vector3 closest = target.ClosestPoint(center);
             if ((closest - center).sqrMagnitude > definition.Radius * definition.Radius) return 0;
             var enemy = target.GetComponentInParent<NetworkMonster>();
-            return enemy != null ? ResolveDamage(definition, _impact, enemy) : 0;
+            return enemy != null ? ResolveDamage(definition, _impact, enemy, out critical) : 0;
         }
 
-        private int ResolveDamage(SkillConfig skill, AttackSnapshot attack, NetworkMonster target)
+        private int ResolveDamage(SkillConfig skill, AttackSnapshot attack, NetworkMonster target, out bool critical)
         {
-            return CombatHit.Damage(attack, target, skill.DefenseK, Random.Range(0, 100));
+            int roll = Random.Range(0, 100);
+            critical = roll < attack.CritPercent;
+            return CombatHit.Damage(attack, target, skill.DefenseK, roll);
         }
 
         private bool TryHitTarget(SkillConfig skill, AttackSnapshot attack)
@@ -67,7 +70,8 @@ namespace Game.Gameplay.Player
                     target.Runner == Runner && target.Hp > 0)
                 {
                     // A hit that rounds to zero still consumes the window; never reroll next tick.
-                    target.TryTakeHit(_health, ResolveDamage(skill, attack, target));
+                    int damage = ResolveDamage(skill, attack, target, out bool critical);
+                    target.TryTakeHit(_health, damage, critical);
                     return true;
                 }
             }

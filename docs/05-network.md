@@ -132,3 +132,23 @@ NetworkPlayerInventory 同步 Gold、TradeReply、LastTrade，主机和客户端
 ### 房间聊天
 
 输入权通过 RPC_SendTeam 请求发言，房主校验文本和每人 0.5 秒发送间隔，经 RPC_TeamMessage 广播。发送者标识来自玩家对象。消息最多 80 个 UTF-16 代码单元，不接收客户端指定频道或系统播报。击杀复用图鉴通知，升级由主机通知对应玩家。每端只保留本次会话最近 100 条记录，后来者不补发。
+
+## 角色成就
+
+主机根据击杀归属、拾取结果、交谈距离、任务领奖、穿戴、等级和成交结果记录统计。交谈请求也覆盖未接取任务的 NPC。原始统计仅保存在主机。玩家对象同步 30 个封顶进度、解锁和领取掩码、版本号、领取序号和结果。客户端只展示本人数据，初次同步建立基线。
+
+输入权玩家通过 RPC_ClaimAchievement 发送成就编号与下一请求序号。主机检查顺序、角色状态和领取资格，按主机配置发奖。奖励与领取记录随同一角色快照落盘。未成交、未解锁、重复领取均不发奖。
+
+## 房间演出同步
+
+CellStreamingState 由主机生成。首版每个房间仅支持一次演出，SequenceId 为 0 表示未触发，开始时同步编号和 Fusion TickTimer，结束只清计时器。各端 Render 根据快照发出 OnSequenceStarted（编号、剩余秒数）与 OnSequenceEnded（编号）。晚加入按剩余时间接入，结束后加入不补播。表现层若晚于开始事件挂载，主动读取 SequenceId 和 SequenceSecondsLeft。流式失败、退出或停用时通过同一结束入口清理本地表现，订阅方销毁时也应自行恢复并退订。无逐帧 RPC，不写角色档。
+
+演出期间主机和预测端从 CellStreamingState.IsSequenceActive 判定行动权限。主机保留已加载区域，正常加载其他区域不会提前结束演出。客户端通过 SessionLauncher.SessionState 读取当前房间快照，晚加入在森林就绪后接管镜头。断开会话后不沿用旧状态。
+
+
+吊桥触发时主机一次写入 SequenceTarget，取触发者世界位置上方 1.55 米作为凝视目标。所有客户端按此点和演出时钟计算瞳孔、呼吸及心跳，晚加入只播放当前声音剩余部分，离开时停止。无需同步音频或龙头对象。新增网络字段要求各端使用同一构建。
+
+
+### 战斗音效接入
+
+战斗音效沿用 Fusion 快照。NetworkMonster 由主机写入 StrikeTick、HitTick、HitCritical，NetworkPlayerHealth 写入 HurtTick、HurtCritical。新旧构建的网络状态布局不同，联机各端需同步更新。每个目标只留最新受击，同 tick 多次命中保留暴击。生成时以当前快照为基线，不增加音频 RPC。

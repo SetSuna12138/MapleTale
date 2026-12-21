@@ -42,10 +42,10 @@ namespace Game.UI
             map._symbols = map.Layer<MinimapSymbols>("Markers");
             map.Bar("Header", 413, 66);
             map.Bar("Footer", -406, 52);
-            map.Button("枫木村", -302, 128, () => map.Frame(MinimapRegion.Hub.Bounds.center, 512));
-            map.Button("巨树森林", -158, 144, () => map.Frame(MinimapRegion.Forest.Bounds.center, 512));
-            map.Button("定位自己", -6, 144, map.Focus);
-            map.Button("停止导航", 146, 144, () => { map._motor.CancelNavigation(); map.Close(); });
+            map.Button("枫木村", -302, 128, () => map.Frame(MinimapRegion.Hub.Bounds.center, 512), UISound.Tab);
+            map.Button("巨树森林", -158, 144, () => map.Frame(MinimapRegion.Forest.Bounds.center, 512), UISound.Tab);
+            map.Button("定位自己", -6, 144, map.Focus, UISound.MapPin);
+            map.Button("停止导航", 146, 144, () => { map._motor.CancelNavigation(); map.Close(); }, UISound.Cancel);
             map.Button("关闭", 296, 132, map.Close);
             map._hint = map.Label(go.transform, Help);
             map._hint.rectTransform.anchoredPosition = new Vector2(0, -406);
@@ -90,7 +90,7 @@ namespace Game.UI
             return text;
         }
 
-        private void Button(string name, float x, float width, UnityEngine.Events.UnityAction click)
+        private void Button(string name, float x, float width, UnityEngine.Events.UnityAction click, UISound sound = UISound.Click)
         {
             var image = Layer<Image>(name);
             var rect = image.rectTransform;
@@ -99,7 +99,7 @@ namespace Game.UI
             rect.anchoredPosition = new Vector2(x, 413);
             image.color = new Color(.3f, .22f, .16f);
             Label(rect, name);
-            WindowButton.Bind(rect, click);
+            WindowButton.Bind(rect, click, sound);
         }
 
         internal void Open(NetworkPlayerMotor motor)
@@ -160,9 +160,18 @@ namespace Game.UI
             if ((MinimapRegion.Hub.Bounds.Contains(point) && _hub.texture) ||
                 (MinimapRegion.Forest.Bounds.Contains(point) && _forest.texture))
             {
-                if (_motor.NavigateToMap(point)) Close();
-                else _hint.text = "当前无法移动";
+                if (_motor.NavigateToMap(point))
+                {
+                    UISounds.Queue(UISound.MapPin);
+                    Close();
+                }
+                else
+                {
+                    UISounds.Queue(UISound.Error);
+                    _hint.text = "当前无法移动";
+                }
             }
+            else UISounds.Queue(UISound.Error);
         }
 
         public void OnDrag(PointerEventData e)

@@ -13,7 +13,9 @@ namespace Game.UI
         private static readonly Color Gold = new Color32(248, 201, 115, 255);
         private static readonly Color Cream = new Color32(244, 230, 202, 255);
         private static readonly Color Brown = new Color32(70, 53, 45, 255);
-        private static readonly Color Green = new Color32(49, 99, 82, 255);
+        private readonly ItemIconView[] _icons = new ItemIconView[GroceryShop.Count];
+        private ItemIconView _detailIcon;
+        private HudWindowSkin _skin;
         private readonly Image[] _rows = new Image[GroceryShop.Count];
         private Font _font;
         private IConfigService _config;
@@ -36,7 +38,6 @@ namespace Game.UI
             go.layer = parent.gameObject.layer;
             go.transform.SetParent(parent, false);
             ((RectTransform)go.transform).sizeDelta = new Vector2(820, 488);
-            go.GetComponent<Image>().color = new Color32(35, 28, 25, 255);
             var view = go.AddComponent<GroceryShopView>();
             view._font = font;
             view._config = Services.Get<IConfigService>();
@@ -46,11 +47,14 @@ namespace Game.UI
 
         private void Build()
         {
-            Label("东市杂货铺", 32, 15, 260, 52, 27, Gold);
-            _buyTab = Control("购买", 210, 19, 100, () => Switch(false));
-            _sellTab = Control("出售", 320, 19, 100, () => Switch(true));
-            _wallet = Label("", 431, 15, 357, 52, 19, Gold, TextAnchor.MiddleRight);
-            Box("Divider", 32, 78, 756, 2, Brown);
+            _skin = GetComponentInParent<HudWindowSkin>(true);
+            _skin.Frame(GetComponent<Image>());
+            _skin.Emblem(transform, _skin.Shop);
+            Label("东市杂货铺", 84, 15, 150, 52, 27, Gold);
+            _buyTab = Control("购买", 240, 19, 100, () => Switch(false));
+            _sellTab = Control("出售", 350, 19, 100, () => Switch(true));
+            _wallet = Label("", 460, 15, 328, 52, 19, Gold, TextAnchor.MiddleRight);
+            _skin.Divider(Box("Divider", 32, 78, 756, 2, Brown));
             for (int i = 0; i < _rows.Length; i++)
             {
                 int index = i;
@@ -59,12 +63,15 @@ namespace Game.UI
                 float y = 104 + 92 * i;
                 _rows[i] = Box("Offer " + id, 32, y, 332, 80, Brown);
                 WindowButton.Bind(_rows[i].transform, () => Select(index));
-                _names[i] = Label("", 52, y + 5, 288, 36, 21, Cream);
-                _prices[i] = Label("", 52, y + 40, 288, 30, 17, Gold);
+                _icons[i] = new ItemIconView(Box("Item", 44, y + 9, 62, 62, Color.white));
+                _names[i] = Label("", 116, y + 5, 232, 36, 21, Cream);
+                _prices[i] = Label("", 116, y + 40, 232, 30, 17, Gold);
             }
 
-            _name = Label("", 397, 98, 388, 44, 24, Gold);
-            _description = Label("", 397, 144, 388, 60, 19, Cream);
+            _skin.Row(Box("Details", 380, 96, 415, 151, Brown));
+            _detailIcon = new ItemIconView(Box("Preview", 395, 119, 72, 72, Color.white));
+            _name = Label("", 480, 98, 300, 44, 24, Gold);
+            _description = Label("", 480, 144, 300, 60, 19, Cream);
             _owned = Label("", 397, 209, 388, 36, 18, Cream);
             _minus = Control("-", 397, 256, 58, () => Change(_count - 1));
             _quantity = Label("", 455, 256, 128, 44, 22, Cream, TextAnchor.MiddleCenter);
@@ -76,8 +83,9 @@ namespace Game.UI
             _previous = Control("<", 240, 421, 50, () => Turn(-1));
             _pageLabel = Label("", 292, 421, 156, 44, 18, Gold, TextAnchor.MiddleCenter);
             _next = Control(">", 450, 421, 50, () => Turn(1));
-            _trade = WindowButton.Bind(Box("Trade", 573, 421, 214, 44, Green).transform, Trade);
-            _tradeLabel = Label("", 573, 421, 214, 44, 20, Gold, TextAnchor.MiddleCenter);
+            _trade = WindowButton.Bind(Box("Trade", 573, 421, 214, 44, Brown).transform, Trade);
+            _skin.Active(_trade.image);
+            _tradeLabel = Label("", 573, 421, 214, 44, 20, Brown, TextAnchor.MiddleCenter);
         }
 
         internal void Open(NetworkPlayerInventory player)
@@ -101,6 +109,8 @@ namespace Game.UI
         private void OnDisable()
         {
             if (_bag != null) _bag.OnChanged -= BagChanged;
+            foreach (var icon in _icons) icon?.Release();
+            _detailIcon?.Release();
             _bag = null;
             _player = null;
         }
@@ -144,6 +154,13 @@ namespace Game.UI
             Refresh();
         }
 
+        private void StyleTab(Button tab, bool active)
+        {
+            if (active) _skin.Active(tab.image);
+            else _skin.Panel(tab.image);
+            tab.GetComponentInChildren<Text>().color = active ? Brown : Cream;
+        }
+
         private void Refresh()
         {
             _slots.Clear();
@@ -156,8 +173,8 @@ namespace Game.UI
             int visible = _selling ? Mathf.Min(_rows.Length, _slots.Count - offset) : GroceryShop.Count;
             _selected = Mathf.Clamp(_selected, 0, Mathf.Max(0, visible - 1));
             _wallet.text = $"背包 {_bag.Used}/{_bag.Capacity}    金币 {_bag.Gold}";
-            _buyTab.image.color = _selling ? Brown : Green;
-            _sellTab.image.color = _selling ? Green : Brown;
+            StyleTab(_buyTab, !_selling);
+            StyleTab(_sellTab, _selling);
             _previous.interactable = !_waiting && _page > 0;
             _next.interactable = !_waiting && _page + 1 < pages;
             _pageLabel.text = $"{_page + 1} / {pages}";
@@ -166,7 +183,11 @@ namespace Game.UI
                 bool show = i < visible;
                 _rows[i].gameObject.SetActive(show);
                 _names[i].enabled = _prices[i].enabled = show;
-                if (!show) continue;
+                if (!show)
+                {
+                    _icons[i].Release();
+                    continue;
+                }
                 var stack = _selling ? _bag[_slots[offset + i]] : default;
                 int id = _selling ? stack.ItemId : GroceryShop.ItemAt(i);
                 var data = _config.Tables.TbItem.Get(id);
@@ -174,11 +195,14 @@ namespace Game.UI
                 _names[i].text = !_selling ? data.Name : stack.IsEquipment ?
                     $"{data.Name}  #{stack.InstanceId}" : $"{data.Name}  × {stack.Count}";
                 _prices[i].text = $"{price} 金币 / 件";
-                _rows[i].color = i == _selected ? Green : Brown;
+                _icons[i].Bind(data.Icon, null, Color.white);
+                if (i == _selected) _skin.Focus(_rows[i]);
+                else _skin.Panel(_rows[i]);
             }
             _tradeLabel.text = !_selling ? "购买" : _confirm ? "确认出售" : "出售";
             if (visible == 0)
             {
+                _detailIcon.Release();
                 _itemId = 0;
                 _name.text = "暂无可出售物品";
                 _description.text = "已穿戴装备和任务物品不参与出售。";
@@ -191,6 +215,7 @@ namespace Game.UI
             _instance = selected.InstanceId;
             _itemId = _selling ? selected.ItemId : GroceryShop.ItemAt(_selected);
             var item = _config.Tables.TbItem.Get(_itemId);
+            _detailIcon.Bind(item.Icon, null, Color.white);
             _name.text = _names[_selected].text;
             _description.text = item.Description;
             int owned = 0;
@@ -274,6 +299,9 @@ namespace Game.UI
             var text = Element<Text>("Label", x, y, w, h, color);
             text.font = _font;
             text.fontSize = size;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMaxSize = size;
+            text.resizeTextMinSize = 14;
             text.alignment = align;
             text.text = value;
             return text;
@@ -282,7 +310,9 @@ namespace Game.UI
         private Button Control(string title, float x, float y, float width, UnityEngine.Events.UnityAction click)
         {
             var button = WindowButton.Bind(Box(title, x, y, width, 44, Brown).transform, click);
-            Label(title, x, y, width, 44, 20, Cream, TextAnchor.MiddleCenter);
+            _skin.Button(button.image);
+            var caption = Label(title, 0, 0, width, 44, 20, Cream, TextAnchor.MiddleCenter);
+            caption.rectTransform.SetParent(button.transform, false);
             return button;
         }
     }

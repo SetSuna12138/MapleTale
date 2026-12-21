@@ -7,6 +7,9 @@ namespace Game.Gameplay.Combat
 {
     public sealed partial class NetworkMonster : NetworkBehaviour, ICombatant
     {
+        public bool SequenceActive => Runner && Runner.SceneManager is Game.Network.CellSceneManager scenes &&
+            scenes.State && scenes.State.IsSequenceActive;
+
         private const double HitstopSeconds = 0.065;
         private const int WarningSegments = 48;
 
@@ -59,6 +62,10 @@ namespace Game.Gameplay.Combat
 
             _restScale = _visual.localScale;
             _lastRenderedHp = Hp;
+            Game.Core.Services.TryGet<CombatAudio>(out _combatAudio);
+            _heardStrike = StrikeTick;
+            _nextThreat = 0;
+            _heardHit = HitTick;
             ResetDiscovery();
             ConfigureAttackWarning();
             ApplyAttackWarning();
@@ -71,7 +78,10 @@ namespace Game.Gameplay.Combat
                 player.GrantExperience(ExperienceReward);
                 if (_enemy.Rank != "训练") player.RecordDefeat(EnemyId);
                 if (player.TryGetComponent<NetworkPlayerInventory>(out var inventory))
+                {
+                    if (_enemy.Rank != "训练") inventory.RecordStat(PlayerStat.Kill, EnemyId);
                     inventory.CreditObjective("Kill", EnemyId, 1);
+                }
             }
         }
 
@@ -114,13 +124,15 @@ namespace Game.Gameplay.Combat
             AttackWarning = default;
         }
 
-        internal bool TryTakeHit(NetworkPlayerHealth attacker, int damage)
+        internal bool TryTakeHit(NetworkPlayerHealth attacker, int damage, bool critical = false)
         {
             if (!HasStateAuthority || attacker == null || attacker.Runner != Runner ||
                 !CombatHit.TryApply(Hp, damage, out int remaining))
                 return false;
 
             Hp = remaining;
+            HitCritical = critical || (HitTick == Runner.Tick.Raw && HitCritical);
+            HitTick = Runner.Tick.Raw;
             if (Hp == 0)
             {
                 StopAttacks();

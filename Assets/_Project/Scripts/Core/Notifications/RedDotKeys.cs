@@ -3,6 +3,7 @@ namespace Game.Core
     public static class RedDotKeys
     {
         public const string Root = "Root";
+        public const string Achievements = Root + "/Achievements";
         public const string Book = Root + "/Bestiary";
         public const string Monsters = Book + "/Small";
         public const string Bosses = Book + "/Boss";

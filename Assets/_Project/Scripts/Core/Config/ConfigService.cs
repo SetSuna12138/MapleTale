@@ -179,9 +179,53 @@ namespace Game.Core.Config
                     throw new InvalidDataException($"Invalid reference in Item {item.Id}.");
             }
 
+            ValidateAchievements(tables);
             // 完成全部反序列化和跨表校验后才允许业务查询。
             _bonuses = bonuses;
             _tables = tables;
+        }
+
+        private static void ValidateAchievements(Tables tables)
+        {
+            if (tables.TbAchievement.DataList.Count == 0)
+                throw new InvalidDataException("Missing achievement definitions.");
+            foreach (var row in tables.TbAchievement.DataList)
+            {
+                if (row.Id < 1 || row.Id > 30 || row.Required < 1 || row.Hidden || row.PreviousId != 0 ||
+                    string.IsNullOrWhiteSpace(row.Name) || string.IsNullOrWhiteSpace(row.Description) ||
+                    string.IsNullOrWhiteSpace(row.Category))
+                    throw new InvalidDataException($"Invalid achievement definition {row.Id}.");
+
+                int id = row.TargetId;
+                bool validTarget = row.StatType switch
+                {
+                    "Kill" => id == 0 || (tables.TbEnemy.GetOrDefault(id) is { } enemy && enemy.Rank != "训练"),
+                    "Talk" => id == 0 || tables.TbNpc.GetOrDefault(id) != null,
+                    "Quest" => id == 0 || tables.TbQuest.GetOrDefault(id) != null,
+                    "Buy" or "Sell" or "Collect" => id == 0 || tables.TbItem.GetOrDefault(id) != null,
+                    "Level" or "Equip" => id == 0,
+                    _ => false
+                };
+                bool validCondition = row.StatType is "Level" or "Equip"
+                    ? row.ConditionType == "Max"
+                    : row.ConditionType switch
+                    {
+                        "Count" => true,
+                        "Flag" => row.Required == 1,
+                        "Distinct" => id == 0,
+                        _ => false
+                    };
+                if (id < 0 || !validTarget || !validCondition)
+                    throw new InvalidDataException($"Invalid achievement condition {row.Id}.");
+
+                var reward = tables.TbItem.GetOrDefault(row.RewardItemId);
+                bool validReward = row.RewardItemId == 0
+                    ? row.RewardCount == 0 && row.GoldReward > 0
+                    : reward != null && reward.TypeId != 1 && reward.MaxStack > 1 &&
+                      row.RewardCount > 0 && row.RewardCount <= reward.MaxStack;
+                if (!validReward || row.GoldReward < 0)
+                    throw new InvalidDataException($"Invalid achievement reward {row.Id}.");
+            }
         }
     }
 }

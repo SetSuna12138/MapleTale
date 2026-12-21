@@ -24,7 +24,7 @@
 
 - Windows x64 主机使用 SQLite，按角色首次进入时从旧 JSON 迁移。旧 JSON 保留用于导入导出。
 - 编辑器与项目目录下的构建使用 LocalData/world_01.sqlite3。外部发行版使用 Application.persistentDataPath/Saves/world_01.sqlite3。
-- Player、PlayerCurrency、PlayerInventory、PlayerEquipment、PlayerQuest 在同一事务更新。Recovery 存储上次提交前的角色快照，仅用于单个角色校验失败时恢复，不能用于修复整库损坏。
+- Player、PlayerCurrency、PlayerInventory、PlayerEquipment、PlayerQuest、PlayerAchievement 在同一事务更新。Recovery 存储上次提交前的角色快照，仅用于单个角色校验失败时恢复，不能用于修复整库损坏。
 - 旧 JSON 顶层为 version、timestamp、worldId、data。仅数据库里无此角色时读取旧记录。成功写入数据库后保留原文件。
 - 编辑器菜单 Tools → Project → Player Database 可查看数据、改金币、导入导出同角色 JSON。操作前关闭使用同一库的其他进程。
 
@@ -56,3 +56,18 @@ PlayerData 保存玩家键、金币、背包格、装备槽、等级、经验、
 首个创建的角色接管旧 host 存档，同时沿用已有访客 GUID。后续本机角色使用 local_ 加角色 GUID，访客使用角色 GUID，房主只读取本机世界内的数据。角色选择页等级来自本机主场。访客回到另一台房主的世界时使用该世界的记录。图鉴和设置仍按设备共享。
 
 这是本机档案选择功能，不能验证远程账号所有权。只用于可信好友房间。登录密码、哈希和盐均不通过 Fusion 发送。
+
+## 成就与行为统计（SQLite v3、JSON v2）
+
+首次打开 v2 库时，主机在事务中创建 PlayerAchievement，为旧角色补空统计和两个零掩码，并给 Recovery 增加快照版本。更早的数据库依次升级。旧 JSON 和旧 Recovery 快照读取时补齐同样的字段，原有等级、任务、物品和金币保留。旧档无法追溯的累计行为从升级后开始记录。
+
+- 每个角色独立保存 AchievementStats，按统计代码、目标 ID、数值三个非负整数连续排列。目标 0 表示汇总值，同一统计代码和目标只能出现一次。统计代码固定，禁止重新编号。
+- AchievementUnlocked 和 AchievementClaimed 分别保存已解锁与已领取状态。成就 ID 为 1 至 30，使用第 ID − 1 位。已领取必须是已解锁的子集，删除成就后也不得复用 ID。
+- 领取结果与金币、背包整笔提交，写入失败整笔回滚。恢复上个快照时同样一起恢复，避免奖励与已领记录错位。
+
+EditMode 的 AchievementSaveTests 覆盖旧 JSON 导入、SQLite v2 升级、旧备份恢复、新格式读写、异常回滚和非法进度拒绝。
+
+
+### 编辑器游戏测试面板
+
+游戏测试面板首次执行角色操作前先尝试写完原有待存进度。失败则取消操作。进入临时模式后只暂停当前主机角色的角色存档写入，关闭面板不会解除，重新进房重新加载。其他玩家、独立设置和房间状态不在此保护范围内。未变更存档格式。

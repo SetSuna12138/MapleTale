@@ -39,6 +39,7 @@ namespace Game.UI
                 tab.raycastTarget = true;
                 var button = tab.gameObject.AddComponent<Button>();
                 button.targetGraphic = tab;
+                ButtonSound.Attach(button, UISound.Tab);
                 button.onClick.AddListener(() => SelectChannel(channel));
             }
 
@@ -99,6 +100,7 @@ namespace Game.UI
             _send.alignment = TextAnchor.MiddleCenter;
             var send = _send.gameObject.AddComponent<Button>();
             send.targetGraphic = _send;
+            ButtonSound.Attach(send);
             send.onClick.AddListener(Submit);
         }
 
@@ -191,6 +193,7 @@ namespace Game.UI
 
         private void Submit()
         {
+            if (_input == null || !_input.IsAllowed(InputCapability.Submit)) return;
             if (_channel == Channel.System || _chat == null || _lastSubmitFrame == Time.frameCount) return;
             _lastSubmitFrame = Time.frameCount;
             if (_chat.Send(_field.text)) _field.text = "";

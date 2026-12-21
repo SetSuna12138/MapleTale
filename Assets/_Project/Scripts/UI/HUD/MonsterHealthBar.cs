@@ -35,7 +35,8 @@ namespace Game.UI
         {
             var camera = Camera.main;
             if (_monster == null || !_monster.isActiveAndEnabled || _body == null || !_body.enabled ||
-                _monster.DisplayHp <= 0 || _monster.MaxHp <= 0 || camera == null)
+                _monster.DisplayHp <= 0 || _monster.MaxHp <= 0 || camera == null ||
+                _monster.SequenceActive)
             {
                 if (_canvas.enabled) _canvas.enabled = false;
                 return;

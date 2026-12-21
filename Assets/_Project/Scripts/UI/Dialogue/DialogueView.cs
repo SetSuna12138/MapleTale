@@ -13,6 +13,7 @@ namespace Game.UI
     {
         private readonly Text[] _choices = new Text[3];
         private Font _font;
+        private HudWindowSkin _skin;
         private GroceryShopView _shop;
         private GameObject _shopButton;
         private Text _speaker, _line, _advance;
@@ -32,9 +33,20 @@ namespace Game.UI
             _bag = bag;
             _character = character;
             _voice = new DialogueVoicePlayer(gameObject);
-            _speaker = Label(transform, 26, 706, 44, 147);
+            _skin = GetComponentInParent<HudWindowSkin>(true);
+            _skin.Frame(GetComponent<Image>());
+            _skin.Emblem(transform, _skin.Chat);
+            var line = new GameObject("Divider", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            line.gameObject.layer = gameObject.layer;
+            line.rectTransform.SetParent(transform, false);
+            line.rectTransform.sizeDelta = new Vector2(706, 2);
+            line.rectTransform.anchoredPosition = new Vector2(0, 117);
+            line.raycastTarget = false;
+            _skin.Divider(line);
+            _speaker = Label(transform, 26, 606, 44, 147);
+            _speaker.alignment = TextAnchor.MiddleLeft;
             _speaker.color = new Color(1, 0.84f, 0.49f);
-            _line = Label(transform, 22, 700, 94, 77);
+            _line = Label(transform, 22, 686, 86, 70);
             _line.alignment = TextAnchor.MiddleLeft;
             _line.supportRichText = false;
             for (int i = 0; i < _choices.Length; i++)
@@ -44,6 +56,8 @@ namespace Game.UI
             }
             Control(174, -256, -149, Close).text = "离开  [Esc]";
             var browse = Control(214, -10, -149, OpenShop);
+            _skin.Active(browse.transform.parent.GetComponent<Image>());
+            browse.color = new Color32(62, 37, 20, 255);
             browse.text = "浏览商品";
             _shopButton = browse.transform.parent.gameObject;
             _advance = Control(210, 238, -149, Advance);
@@ -55,6 +69,11 @@ namespace Game.UI
             text.transform.SetParent(parent, false);
             text.rectTransform.sizeDelta = new Vector2(width, height);
             text.rectTransform.anchoredPosition = new Vector2(0, y);
+            text.gameObject.layer = gameObject.layer;
+            text.color = new Color32(255, 239, 210, 255);
+            text.resizeTextForBestFit = true;
+            text.resizeTextMaxSize = size;
+            text.resizeTextMinSize = 14;
             text.font = _font;
             text.fontSize = size;
             text.alignment = TextAnchor.MiddleCenter;
@@ -68,7 +87,8 @@ namespace Game.UI
             box.transform.SetParent(transform, false);
             box.rectTransform.sizeDelta = new Vector2(width, 40);
             box.rectTransform.anchoredPosition = new Vector2(x, y);
-            box.color = new Color(0.17f, 0.31f, 0.26f);
+            box.gameObject.layer = gameObject.layer;
+            _skin.Button(box);
             WindowButton.Bind(box.transform, action);
             return Label(box.transform, 19, width - 8, 40, 0);
         }
@@ -141,6 +161,7 @@ namespace Game.UI
                 RefreshChoices(_session.NodeId);
                 if (_shown >= _session.Line.Length) Reveal();
             }
+            if (!Services.Get<IInputContextStack>().IsAllowed(InputCapability.Submit)) return;
             var keys = Keyboard.current;
             if (keys != null && keys.spaceKey.wasPressedThisFrame)
             {

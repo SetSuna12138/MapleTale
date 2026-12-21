@@ -2,6 +2,7 @@ using Fusion;
 using Game.Gameplay.Attributes;
 using Game.Gameplay.Player;
 using UnityEngine;
+using Cue = Game.Gameplay.Combat.CombatAudio.Cue;
 
 namespace Game.Gameplay.Combat
 {
@@ -10,6 +11,38 @@ namespace Game.Gameplay.Combat
         public string DisplayName => _enemy?.Name;
         public int MaxHp => _enemy?.MaxHp ?? 0;
         public int DisplayHp => _lastRenderedHp;
+
+        [Networked] private int StrikeTick { get; set; }
+        [Networked] private int HitTick { get; set; }
+        [Networked] private NetworkBool HitCritical { get; set; }
+        private CombatAudio _combatAudio;
+        private int _heardStrike, _heardHit;
+        private float _nextThreat;
+
+        private void RenderCombatAudio()
+        {
+            // 从各端都能看到的主机状态采样，不依赖仅主机持有的 AI 目标。
+            if (_combatAudio != null && Hp > 0 && Time.unscaledTime >= _nextThreat &&
+                (State == MonsterState.Chase || State == MonsterState.Attack || HitTick != _heardHit))
+            {
+                _nextThreat = Time.unscaledTime + .2f;
+                if (!SequenceActive && _enemy.Rank != "训练")
+                    _combatAudio.ReportThreat(transform.position, _enemy.Rank == "首领");
+            }
+            if (_heardStrike == StrikeTick && _heardHit == HitTick) return;
+            bool strike = StrikeTick != _heardStrike;
+            bool hit = HitTick != _heardHit;
+            _heardStrike = StrikeTick;
+            _heardHit = HitTick;
+            if (_combatAudio == null || SequenceActive) return;
+            Vector3 at = transform.position;
+            if (strike && (uint)(Runner.Tick.Raw - StrikeTick) < 18)
+                _combatAudio.Play(Cue.MonsterAttack, at);
+            if (!hit || (uint)(Runner.Tick.Raw - HitTick) >= 18) return;
+            _combatAudio.Play(HitCritical ? Cue.Critical : Cue.Hit, at);
+            if (_enemy.Rank != "训练")
+                _combatAudio.Play(Hp == 0 ? Cue.MonsterDeath : Cue.MonsterHurt, at);
+        }
 
         private void ConfigureAttackWarning()
         {
@@ -65,6 +98,7 @@ namespace Game.Gameplay.Combat
         {
             if (!HasStateAuthority) ApplyBody();
             CheckSight();
+            RenderCombatAudio();
             if (_hitstopUntil > 0 && Time.unscaledTimeAsDouble >= _hitstopUntil)
                 RestoreVisual();
         }

@@ -121,9 +121,9 @@ namespace Game.Gameplay.Combat
             // 同一目标每个 tick 只遍历一次玩家，避免范围查询上限和同一目标重复结算。
             foreach (var health in _members.Values)
             {
-                int damage = health.Combat.SkillDamageAt(collider);
+                int damage = health.Combat.SkillDamageAt(collider, out bool critical);
                 if (damage > 0)
-                    target.TryTakeHit(health, damage);
+                    target.TryTakeHit(health, damage, critical);
                 if (target.Hp == 0) break;
             }
         }

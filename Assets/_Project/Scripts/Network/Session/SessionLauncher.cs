@@ -28,6 +28,8 @@ namespace Game.Network
         public event Action OnCleanupDelayed;
         public string FailureMessage { get; private set; }
         public bool HasRunner => _scenes != null || _returningToMenu;
+        public CellStreamingState SessionState => _connected && !_returningToMenu &&
+            _runner && _runner.IsRunning && _scenes != null ? _scenes.State : null;
         public Task<ShutdownReason> SessionEnded => _sessionEnded.Task;
         public Task<ShutdownReason> HostAsync(string code) => StartSessionAsync(GameMode.Host, code);
         public Task<ShutdownReason> JoinAsync(string code) => StartSessionAsync(GameMode.Client, code);

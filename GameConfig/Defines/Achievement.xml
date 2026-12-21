@@ -1,0 +1,20 @@
+<module name="AchievementConfig">
+  <bean name="Achievement">
+    <var name="Id" type="int#range=[1,30]" comment="成就编号"/>
+    <var name="Name" type="string" comment="成就名称"/>
+    <var name="Description" type="string" comment="达成要求"/>
+    <var name="Category" type="string" comment="分类"/>
+    <var name="Icon" type="string" comment="图标地址"/>
+    <var name="ConditionType" type="string" comment="条件类型"/>
+    <var name="StatType" type="string" comment="统计项"/>
+    <var name="TargetId" type="int#range=[0,2147483647]" comment="目标编号"/>
+    <var name="Required" type="int#range=[1,2147483647]" comment="阈值"/>
+    <var name="RewardItemId" type="int#range=[0,2147483647]" comment="奖励道具"/>
+    <var name="RewardCount" type="int#range=[0,2147483647]" comment="数量"/>
+    <var name="GoldReward" type="int#range=[0,2147483647]" comment="金币"/>
+    <var name="PreviousId" type="int#range=[0,2147483647]" comment="前置成就"/>
+    <var name="Hidden" type="bool" comment="隐藏"/>
+    <var name="Sort" type="int#range=[0,2147483647]" comment="排序"/>
+  </bean>
+  <table name="TbAchievement" value="Achievement" index="Id" input="Character/Achievement.xlsx"/>
+</module>

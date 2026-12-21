@@ -48,7 +48,11 @@ namespace Game.Gameplay.Player
                 }
             }
             QuestStates = next;
-            if (option.Action == "ClaimQuest") PublishInventory(BagResult.Success);
+            if (option.Action == "ClaimQuest")
+            {
+                RecordStat(PlayerStat.Quest, quest.Id);
+                PublishInventory(BagResult.Success);
+            }
             else CaptureProgress();
             if (option.Action == "AcceptQuest" && quest.Objective == "Reach") _checkingAreas = true;
         }

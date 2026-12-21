@@ -2,8 +2,11 @@ using System;
 using Game.Core;
 using Game.Core.Config;
 using Game.Foundation;
+using Game.Gameplay.Player;
 using Game.UI;
 using UnityEngine;
+using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
 
 namespace Game.Bootstrap
 {
@@ -14,10 +17,25 @@ namespace Game.Bootstrap
     public sealed class GameBootstrap : MonoBehaviour
     {
         private BestiaryRedDotProvider _bookDots;
+        [SerializeField] private AudioMixer _audioMixer;
+        private AudioService _audio;
+        [SerializeField] private AudioClip[] _uiSounds;
+        private UISounds _interfaceSounds;
+        [SerializeField] private AudioClip[] _playerSounds;
+        [SerializeField] private AudioClip[] _combatSounds;
+        private PlayerActionBank _actions;
 
         private void Awake()
         {
             DontDestroyOnLoad(gameObject);
+            _audio = new AudioService(transform, _audioMixer);
+            Services.Register<IAudioService>(_audio);
+            _interfaceSounds = new UISounds(_audio, _uiSounds);
+            Services.Register(_interfaceSounds);
+            _actions = new PlayerActionBank(_playerSounds);
+            Services.Register(_actions);
+            SceneManager.sceneLoaded += _actions.Load;
+            SceneManager.sceneUnloaded += _actions.Unload;
 
             var config = new ConfigService(AddressableConfigLoader.LoadAsync);
             Services.Register<IConfigService>(config);
@@ -26,7 +44,9 @@ namespace Game.Bootstrap
                 Game.Gameplay.Inventory.SqlitePlayerSaveStore.DatabasePath, PlayerPrefs.GetString("MapleTale.GuestId.v1")));
 
             Services.Register<IInputContextStack>(new InputContextStack());
-            Services.Register(new Game.Gameplay.LocalPlayerAnchor());
+            var listener = new Game.Gameplay.LocalPlayerAnchor();
+            Services.Register(listener);
+            Services.Register(new Game.Gameplay.Combat.CombatAudio(_audio, listener, _combatSounds));
             Services.Register(new Game.Gameplay.Combat.BestiaryProgress(
                 id => UnityEngine.PlayerPrefs.GetInt("MapleTale.Bestiary.v1." + id, 0),
                 (id, stage) =>
@@ -67,8 +87,23 @@ namespace Game.Bootstrap
             }
         }
 
+        private void Start() => _audio.ApplyMixer();
+        private void Update() => _audio.Tick();
+        private void LateUpdate() => _interfaceSounds.Flush();
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) _audio?.Save();
+        }
+
         private void OnDestroy()
         {
+            if (_actions != null)
+            {
+                SceneManager.sceneLoaded -= _actions.Load;
+                SceneManager.sceneUnloaded -= _actions.Unload;
+            }
+            _audio?.Save();
+            _interfaceSounds?.ClearRequest();
             _bookDots?.Dispose();
             Services.Clear();
         }

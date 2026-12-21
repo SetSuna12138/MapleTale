@@ -29,6 +29,10 @@
 1. **组合优于继承**：不要写 `BaseCharacter` 这种巨型基类。
 2. **数据与表现分离**：战斗数值、任务状态不依赖 Animator/VFX。
 3. **显式依赖**：通过 Bootstrap 注册服务，不用全局单例满天飞。
+
+客户端音频接口 IAudioService、AudioBus 与播放句柄 AudioHandle 位于 Game.Core。GameBootstrap 注册并驱动 Game.Bootstrap 中的 AudioService，持有本地混音器和声源池。演出与对话只提供已加载的片段并管理播放句柄，资源加载方负责释放 Addressables 句柄。无需新增程序集、包或网络状态。
+
+GameBootstrap 另注册 Game.Gameplay 的 PlayerActionBank，缓存动作音频和已加载地形的图层信息。NetworkPlayerMotor 在表现阶段驱动各角色的 PlayerMotionAudio，使用已有移动、动画和装备状态，不新增网络字段。
 4. **小步迭代**：每个功能可独立运行、可回滚。
 5. **能买就买**：行为树、对话、Inspector 增强优先买现成。
 6. **不为未来过度设计**：Demo 阶段不写“以后可能用到”的抽象。
@@ -43,7 +47,7 @@
 | `Game.Core` | Foundation | 当前提供服务注册表，后续承载通用游戏流程 |
 | `Game.Network` | Foundation, Core, Fusion.Unity | Fusion 封装、会话、生成、预测、RPC、按路径加载场景及接缝确认 |
 | `Game.World` | Foundation, Core, Network | 提供分区路线、地面检测、INavigationService、寻路请求调度、NavMesh 与局部 A*。Gameplay 的 NavigationService 随 Fusion 场景管理器装配 |
-| `Game.Gameplay` | Foundation, Core, Network, World, Unity.InputSystem, Unity.Cinemachine, Fusion.Unity | 玩家、镜头输入、战斗、交互。AI、任务、背包按里程碑接入 |
+| `Game.Gameplay` | Foundation, Core, Network, World, Unity.InputSystem, Unity.Cinemachine, Fusion.Unity, Unity.Addressables, Unity.ResourceManager | 玩家、镜头输入、战斗、交互。掉落物表现直接通过项目现有 Addressables 加载道具表图标，不依赖 UI。 |
 | `Game.UI` | Foundation, Core, Gameplay, Unity.InputSystem, Unity.TextMeshPro, UnityEngine.UI | 入口菜单、会话 HUD、灰盒结算、界面栈和 UI 输入路由 |
 | `Game.Bootstrap` | 其余六个运行时程序集 | 组合根、启动流程、入房菜单和路线装配 |
 | `Game.Editor` | 七个运行时程序集、Unity.Addressables.Editor、Unity.Addressables、Unity.InputSystem | 仅编辑器。路线 Inspector 和启动资源检查，使用工程已有的包 |
@@ -195,8 +199,8 @@ D:\Unity\Projects\MapleTale\
 | Settings | P1 | 画质、按键、音量 |
 | Building | P2 | 建造（暂不做） |
 | Crafting | P2 | 合成（暂不做） |
-| Weather | P2 | 天气（暂不做） |
-| DayNight | P2 | 昼夜（MVP 固定时间） |
+| Weather | P2 | 区域天气表现（已接入） |
+| DayNight | P2 | 昼夜（已接入房间模拟时间） |
 
 模块细节：Bootstrap/Session/Player/Interaction 见 [06-gameplay.md](06-gameplay.md)，NetworkCore 见 [05-network.md](05-network.md)，WorldStreaming 见 [08-world.md](08-world.md)，Combat/EnemyAI 见 [07-combat.md](07-combat.md)，Save 见 [09-save.md](09-save.md)，Audio 见 [10-art-audio.md](10-art-audio.md)。
 
@@ -244,3 +248,8 @@ Gameplay/Character/Buffs/BuffRules 处理计时、周期数值和属性修正，
 Character/Combat/SkillRank 解析技能等级。CharacterAttributes 仅在重算属性时查表，FinalStats 中的 ActiveRank 和 SlamRank 供战斗和角色面板共同读取。
 
 Gameplay/Monster/Spawning 负责区域描述、选点和种群。CellSceneManager 提供已就绪的实际场景，Network 不引用 Gameplay。编辑器菜单和预览位于 Game.Editor。
+
+Gameplay/Player/Inventory 下的 PlayerStatisticsService 维护单角色统计，AchievementService 按配置计算达成状态并处理奖励。NetworkPlayerInventory.Achievements 将主机结果同步给玩家，UI/Achievements 通过 IAchievementProgress 读取进度。主机按角色创建独立实例，随玩家离房释放。
+
+
+GameBootstrap 注册 Game.UI 的 UISounds 并于 LateUpdate 提交当帧界面反馈。该服务只读背包结果并转发原有命令，不新增网络消息。

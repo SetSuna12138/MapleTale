@@ -23,7 +23,7 @@ namespace Game.UI
 
         protected void Awake()
         {
-            if (_entry != null) WindowButton.Bind(_entry.transform, Open);
+            if (_entry != null) WindowButton.Bind(_entry.transform, Open, UISound.Silent);
             if (BadgeKey != null)
                 RedDotView.Attach(_entry.transform, Services.Get<IRedDotService>().Register(BadgeKey));
         }
@@ -74,7 +74,10 @@ namespace Game.UI
             catch (Exception error)
             {
                 if (this != null && generation == _generation)
+                {
+                    UISounds.Queue(UISound.Error);
                     Log.Error($"[{Address}] {error}");
+                }
             }
             finally
             {

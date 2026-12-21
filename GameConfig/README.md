@@ -10,7 +10,7 @@
 
 | 表 | 说明 |
 |---|---|
-| Item | 物品定义。TypeId、QualityId、EffectId 分别引用下面三张表的 Id。Icon 是占位键，尚未绑定实际资源。 |
+| Item | 物品定义。TypeId、QualityId、EffectId 分别引用下面三张表的 Id。Icon 填写图片完整 Addressables 地址，例如 `Assets/_Project/Art/UI/Items/UI_HealthPotion.png`，与 Unity 中注册的地址一致。 |
 | ItemType | 装备、消耗品、材料、任务分类。全部是 UI 筛选条件，不需要独立分类。 |
 | ItemQuality | 品质、颜色和排序。颜色以 # 开头。 |
 | ItemEffect | 0 为无效果，其他示例为生命和魔力恢复。效果未接入玩法。 |

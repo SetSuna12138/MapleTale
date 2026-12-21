@@ -38,7 +38,11 @@ namespace Game.Gameplay.Player
             if (result == TradeResult.None) return;
             TradeReply = request;
             LastTrade = result;
-            if (LastTrade == TradeResult.Success) PublishInventory(BagResult.Success);
+            if (LastTrade == TradeResult.Success)
+            {
+                RecordStat(action == TradeAction.Buy ? PlayerStat.Buy : PlayerStat.Sell, itemId);
+                PublishInventory(BagResult.Success);
+            }
         }
     }
 }

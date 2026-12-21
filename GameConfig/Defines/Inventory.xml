@@ -38,7 +38,7 @@
     <var name="MaxStack" type="int#range=[1,2147483647]" comment="堆叠上限"/>
     <var name="SellPrice" type="int#range=[0,2147483647]" comment="出售价"/>
     <var name="EffectId" type="int#ref=InventoryConfig.TbItemEffect" comment="效果ID"/>
-    <var name="Icon" type="string" comment="图标占位地址"/>
+    <var name="Icon" type="string" comment="道具图片的 Addressables 完整路径"/>
     <var name="Description" type="string" comment="物品说明"/>
     <var name="StarterCount" type="int#range=[0,10000]" comment="初始数量"/>
   </bean>

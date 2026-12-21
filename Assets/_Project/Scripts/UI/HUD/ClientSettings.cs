@@ -10,7 +10,6 @@ namespace Game.UI
 
         public static void Restore()
         {
-            AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix + "Volume", 1f));
             int quality = PlayerPrefs.GetInt(Prefix + "Quality", QualitySettings.GetQualityLevel());
             int fps = PlayerPrefs.GetInt(Prefix + "FPS", 60);
             if (System.Array.IndexOf(FrameRates, fps) < 0) fps = 60;
@@ -24,12 +23,6 @@ namespace Game.UI
                     ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow);
                 break;
             }
-        }
-
-        internal static void SaveVolume()
-        {
-            PlayerPrefs.SetFloat(Prefix + "Volume", AudioListener.volume);
-            PlayerPrefs.Save();
         }
 
         internal static void SetDisplay(Vector2Int size, FullScreenMode mode)

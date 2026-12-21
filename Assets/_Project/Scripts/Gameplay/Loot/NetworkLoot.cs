@@ -26,9 +26,9 @@ namespace Game.Gameplay.Loot
 
         private NetworkMonster _monster;
         private IConfigService _config;
-        private readonly Transform[] _markers = new Transform[DropRules.Capacity];
-        [SerializeField] private Mesh _mesh;
-        [SerializeField] private Material _material;
+        private readonly GroundLootIcon[] _markers = new GroundLootIcon[DropRules.Capacity];
+        [SerializeField] private Sprite _pouch;
+        private Camera _camera;
 
         public override void Spawned()
         {
@@ -132,26 +132,19 @@ namespace Game.Gameplay.Loot
                 var marker = _markers[i];
                 if (drop.Token == 0 || drop.Expiry.Expired(Runner))
                 {
-                    if (marker != null && marker.gameObject.activeSelf) marker.gameObject.SetActive(false);
+                    marker?.Release();
                     continue;
                 }
 
-                if (marker == null)
+                marker ??= _markers[i] = new GroundLootIcon(transform, _pouch);
+                if (marker.Token != drop.Token)
                 {
-                    marker = _markers[i] = new GameObject("Loot").transform;
-                    marker.SetParent(transform, false);
-                    marker.gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
-                    var renderer = marker.gameObject.AddComponent<MeshRenderer>();
-                    renderer.sharedMaterial = _material;
-                    var tint = new MaterialPropertyBlock();
-                    tint.SetColor("_BaseColor", new Color(1f, 0.73f, 0.12f));
-                    renderer.SetPropertyBlock(tint);
+                    bool gold = drop.ItemId == DropRules.GoldId;
+                    string path = gold ? DropRules.GoldIcon : _config.Tables.TbItem.GetOrDefault(drop.ItemId)?.Icon;
+                    marker.Bind(drop.Token, gold, path);
                 }
-                if (!marker.gameObject.activeSelf) marker.gameObject.SetActive(true);
-                bool coin = drop.ItemId == DropRules.GoldId;
-                var size = coin ? new Vector3(.31f, .09f, .31f) : Vector3.one * .24f;
-                if (marker.localScale != size) marker.localScale = size;
-                marker.SetPositionAndRotation(drop.Position, Quaternion.Euler(coin ? 0 : 35, Time.time * 65, coin ? 0 : 45));
+                if (!_camera || !_camera.isActiveAndEnabled) _camera = Camera.main;
+                marker.Present(drop.Position, _camera ? _camera.transform.rotation : Quaternion.identity);
             }
         }
 
@@ -160,13 +153,12 @@ namespace Game.Gameplay.Loot
         private void Unsubscribe()
         {
             if (_monster != null) _monster.Defeated -= RollDrops;
+            foreach (var marker in _markers) marker?.Release();
         }
 
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
             Unsubscribe();
-            foreach (var marker in _markers)
-                if (marker != null) marker.gameObject.SetActive(false);
         }
     }
 }

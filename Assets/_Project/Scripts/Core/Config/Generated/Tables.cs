@@ -13,6 +13,7 @@ namespace MapleConfig
 {
 public partial class Tables
 {
+    public AchievementConfig.TbAchievement TbAchievement {get; }
     public CombatConfig.TbBuff TbBuff {get; }
     public CharacterConfig.TbCharacter TbCharacter {get; }
     public DialogueConfig.TbDialogue TbDialogue {get; }
@@ -36,6 +37,7 @@ public partial class Tables
 
     public Tables(System.Func<string, ByteBuf> loader)
     {
+        TbAchievement = new AchievementConfig.TbAchievement(loader("achievementconfig_tbachievement"));
         TbBuff = new CombatConfig.TbBuff(loader("combatconfig_tbbuff"));
         TbCharacter = new CharacterConfig.TbCharacter(loader("characterconfig_tbcharacter"));
         TbDialogue = new DialogueConfig.TbDialogue(loader("dialogueconfig_tbdialogue"));
@@ -61,6 +63,7 @@ public partial class Tables
     
     private void ResolveRef()
     {
+        TbAchievement.ResolveRef(this);
         TbBuff.ResolveRef(this);
         TbCharacter.ResolveRef(this);
         TbDialogue.ResolveRef(this);

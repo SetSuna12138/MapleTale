@@ -26,6 +26,8 @@ namespace Game.UI
         private readonly ItemStack[] _displayed = new ItemStack[InventoryService.SlotCount];
         private readonly Button[] _slots = new Button[InventoryService.SlotCount];
         private readonly Text[] _labels = new Text[InventoryService.SlotCount];
+        private readonly ItemIconView[] _icons = new ItemIconView[InventoryService.SlotCount];
+        private ItemIconView _detailIcon;
         private int _inspected = -1;
         private RectTransform _detail;
         private Text _detailText;
@@ -39,23 +41,30 @@ namespace Game.UI
             _detail.anchorMin = Vector2.zero;
             _detail.anchorMax = Vector2.one;
             _detail.offsetMin = _detail.offsetMax = Vector2.zero;
-            panel.GetComponent<Image>().color = new Color32(42, 35, 31, 255);
+            var background = panel.GetComponent<Image>();
+            background.sprite = parent.GetComponent<Image>().sprite;
+            background.type = Image.Type.Sliced;
+            background.pixelsPerUnitMultiplier = .7f;
+            var icon = Instantiate(_content.Find("Profile/Slot0/ItemIcon").GetComponent<Image>(), _detail, false);
+            icon.rectTransform.anchoredPosition = new Vector2(20, -40);
+            icon.rectTransform.sizeDelta = new Vector2(112, 112);
+            _detailIcon = new ItemIconView(icon);
             _detailText = Instantiate(_header, _detail, false);
             _detailText.rectTransform.anchorMin = _detailText.rectTransform.anchorMax =
                 _detailText.rectTransform.pivot = new Vector2(0, 1);
-            _detailText.rectTransform.anchoredPosition = new Vector2(24, -16);
-            _detailText.rectTransform.sizeDelta = new Vector2(624, 182);
+            _detailText.rectTransform.anchoredPosition = new Vector2(146, -16);
+            _detailText.rectTransform.sizeDelta = new Vector2(506, 182);
             _detailText.alignment = TextAnchor.UpperLeft;
             _detailText.resizeTextForBestFit = true;
             _detailText.resizeTextMinSize = 14;
             _detailText.resizeTextMaxSize = 22;
             _detailText.raycastTarget = false;
-            DetailButton("返回属性", 24, CloseDetail);
-            DetailButton("卸下装备", 492, Unequip);
+            DetailButton("返回属性", 24, CloseDetail, UISound.Cancel);
+            DetailButton("卸下装备", 492, Unequip, UISound.Silent);
             CloseDetail();
         }
 
-        private void DetailButton(string caption, float x, UnityEngine.Events.UnityAction action)
+        private void DetailButton(string caption, float x, UnityEngine.Events.UnityAction action, UISound sound)
         {
             var obj = new GameObject(caption, typeof(RectTransform), typeof(Image));
             var rect = (RectTransform)obj.transform;
@@ -63,14 +72,17 @@ namespace Game.UI
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero;
             rect.anchoredPosition = new Vector2(x, 16);
             rect.sizeDelta = new Vector2(156, 44);
-            obj.GetComponent<Image>().color = new Color32(100, 74, 46, 255);
+            var image = obj.GetComponent<Image>();
+            image.sprite = transform.Find("Background").GetComponent<Image>().sprite;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 1.6f;
             var label = Instantiate(_detailText, rect, false);
             label.rectTransform.anchorMin = Vector2.zero;
             label.rectTransform.anchorMax = Vector2.one;
             label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
             label.alignment = TextAnchor.MiddleCenter;
             label.text = caption;
-            WindowButton.Bind(rect, action);
+            WindowButton.Bind(rect, action, sound);
         }
 
         private void Inspect(int slot)
@@ -80,6 +92,7 @@ namespace Game.UI
             if (!stack.IsEquipment) return;
             _inspected = slot;
             var item = _config.Tables.TbItem.Get(stack.ItemId);
+            _detailIcon.Bind(item.Icon, null, Color.white);
             _detailText.text = $"{item.Name}  #{stack.InstanceId}    ·    {item.QualityId_Ref.Name}\n" +
                 $"{item.Description}\n" + EquipmentText.Describe(_config, stack.ItemId);
             _detail.gameObject.SetActive(true);
@@ -88,6 +101,7 @@ namespace Game.UI
         private void CloseDetail()
         {
             _inspected = -1;
+            _detailIcon.Release();
             _detail.gameObject.SetActive(false);
         }
 
@@ -95,9 +109,26 @@ namespace Game.UI
         {
             if (_inspected < 0) return;
             var stack = _displayed[_inspected];
-            _bag.Request(BagAction.Unequip, _inspected, stack.ItemId, stack.InstanceId);
+            UISounds.Request(_bag, BagAction.Unequip, _inspected, stack.ItemId, stack.InstanceId);
         }
 
+
+        private void BuildGear()
+        {
+            _header = _content.Find("Profile/SlotsHeader").GetComponent<Text>();
+            BuildDetail();
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                int slot = i;
+                var root = _content.Find($"Profile/Slot{i}");
+                _slots[i] = WindowButton.Bind(root, () => Inspect(slot));
+                _icons[i] = new ItemIconView(root.Find("ItemIcon").GetComponent<Image>());
+                _labels[i] = root.Find("Label").GetComponent<Text>();
+                _labels[i].resizeTextForBestFit = true;
+                _labels[i].resizeTextMinSize = 12;
+                _labels[i].resizeTextMaxSize = 20;
+            }
+        }
 
         private void Awake()
         {
@@ -107,18 +138,7 @@ namespace Game.UI
             WindowButton.Bind(transform.Find("Header/ClosePlaceholder"), () => gameObject.SetActive(false));
             _bag = Services.Get<IInventoryService>();
             _config = Services.Get<IConfigService>();
-            _header = _content.Find("Profile/SlotsHeader").GetComponent<Text>();
-            BuildDetail();
-            for (int i = 0; i < _slots.Length; i++)
-            {
-                int slot = i;
-                var root = _content.Find($"Profile/Slot{i}");
-                _slots[i] = WindowButton.Bind(root, () => Inspect(slot));
-                _labels[i] = root.Find("Label").GetComponent<Text>();
-                _labels[i].resizeTextForBestFit = true;
-                _labels[i].resizeTextMinSize = 12;
-                _labels[i].resizeTextMaxSize = 20;
-            }
+            BuildGear();
             var nameText = _content.Find("Profile/Name").GetComponent<Text>();
             nameText.resizeTextForBestFit = true;
             nameText.resizeTextMinSize = 15;
@@ -148,6 +168,7 @@ namespace Game.UI
         private void OnDisable()
         {
             CloseDetail();
+            foreach (var icon in _icons) icon.Release();
             _stats.OnChanged -= Refresh;
             _bag.Completed -= RefreshGear;
         }
@@ -167,9 +188,14 @@ namespace Game.UI
                 _displayed[i] = item;
                 int id = item.ItemId;
                 _slots[i].interactable = id != 0;
-                _labels[i].color = id != 0 && ColorUtility.TryParseHtmlString(
-                    _config.Tables.TbItem.Get(id).QualityId_Ref.Color, out var tint) ? tint : Color.white;
-                _labels[i].text = id == 0 ? EquipmentText.Slots[i] + "  —" : EquipmentText.Slots[i] + "\n" + _config.Tables.TbItem.Get(id).Name + $" #{item.InstanceId}";
+                var data = id == 0 ? null : _config.Tables.TbItem.Get(id);
+                _icons[i].Bind(data?.Icon, null, Color.white);
+                var label = _labels[i];
+                label.rectTransform.anchoredPosition = id == 0 ? Vector2.zero : new Vector2(58, 0);
+                label.rectTransform.sizeDelta = new Vector2(id == 0 ? 142 : 76, 70);
+                label.color = id != 0 && ColorUtility.TryParseHtmlString(data.QualityId_Ref.Color, out var tint)
+                    ? tint : new Color32(212, 187, 152, 255);
+                label.text = id == 0 ? EquipmentText.Slots[i] : $"{EquipmentText.Slots[i]}\n{data.Name}";
             }
         }
 

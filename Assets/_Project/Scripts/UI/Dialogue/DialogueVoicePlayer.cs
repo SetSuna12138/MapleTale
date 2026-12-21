@@ -1,4 +1,5 @@
 using System;
+using Game.Core;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -7,15 +8,15 @@ namespace Game.UI
 {
     internal sealed class DialogueVoicePlayer
     {
-        private readonly AudioSource _source;
+        private readonly IAudioService _audio = Services.Get<IAudioService>();
+        private readonly GameObject _owner;
+        private AudioHandle _playback;
         private AsyncOperationHandle<AudioClip> _handle;
         private int _version;
 
         public DialogueVoicePlayer(GameObject owner)
         {
-            _source = owner.AddComponent<AudioSource>();
-            _source.playOnAwake = false;
-            _source.spatialBlend = 0;
+            _owner = owner;
         }
 
         public async void Play(MapleConfig.DialogueConfig.Audio voice)
@@ -27,29 +28,25 @@ namespace Game.UI
             {
                 _handle = Addressables.LoadAssetAsync<AudioClip>(voice.Address);
                 var clip = await _handle.Task;
-                if (version != _version || !_source) return;
+                if (version != _version) return;
+                if (!_owner || !_owner.activeInHierarchy) { Stop(); return; }
                 if (clip == null || _handle.Status != AsyncOperationStatus.Succeeded)
                     throw new InvalidOperationException(voice.Address);
-                _source.volume = voice.Volume;
-                _source.clip = clip;
-                _source.Play();
+                _playback = _audio.Play(clip, AudioBus.Voice, voice.Volume);
             }
             catch (Exception error)
             {
                 if (version != _version) return;
                 Stop();
-                Debug.LogWarning($"Dialogue audio {voice.Id}: {error.Message}");
+                Game.Foundation.Log.Warn($"Dialogue audio {voice.Id}: {error.Message}");
             }
         }
 
         public void Stop()
         {
             _version++;
-            if (_source)
-            {
-                _source.Stop();
-                _source.clip = null;
-            }
+            _audio.Stop(_playback);
+            _playback = default;
             if (_handle.IsValid()) Addressables.Release(_handle);
             _handle = default;
         }

@@ -13,6 +13,15 @@ namespace Game.Gameplay.Player
     {
         private NetworkPlayerHealth _health;
         private const int MaxSlots = 210;
+        private int _gearOffset;
+
+        internal bool HasWornGear()
+        {
+            if (!Object || !Object.IsValid || _gearOffset <= 0) return false;
+            for (int i = 0; i < InventoryService.SlotCount; i++)
+                if (BagState[_gearOffset + i] != 0) return true;
+            return false;
+        }
         [Networked, Capacity(MaxSlots + InventoryService.SlotCount)]
         private NetworkArray<long> BagState => default;
         [Networked] private int BagVersion { get; set; }
@@ -24,9 +33,18 @@ namespace Game.Gameplay.Player
 
         public override void Spawned()
         {
+#if UNITY_EDITOR
+            TestSession = false;
+            _testAction = TestAction.None;
+            TestMessage = null;
+#endif
+            _gearOffset = Services.Get<IConfigService>().Tables.TbInventory.Get(1).InitialCapacity;
             _health = GetComponent<NetworkPlayerHealth>();
             _seenVersion = 0;
             _tradePending = false;
+            AchievementPending = false;
+            AchievementMessage = "";
+            _seenAchievementVersion = _seenUnlocks = 0;
             if (HasStateAuthority)
             {
                 _serverBag = new InventoryService(Services.Get<IConfigService>(), GroceryShop.StartingGold);
@@ -74,7 +92,11 @@ namespace Game.Gameplay.Player
             var result = DropRules.Collect(_serverBag, ref drop.Token, requested, drop.ItemId, drop.Count,
                 drop.Expiry.Expired(Runner), (transform.position - drop.Position).sqrMagnitude);
             if (result == BagResult.Stale) return false;
-            if (result == BagResult.Success && drop.ItemId != DropRules.GoldId) CreditObjective("Collect", drop.ItemId, drop.Count);
+            if (result == BagResult.Success && drop.ItemId != DropRules.GoldId)
+            {
+                RecordStat(PlayerStat.Collect, drop.ItemId, drop.Count);
+                CreditObjective("Collect", drop.ItemId, drop.Count);
+            }
             PublishInventory(result);
             return result == BagResult.Success;
         }
@@ -117,6 +139,7 @@ namespace Game.Gameplay.Player
 
         private void RefreshInventory()
         {
+            RefreshAchievements();
             _localQuests?.Sync(QuestStates);
             if (_tradePending && TradeReply == _requestedTrade) _tradePending = false;
             if (_localBag == null || _seenVersion == BagVersion) return;
@@ -146,6 +169,8 @@ namespace Game.Gameplay.Player
             _dirty = false;
             _retryAt = 0;
             _serverBag = null;
+            _achievements = null;
+            OnAchievementUnlocked = null;
         }
     }
 }

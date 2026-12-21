@@ -38,14 +38,15 @@ namespace Game.Gameplay.Player
                 if (store.Recovered) Log.Warn("[Save] Recovered player from backup.");
                 _store = store;
                 _snapshot = data ?? new PlayerData { PlayerId = id, Objectives = new int[32] };
+                InitializeAchievements();
                 _health.ProgressChanged += CaptureProgress;
                 PublishInventory(BagResult.Success);
-                _dirty = data == null || store.Recovered;
             }
             catch (Exception ex)
             {
                 Log.Error($"[Save] Read failed. Saving disabled for this character. {ex.Message}");
                 _store = null;
+                _achievements = null;
                 _dirty = false;
                 _serverBag = new InventoryService(Services.Get<IConfigService>(), GroceryShop.StartingGold);
                 _serverBag.Seed();
@@ -66,6 +67,7 @@ namespace Game.Gameplay.Player
         private void CaptureProgress()
         {
             if (_store == null) return;
+            if (SyncMilestones()) PublishAchievements();
             _serverBag.Capture(_snapshot);
             _snapshot.Level = _health.Stats.Level;
             _snapshot.Experience = _health.Experience;
@@ -89,6 +91,9 @@ namespace Game.Gameplay.Player
 
         private void FlushProgress()
         {
+#if UNITY_EDITOR
+            if (TestSession) return;
+#endif
             if (!_dirty || _store == null) return;
             try
             {
