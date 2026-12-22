@@ -1,6 +1,6 @@
 # MapleTale
 
-**Windows 第一章试玩版：[下载 MapleTale v1.0.0（390 MB）](https://github.com/SetSuna12138/MapleTale/releases/tag/v1.0.0)**。下载 Assets 中的 M0.zip，解压后运行游戏；下方 Unity 与 Git LFS 配置用于源码开发。
+**Windows 第一章试玩版：[下载 MapleTale 最新发布版](https://github.com/SetSuna12138/MapleTale/releases/latest)**。下载 Assets 中的 Windows 试玩压缩包（非 Source code），完整解压后运行游戏；下方 Unity 与 Git LFS 配置用于源码开发。
 
 MapleTale 是一款 2–4 人合作探索的第三人称 PvE 动作冒险游戏。当前是可开发试玩的 [M2 原型](plan/M2/M2.md)，使用 Photon Fusion Host 模式，测试房间最多支持 1 名主机和 3 名客户端。M0、M1 的验收记录保留在 [归档](plan/archive/README.md)。
 
