@@ -7751,7 +7751,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 22, y: -174}
+  m_AnchoredPosition: {x: 22, y: -230}
   m_SizeDelta: {x: 410, y: 342}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &1812000158
@@ -15088,6 +15088,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1920772fc9434d0b87d8defa76197b1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.UI::Game.UI.CharacterStatusView
+  _statusPanel: {fileID: 1812000005}
+  _attackUp: {fileID: 21300000, guid: 9aad46afc7014c29b16a0b120c629fc6, type: 3}
+  _regen: {fileID: 21300000, guid: 4b6e664d5cc04aa59b6ebc89c6f1f245, type: 3}
+  _slow: {fileID: 21300000, guid: 03e237f20c5744cca5bd20bd34497836, type: 3}
+  _poison: {fileID: 21300000, guid: b15d754e926440048df45f4923ec2cca, type: 3}
+  _intimidate: {fileID: 21300000, guid: 8a4486f39d1446acbe6e02f5faf24604, type: 3}
   _level: {fileID: 1812000019}
   _hp: {fileID: 1812000039}
   _mp: {fileID: 1812000055}

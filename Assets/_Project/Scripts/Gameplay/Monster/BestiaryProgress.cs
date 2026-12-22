@@ -16,6 +16,26 @@ namespace Game.Gameplay.Combat
         private readonly Action<int, int> _writeViewed;
         public event Action<int> Changed;
         public event Action<int, bool> UnreadChanged;
+        public event Action OnCharacterChanged;
+        private bool _active = true;
+
+        internal void SwitchCharacter(Inventory.SqliteConnection db, string owner = null)
+        {
+            _active = false;
+            _known.Clear();
+            _viewed.Clear();
+            if (db != null)
+            {
+                db.Query("SELECT enemy,stage,viewed FROM CharacterBestiary WHERE owner=?", row =>
+                {
+                    int id = checked((int)Inventory.SqliteConnection.Number(row, 0));
+                    _known[id] = (Discovery)Inventory.SqliteConnection.Number(row, 1);
+                    _viewed[id] = (Discovery)Inventory.SqliteConnection.Number(row, 2);
+                }, owner);
+                _active = true;
+            }
+            OnCharacterChanged?.Invoke();
+        }
 
         public BestiaryProgress(Func<int, int> read, Action<int, int> write,
             Func<int, int> readViewed = null, Action<int, int> writeViewed = null)
@@ -28,7 +48,7 @@ namespace Game.Gameplay.Combat
 
         public Discovery Get(int id)
         {
-            if (id <= 0) return Discovery.Unknown;
+            if (!_active || id <= 0) return Discovery.Unknown;
             if (_known.TryGetValue(id, out var value)) return value;
             int saved = _read(id);
             value = saved is 1 or 2 ? (Discovery)saved : Discovery.Unknown;
@@ -60,7 +80,7 @@ namespace Game.Gameplay.Combat
 
         internal void Record(int id, Discovery stage)
         {
-            if (id <= 0 || stage <= Get(id)) return;
+            if (!_active || id <= 0 || stage <= Get(id)) return;
             bool wasUnread = IsUnread(id);
             _known[id] = stage;
             _write(id, (int)stage);

@@ -1,5 +1,11 @@
 # 卡通渲染与美术音频规范
 
+### 2026-12-21 渲染资源引用清理
+
+项目 URP DefaultVolumeProfile 移除四个未列入 components 的失效子对象。原配置 GUID 和生效列表不变，Unity 读取的 19 个有效组件逐项序列化哈希一致。TMP 自带的 28 号 HDRP 示例移除四个灯光附加组件、一个相机附加组件和 VisualEnvironment，保留灯光、相机和空的示例 Volume Profile。其他序列化数据逐块比对一致。仅清理已有资源，无新增素材或渲染开销项。项目未使用 HDRP，如需在 HDRP 工程运行该示例，应重新导入原版示例。未进行实机截图和性能对比。
+
+角色血蓝栏下固定预留状态行，任务栏顶部距画布顶部 230 个布局单位。绿色剑与叶表示奋勇和回春，红底靴、骷髅、星环表示迟缓、孢毒、震慑。迟缓与震慑共用减速槽，按配置 ID 区分。图标右下显示剩余秒数，到期后其余图标向左靠拢。
+
 > 美术方向与玩法参考《塞尔达传说 旷野之息》和《塞尔达传说 王国之泪》，见 [ADR-014](04-adr.md#adr-014四人合作探索与美术方向)。做 Shader、资产、特效、UI、音频前先读本文。
 
 ## 1. 渲染目标
@@ -203,7 +209,7 @@ SessionMusic 经 IAudioService 借用最多两个 Music 声源，按正弦曲线
 
 ### 吊桥对白重制
 
-森域之王与古龙低语采用用户本人录音，经 Tools/BridgePerformance.py 离线处理，保留原镜头和 Voice 总线。王声第二句字幕在 29.45 秒切换。详见[王声](art/bridge-forest-king.md)和[低语](art/bridge-dragon-whisper.md)。
+森域之王与古龙低语采用用户本人录音，经 Tools/Audio/BridgePerformance.py 离线处理，保留原镜头和 Voice 总线。王声第二句字幕在 29.45 秒切换。详见[王声](art/bridge-forest-king.md)和[低语](art/bridge-dragon-whisper.md)。
 
 
 ### 雨声音量与地面掉落

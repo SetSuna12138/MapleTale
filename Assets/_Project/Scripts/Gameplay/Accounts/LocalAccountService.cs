@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Game.Core;
+using Game.Gameplay.Combat;
 using static Game.Gameplay.Inventory.SqliteConnection;
 
 namespace Game.Gameplay.Inventory
@@ -11,33 +12,22 @@ namespace Game.Gameplay.Inventory
     {
         private const int Iterations = 600000;
         private readonly string _path;
-        private readonly Guid _oldGuest;
+        public CharacterPreferences Preferences { get; }
         private string _account;
         public string Username { get; private set; }
         public CharacterSummary Selected { get; private set; }
+        public BestiaryProgress Journal { get; }
 
-        public LocalAccountService(string path, string oldGuest)
+        public LocalAccountService(string path)
         {
             _path = path;
-            Guid.TryParseExact(oldGuest, "N", out _oldGuest);
+            Journal = new BestiaryProgress(_ => 0, (enemy, stage) => SaveDiscovery(enemy, stage, 0),
+                null, (enemy, stage) => SaveDiscovery(enemy, stage, stage));
+            Journal.SwitchCharacter(null);
+            Preferences = new CharacterPreferences(path);
         }
 
-        internal static void Migrate(SqliteConnection db)
-        {
-            db.Execute("BEGIN IMMEDIATE");
-            db.Execute(@"CREATE TABLE IF NOT EXISTS Account(
-                id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, salt TEXT NOT NULL,
-                passwordHash TEXT NOT NULL, iterations INTEGER NOT NULL,
-                created INTEGER NOT NULL, lastLogin INTEGER) STRICT");
-            db.Execute(@"CREATE TABLE IF NOT EXISTS Character(
-                id TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES Account(id),
-                name TEXT NOT NULL, saveKey TEXT UNIQUE NOT NULL, profession TEXT NOT NULL,
-                created INTEGER NOT NULL, lastLogin INTEGER, UNIQUE(account,name)) STRICT");
-            db.Execute("PRAGMA user_version=2");
-            db.Execute("COMMIT");
-        }
-
-        private SqliteConnection Open() => SqlitePlayerSaveStore.OpenDatabase(_path);
+        private SqliteConnection Open() => SaveDatabase.Open(_path);
         private static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         private static string CheckName(string value, int min, int max)
@@ -107,24 +97,13 @@ namespace Game.Gameplay.Inventory
         public void Logout()
         {
             Selected = null;
+            Preferences.Clear();
+            Journal.SwitchCharacter(null);
             _account = null;
             Username = null;
         }
 
         private string Account => _account ?? throw new InvalidOperationException("请先登录。");
-
-        private static bool Empty(SqliteConnection db)
-        {
-            bool empty = false;
-            db.Query("SELECT NOT EXISTS(SELECT 1 FROM Character)", row => empty = Number(row, 0) != 0);
-            return empty;
-        }
-
-        public bool IsFirstCharacter()
-        {
-            using var db = Open();
-            return Empty(db);
-        }
 
         public List<CharacterSummary> Characters()
         {
@@ -143,11 +122,10 @@ namespace Game.Gameplay.Inventory
             name = CheckName(name, 1, 12);
             using var db = Open();
             db.Execute("BEGIN IMMEDIATE");
-            bool first = Empty(db);
-            string id = (first && _oldGuest != Guid.Empty ? _oldGuest : Guid.NewGuid()).ToString("N");
+            string id = Guid.NewGuid().ToString("N");
             db.Execute(@"INSERT INTO Character VALUES(?,?,?,?,?,?,NULL)
                 ON CONFLICT(account,name) DO NOTHING", id, Account, name,
-                first ? "host" : "local_" + id, "冒险者", Now);
+                "local_" + id, "冒险者", Now);
             db.Query("SELECT changes()", row =>
             {
                 if (Number(row, 0) == 0) throw new ArgumentException("当前账号已有同名角色。");
@@ -158,11 +136,42 @@ namespace Game.Gameplay.Inventory
         public void Select(string id)
         {
             Selected = null;
+            Preferences.Clear();
+            Journal.SwitchCharacter(null);
             var character = Characters().Find(c => c.Id == id);
             if (character == null) throw new ArgumentException("此角色不属于当前账号。");
             using var db = Open();
             db.Execute("UPDATE Character SET lastLogin=? WHERE id=? AND account=?", Now, id, Account);
             Selected = character;
+            try
+            {
+                Preferences.Load(db, character.Id);
+                Journal.SwitchCharacter(db, character.Id);
+            }
+            catch
+            {
+                Selected = null;
+                Preferences.Clear();
+                Journal.SwitchCharacter(null);
+                throw;
+            }
+        }
+
+        private void SaveDiscovery(int enemy, int stage, int viewed)
+        {
+            if (Selected == null) return;
+            try
+            {
+                using var db = Open();
+                db.Execute(@"INSERT INTO CharacterBestiary(owner,enemy,stage,viewed) VALUES(?,?,?,?)
+                    ON CONFLICT(owner,enemy) DO UPDATE SET
+                    stage=max(stage,excluded.stage),viewed=max(viewed,excluded.viewed)",
+                    Selected.Id, enemy, stage, viewed);
+            }
+            catch (System.IO.IOException ex)
+            {
+                Game.Foundation.Log.Error($"[Bestiary] 保存图鉴失败。{ex.Message}");
+            }
         }
     }
 }

@@ -20,9 +20,9 @@
 
 ## 来源与制作
 
-在项目根目录执行 `python -B Tools/CombatAudio.py` 重制，使用 Python 3.10 以上、NumPy 和 PATH 中的 FFmpeg。[母版脚本](../../Tools/CombatAudio.py) 复用 BridgeAudio 的时钟与包络、PlayerAudio 的解码和[玩家动作原件](player-audio.md)中的 swish-6、swish-8、cloth1–3、impactSoft_heavy_000–001，许可和署名见原记录。滤波、裁去开头静音、变速、错时混合，合成低频后按目标峰值导出。首制使用心跳 PCM 导入模板，新建 GUID，重制保留已有 .meta。
+在项目根目录执行 `python -B Tools/Audio/CombatAudio.py` 重制，使用 Python 3.10 以上、NumPy 和 PATH 中的 FFmpeg。[母版脚本](../../Tools/Audio/CombatAudio.py) 复用 BridgeAudio 的时钟与包络、PlayerAudio 的解码和[玩家动作原件](player-audio.md)中的 swish-6、swish-8、cloth1–3、impactSoft_heavy_000–001，许可和署名见原记录。滤波、裁去开头静音、变速、错时混合，合成低频后按目标峰值导出。首制使用心跳 PCM 导入模板，新建 GUID，重制保留已有 .meta。
 
-下列 [18 个原件](../../Tools/CombatSources/) 由 3D Valley MCP 免费库提供，均为 CC0 1.0，平台未列包版本。无付费生成。原件链接及平台署名如下。
+下列 [18 个原件](../../Tools/Audio/CombatSources/) 由 3D Valley MCP 免费库提供，均为 CC0 1.0，平台未列包版本。无付费生成。原件链接及平台署名如下。
 
 - [Slash.wav](https://static.3dvalley.com/px/px-ninja-sfx.Slash/Slash.wav) · "Slash Sound 1" by Pixel-Boy and AAA, Ninja Adventure (Pixel-Boy and AAA), CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=px%3Apx-ninja-sfx.Slash)
 - [Slash2.wav](https://static.3dvalley.com/px/px-ninja-sfx.Slash2/Slash2.wav) · "Slash Sound 2" by Pixel-Boy and AAA, Ninja Adventure (Pixel-Boy and AAA), CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=px%3Apx-ninja-sfx.Slash2)

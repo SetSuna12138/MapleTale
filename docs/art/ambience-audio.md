@@ -2,7 +2,7 @@
 
 用于森林日夜、风动树叶、溪流、瀑布和吊桥。样件共 5 条交叉淡化循环和 3 个木响变体，共享 Ambience 组与项目音频池。纯声音不涉及视距、图形预算或碰撞。未试听或运行验证，接缝、环境层次、重复感、并发与内存待验收。鸟鸣若仍能听见合成器旋律则换用独立鸟鸣录音，水声如有重复感则换成长录音。
 
-[离线母版](../../Tools/AmbienceAudio.py) 使用 Python、NumPy 和 FFmpeg，读取 [MP3 原件](../../Tools/AmbienceSources)，写入 [Audio/SFX](../../Assets/_Project/Audio/SFX) 的 SFX_Ambience 前缀文件。首版采用单声道 32 kHz 16 位 PCM，五条循环的 PCM 数据预计合计约 6.1 MiB。
+[离线母版](../../Tools/Audio/AmbienceAudio.py) 使用 Python、NumPy 和 FFmpeg，读取 [MP3 原件](../../Tools/Audio/AmbienceSources)，写入 [Audio/SFX](../../Assets/_Project/Audio/SFX) 的 SFX_Ambience 前缀文件。首版采用单声道 32 kHz 16 位 PCM，五条循环的 PCM 数据预计合计约 6.1 MiB。
 
 | 名称 | 设计时长 | 处理 |
 |---|---|---|

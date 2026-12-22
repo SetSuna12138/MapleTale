@@ -1,5 +1,11 @@
 # 技术栈
 
+### Photon 本地源码调整（2026-12-21）
+
+在项目固定的 Unity 6000.6.7f1 下，FusionBehaviourStatisticsPage 和 NetworkProjectConfigImporterEditor 使用 CurrentAssemblies.GetLoadedAssemblies() 枚举已加载程序集。版本面板与 FusionPluginProjectSettings 的增量导出通过 GetLoadedAssemblyPath() 读取路径。没有可读文件时，面板回退到程序集版本，增量导出仍按编译输出的绝对路径匹配。升级 SDK 后复查 UAC0005、UAC0007，核对统计类型、版本显示及编译路径。此调整不改动网络协议、同步字段或会话配置。
+
+为让 Unity 按文件名识别辅助类，将 Fusion.Unity.Editor.cs 中的 FusionUnitySurrogateBaseWrapper 和 RegionHandler.cs 中的 MonoBehaviourEmpty 各自移至同目录同名文件。保留原程序集、命名空间、编译条件和类体。更新 SDK 时先检查厂商是否已拆分，避免合并文件和独立文件重复定义。升级后复测编辑器代理创建和区域回调。
+
 > 引擎、包与工具的选型依据。新增包、升级引擎或更换关键技术前必须读本文并更新。
 
 ## 1. 当前工程

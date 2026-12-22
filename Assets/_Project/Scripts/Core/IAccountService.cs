@@ -28,7 +28,6 @@ namespace Game.Core
         Task RegisterAsync(string username, string password);
         Task LoginAsync(string username, string password);
         void Logout();
-        bool IsFirstCharacter();
         List<CharacterSummary> Characters();
         void CreateCharacter(string name);
         void Select(string id);

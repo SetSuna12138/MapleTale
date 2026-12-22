@@ -2,19 +2,32 @@ using Game.Core.Config;
 
 namespace Game.Gameplay.Inventory
 {
-    // Local session bindings. Resolve a stack from the current snapshot on each use.
+    // Bind item IDs only. Resolve a stack from the current snapshot on each use.
     public sealed class QuickSlots
     {
         public const int Size = 9;
         private readonly int[] _items = new int[Size];
         private readonly IConfigService _config;
         private readonly IInventoryService _bag;
+        private readonly CharacterPreferences _preferences;
         public int this[int index] => _items[index];
 
-        public QuickSlots(IConfigService config, IInventoryService bag)
+        public QuickSlots(IConfigService config, IInventoryService bag, CharacterPreferences preferences = null)
         {
             _config = config;
             _bag = bag;
+            _preferences = preferences;
+            var saved = preferences?.ReadSlots();
+            if (saved != null)
+            {
+                for (int i = 0; i < Size; i++)
+                {
+                    int id = saved[i];
+                    if (id > 0 && config.TryGetItem(id, out var row) && row.TypeId == 2 &&
+                        System.Array.IndexOf(_items, id) < 0) _items[i] = id;
+                }
+                return;
+            }
             int index = 0;
             foreach (var item in config.Tables.TbItem.DataList)
             {
@@ -31,6 +44,7 @@ namespace Game.Gameplay.Inventory
             int previous = System.Array.IndexOf(_items, itemId);
             if (previous >= 0) _items[previous] = 0;
             if (previous != index) _items[index] = itemId;
+            _preferences?.SaveSlots(_items);
             return true;
         }
 

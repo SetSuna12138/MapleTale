@@ -10,7 +10,6 @@ namespace Game.Gameplay.Combat
         public bool SequenceActive => Runner && Runner.SceneManager is Game.Network.CellSceneManager scenes &&
             scenes.State && scenes.State.IsSequenceActive;
 
-        private const double HitstopSeconds = 0.065;
         private const int WarningSegments = 48;
 
         [SerializeField, Min(1)] private int _enemyId = 1;
@@ -31,11 +30,11 @@ namespace Game.Gameplay.Combat
         [Networked, OnChangedRender(nameof(ApplyAttackWarning))]
         public TickTimer AttackWarning { get; private set; }
 
-        private Vector3 _restScale;
+        private HitReaction _reaction;
         private readonly Collider[] _nearbyPlayers = new Collider[4];
         private TickTimer _attackTimer;
         private int _lastRenderedHp;
-        private double _hitstopUntil;
+        [Networked] private int HitHeading { get; set; }
 
         private float _safeRadius = 1f;
         internal Collider TargetCollider => _body;
@@ -60,7 +59,7 @@ namespace Game.Gameplay.Combat
             }
             else ApplyBody();
 
-            _restScale = _visual.localScale;
+            _reaction.Bind(HitTick);
             _lastRenderedHp = Hp;
             Game.Core.Services.TryGet<CombatAudio>(out _combatAudio);
             _heardStrike = StrikeTick;
@@ -131,6 +130,7 @@ namespace Game.Gameplay.Combat
                 return false;
 
             Hp = remaining;
+            HitHeading = HitReaction.Heading(transform, attacker.transform);
             HitCritical = critical || (HitTick == Runner.Tick.Raw && HitCritical);
             HitTick = Runner.Tick.Raw;
             if (Hp == 0)

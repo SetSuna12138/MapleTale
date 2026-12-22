@@ -9,18 +9,7 @@ namespace Game.Gameplay.Inventory
 {
     public sealed class SqlitePlayerSaveStore : IPlayerSaveStore
     {
-        public static string DatabasePath
-        {
-            get
-            {
-                string root = Path.GetDirectoryName(UnityEngine.Application.dataPath);
-                // Builds in this checkout share the editor's world.
-                for (var dir = new DirectoryInfo(root); dir != null; dir = dir.Parent)
-                    if (File.Exists(Path.Combine(dir.FullName, "ProjectSettings", "ProjectVersion.txt")))
-                        return Path.Combine(dir.FullName, "LocalData", "world_01.sqlite3");
-                return Path.Combine(UnityEngine.Application.persistentDataPath, "Saves", "world_01.sqlite3");
-            }
-        }
+        public static string DatabasePath => SaveDatabase.DatabasePath;
 
         private readonly string _path;
         private readonly string _id;
@@ -34,52 +23,7 @@ namespace Game.Gameplay.Inventory
             _legacy = new PlayerSaveStore(legacyRoot, id);
         }
 
-        private SqliteConnection Open() => OpenDatabase(_path);
-
-        internal static SqliteConnection OpenDatabase(string path)
-        {
-            var db = new SqliteConnection(path);
-            try
-            {
-                long version = -1;
-                db.Query("PRAGMA user_version", r => version = Number(r, 0));
-                if (version < 0 || version > 3) throw new NotSupportedException("Unsupported save database version.");
-                if (version == 0) CreateDatabase(db);
-                if (version < 2) LocalAccountService.Migrate(db);
-                if (version < 3) MigrateAchievements(db);
-                return db;
-            }
-            catch { db.Dispose(); throw; }
-        }
-
-        private static void CreateDatabase(SqliteConnection db)
-        {
-            db.Execute("BEGIN IMMEDIATE");
-            db.Execute("CREATE TABLE Player(id TEXT PRIMARY KEY, level INTEGER NOT NULL CHECK(level>0), xp INTEGER NOT NULL CHECK(xp>=0), capacity INTEGER NOT NULL, saved INTEGER NOT NULL) STRICT");
-            const string owner = "player TEXT PRIMARY KEY REFERENCES Player(id) ON DELETE CASCADE";
-            db.Execute($"CREATE TABLE PlayerCurrency({owner}, gold INTEGER NOT NULL CHECK(gold>=0)) STRICT");
-            db.Execute($"CREATE TABLE Recovery({owner}, snapshot TEXT NOT NULL) STRICT");
-            const string child = "player TEXT NOT NULL REFERENCES Player(id) ON DELETE CASCADE";
-            db.Execute($"CREATE TABLE PlayerInventory({child}, slot INTEGER, item INTEGER, count INTEGER CHECK(count>0), instance INTEGER, PRIMARY KEY(player,slot)) STRICT");
-            db.Execute($"CREATE TABLE PlayerEquipment({child}, slot INTEGER, item INTEGER, instance INTEGER CHECK(instance>0), PRIMARY KEY(player,slot)) STRICT");
-            db.Execute($"CREATE TABLE PlayerQuest({child}, quest INTEGER, stage INTEGER CHECK(stage BETWEEN 0 AND 3), progress INTEGER CHECK(progress>=0), PRIMARY KEY(player,quest)) STRICT");
-            db.Execute("PRAGMA user_version=1");
-            db.Execute("COMMIT");
-        }
-
-        private static void MigrateAchievements(SqliteConnection db)
-        {
-            db.Execute("BEGIN IMMEDIATE");
-            db.Execute(@"CREATE TABLE PlayerAchievement(
-                player TEXT PRIMARY KEY REFERENCES Player(id) ON DELETE CASCADE,
-                unlocked INTEGER NOT NULL CHECK(unlocked BETWEEN 0 AND 1073741823),
-                claimed INTEGER NOT NULL CHECK((claimed & ~unlocked)=0),
-                stats TEXT NOT NULL) STRICT");
-            db.Execute("INSERT INTO PlayerAchievement SELECT id,0,0,'[]' FROM Player");
-            db.Execute("ALTER TABLE Recovery ADD COLUMN version INTEGER NOT NULL DEFAULT 1");
-            db.Execute("PRAGMA user_version=3");
-            db.Execute("COMMIT");
-        }
+        private SqliteConnection Open() => SaveDatabase.Open(_path);
 
         public List<string> Players()
         {

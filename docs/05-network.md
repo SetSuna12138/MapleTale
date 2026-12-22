@@ -1,5 +1,7 @@
 # 网络架构
 
+玩家和怪物分别同步 HurtHeading、HitHeading，由主机写入受击远离攻击者的水平角度加一，零表示无物理冲击。渲染端按 HurtTick、HitTick 去重，生成时跳过历史命中。同 tick 多次直击取最后方向，暴击标志合并。联机双方需使用相同的网络字段版本。
+
 会话入口在 `Network/Session`，玩家生成在 `Network/Spawning`，分区加载与确认在 `Network/Streaming`。玩家和怪物的 Fusion 组件随玩法模块组织。
 
 > 写任何网络功能前必读。需要改协议、权威划分或同步方式时，先过 [04-adr.md](04-adr.md)。
@@ -127,7 +129,7 @@ NetworkPlayerInventory 同步 Gold、TradeReply、LastTrade，主机和客户端
 
 访客使用 ConnectionToken 携带本机稳定 GUID。房主拒绝空标识和同时在线的重复访客，仅读取自己的磁盘档案。详见 09-save.md。
 
-本地账号选角后才能创建或加入房间，访客 ConnectionToken 改为所选角色 GUID 的 16 字节。首个角色保留原设备访客 GUID。房主存档键与访客 GUID 分开。
+本地账号选角后才能创建或加入房间，访客 ConnectionToken 使用所选角色 GUID 的 16 字节。所有新角色独立生成 GUID，不复用旧设备访客身份。已存在的角色保留原有标识。房主存档键与访客 GUID 分开。
 
 ### 房间聊天
 

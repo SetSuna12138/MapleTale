@@ -9,12 +9,12 @@
 | [SFX_BridgeDragonRetreat.wav](../../Assets/_Project/Audio/SFX/SFX_BridgeDragonRetreat.wav) | 34.6–38.8 | 变速呼啸叠加低频滑音和延迟回响，后半段淡出 |
 | [SFX_BridgeGoldenLeaves.wav](../../Assets/_Project/Audio/SFX/SFX_BridgeGoldenLeaves.wav) | 36.4–40 | 风声叠加五次叶片翻动声及清亮泛音，末尾渐弱 |
 
-通过 3D Valley 免费库取得两份 CC0 1.0 [原件](../../Tools/BridgeSources/)，未使用付费生成。
+通过 3D Valley 免费库取得两份 CC0 1.0 [原件](../../Tools/Audio/BridgeSources/)，未使用付费生成。
 
 - [whoosh-slow-hard.wav](https://static.3dvalley.com/wz/wz-sfx-kit.whoosh-slow-hard/whoosh-slow-hard.wav) · "Whoosh slow and hard", Wyzowl, CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=wz%3Awz-sfx-kit.whoosh-slow-hard)
 - [Wind.wav](https://static.3dvalley.com/px/px-ninja-sfx.Wind/Wind.wav) · "Wind Sound 1" by Pixel-Boy and AAA, Ninja Adventure (Pixel-Boy and AAA), CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=px%3Apx-ninja-sfx.Wind)
 
-Codex 编写[离线母版脚本](../../Tools/BridgeRetreatAudio.py)。在项目根目录用 Python 3、NumPy 和 PATH 中的 FFmpeg 执行 `python Tools/BridgeRetreatAudio.py` 可重制两段，保留同名 .meta。沿用 48 kHz 单声道 PCM 16 位预载设置，目标峰值各 −4 dBFS，原始采样共 748,800 字节，两段最多同时播放各一份。按用户要求未回读、试听或运行验证。待验收项目包括导入、低语尾音与下坠声衔接、金叶和环境风过渡、晚加入、打断及实机性能。
+Codex 编写[离线母版脚本](../../Tools/Audio/BridgeRetreatAudio.py)。在项目根目录用 Python 3、NumPy 和 PATH 中的 FFmpeg 执行 `python Tools/Audio/BridgeRetreatAudio.py` 可重制两段，保留同名 .meta。沿用 48 kHz 单声道 PCM 16 位预载设置，目标峰值各 −4 dBFS，原始采样共 748,800 字节，两段最多同时播放各一份。按用户要求未回读、试听或运行验证。待验收项目包括导入、低语尾音与下坠声衔接、金叶和环境风过渡、晚加入、打断及实机性能。
 
 ## 第六阶段制作单
 
@@ -23,12 +23,12 @@ Codex 编写[离线母版脚本](../../Tools/BridgeRetreatAudio.py)。在项目�
 | [SFX_BridgeTreeBurst.wav](../../Assets/_Project/Audio/SFX/SFX_BridgeTreeBurst.wav) | 26–27.95 | 双层降调闪烁声叠加五度与八度泛音，气流渐强至冲击波抵达 |
 | [SFX_BridgeShockwave.wav](../../Assets/_Project/Audio/SFX/SFX_BridgeShockwave.wav) | 27.25–28 | 快速风声分层降调，叠加下滑的低频重击，尾声淡出给森域之王的对白让位 |
 
-两段沿用第五阶段的 48 kHz、16 位、单声道 PCM 预载设置，目标峰值各 −4 dBFS，合计原始采样 259,200 字节。每个客户端最多叠加两段。通过 3D Valley 免费库下载 [Wyzowl SFX Kit](https://github.com/wyzowl/sfx-kit) 的两份 CC0 1.0 [原件](../../Tools/BridgeSources/)，未使用付费生成。
+两段沿用第五阶段的 48 kHz、16 位、单声道 PCM 预载设置，目标峰值各 −4 dBFS，合计原始采样 259,200 字节。每个客户端最多叠加两段。通过 3D Valley 免费库下载 [Wyzowl SFX Kit](https://github.com/wyzowl/sfx-kit) 的两份 CC0 1.0 [原件](../../Tools/Audio/BridgeSources/)，未使用付费生成。
 
 - [shimmer-medium-sparkle.wav](https://static.3dvalley.com/wz/wz-sfx-kit.shimmer-medium-sparkle/shimmer-medium-sparkle.wav) · "Shimmer medium sparkle", Wyzowl, CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=wz%3Awz-sfx-kit.shimmer-medium-sparkle)
 - [whoosh-fast-hard.wav](https://static.3dvalley.com/wz/wz-sfx-kit.whoosh-fast-hard/whoosh-fast-hard.wav) · "Whoosh fast and hard", Wyzowl, CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=wz%3Awz-sfx-kit.whoosh-fast-hard)
 
-Codex 编写[离线母版脚本](../../Tools/BridgeTreeAudio.py)，复用第四、五阶段的音频函数。在项目根目录用 Python 3、NumPy 和 PATH 中的 FFmpeg 执行 `python Tools/BridgeTreeAudio.py` 可重制以上两段 WAV，保留同名 .meta。按用户要求未回读、试听或运行验证。两段均为待验收样件，需复核导入设置、冲击与画面同步、混音余量、对白起音、晚加入与打断收尾及实机性能。
+Codex 编写[离线母版脚本](../../Tools/Audio/BridgeTreeAudio.py)，复用第四、五阶段的音频函数。在项目根目录用 Python 3、NumPy 和 PATH 中的 FFmpeg 执行 `python Tools/Audio/BridgeTreeAudio.py` 可重制以上两段 WAV，保留同名 .meta。按用户要求未回读、试听或运行验证。两段均为待验收样件，需复核导入设置、冲击与画面同步、混音余量、对白起音、晚加入与打断收尾及实机性能。
 
 ## 第五阶段制作单
 
@@ -40,7 +40,7 @@ Codex 编写[离线母版脚本](../../Tools/BridgeTreeAudio.py)，复用第四�
 | [SFX_BridgeShake.wav](../../Assets/_Project/Audio/SFX/SFX_BridgeShake.wav) | 17.5–21.5 | 木板撞击和吱响错拍回弹，合成低频桥震与绳索受力声 |
 | [SFX_BridgeDragonCharge.wav](../../Assets/_Project/Audio/SFX/SFX_BridgeDragonCharge.wav) | 20–26 | 倒放降调充能声，加入加速脉动及气流，末尾快速收声 |
 
-通过 3D Valley 免费库下载下列 CC0 1.0 [原件](../../Tools/BridgeSources/)，未调用付费生成。由 Codex 编写[离线母版脚本](../../Tools/BridgeThreatAudio.py)，用 Python 3、NumPy 和 PATH 中的 FFmpeg 执行 `python Tools/BridgeThreatAudio.py`，仅重制以上三段 WAV。GUID 随同名 .meta 保留。
+通过 3D Valley 免费库下载下列 CC0 1.0 [原件](../../Tools/Audio/BridgeSources/)，未调用付费生成。由 Codex 编写[离线母版脚本](../../Tools/Audio/BridgeThreatAudio.py)，用 Python 3、NumPy 和 PATH 中的 FFmpeg 执行 `python Tools/Audio/BridgeThreatAudio.py`，仅重制以上三段 WAV。GUID 随同名 .meta 保留。
 
 - [creak2.ogg](https://static.3dvalley.com/kn/rpg-audio.creak2/creak2.ogg) · "Creak 2", Kenney, CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=kn%3Arpg-audio.creak2)
 - [wood_misc_03.ogg](https://static.3dvalley.com/rd/rd-metal-wood.wood_misc_03/wood_misc_03.ogg) · "Misc Wood Sound 3" by rubberduck, rubberduck (OpenGameArt), CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=rd%3Ard-metal-wood.wood_misc_03)
@@ -58,9 +58,9 @@ Codex 编写[离线母版脚本](../../Tools/BridgeTreeAudio.py)，复用第四�
 
 ## 来源和重制
 
-Codex 为本项目编写[合成脚本](../../Tools/BridgeAudio.py)。第四阶段制作时尚未接入 3D Valley。两段声音完全由正弦波、固定种子噪声、频谱滤波和包络合成，无第三方录音、模型音色或外部采样，无外部音源署名要求。AI 用于编写脚本，生成 WAV 不调用在线服务。
+Codex 为本项目编写[合成脚本](../../Tools/Audio/BridgeAudio.py)。第四阶段制作时尚未接入 3D Valley。两段声音完全由正弦波、固定种子噪声、频谱滤波和包络合成，无第三方录音、模型音色或外部采样，无外部音源署名要求。AI 用于编写脚本，生成 WAV 不调用在线服务。
 
-在项目根目录用 Python 3 和 NumPy 2.3.5 执行 `python Tools/BridgeAudio.py` 可覆盖生成这两段 WAV。随机种子、频段、增益和时序均保存在脚本中。保留同名 .meta 和 GUID，调整节奏后同步检查演出触发时间。
+在项目根目录用 Python 3 和 NumPy 2.3.5 执行 `python Tools/Audio/BridgeAudio.py` 可覆盖生成这两段 WAV。随机种子、频段、增益和时序均保存在脚本中。保留同名 .meta 和 GUID，调整节奏后同步检查演出触发时间。
 
 ## 预算和验收
 

@@ -34,9 +34,8 @@
     /// <inheritdoc />
     public override void Init() {
       var behaviourList = new List<Type>();
-      Assembly[] allLoadedAssemblies = AppDomain.CurrentDomain.GetAssemblies();
       TypeInfo baseTypeInfo = typeof(SimulationBehaviour).GetTypeInfo();
-      foreach (var assembly in allLoadedAssemblies) {
+      foreach (var assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies()) {
         foreach (var type in assembly.DefinedTypes) {
           if (type.IsSubclassOf(baseTypeInfo)) {
             behaviourList.Add(type);

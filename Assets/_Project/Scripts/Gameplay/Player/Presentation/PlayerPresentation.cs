@@ -8,6 +8,7 @@ namespace Game.Gameplay.Player
         [SerializeField] private Transform _visual;
         [SerializeField] private Transform _rescueBar;
         [SerializeField] private bool _usesAnimatedDownedPose;
+        internal Transform Visual => _visual;
         private Vector3 _standingPosition;
         private Quaternion _standingRotation;
 

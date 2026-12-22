@@ -23,6 +23,13 @@ namespace Game.UI
                     Update(entry.EnemyId, journal.IsUnread(entry.EnemyId));
                 }
             journal.UnreadChanged += Update;
+            journal.OnCharacterChanged += Refresh;
+        }
+
+        private void Refresh()
+        {
+            using (_dots.Batch())
+                foreach (int id in _paths.Keys) Update(id, _journal.IsUnread(id));
         }
 
         private void Update(int id, bool unread)
@@ -31,6 +38,10 @@ namespace Game.UI
                 _dots.SetCount(key, unread ? 1 : 0, unread ? "解锁图鉴信息" : "已查看图鉴");
         }
 
-        public void Dispose() => _journal.UnreadChanged -= Update;
+        public void Dispose()
+        {
+            _journal.UnreadChanged -= Update;
+            _journal.OnCharacterChanged -= Refresh;
+        }
     }
 }

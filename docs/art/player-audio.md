@@ -18,9 +18,9 @@
 
 ## 母版与来源
 
-在项目根目录执行 `python -B Tools/PlayerAudio.py` 可重制。使用 Python 3.10 以上、NumPy、PATH 中的 FFmpeg。[制作脚本](../../Tools/PlayerAudio.py) 复用 BridgeAudio.py 的采样时钟与包络、UiAudio.py 的配件解码。经滤波、裁切、变速、错时叠加与低频合成后导出，初次生成复用心跳的 PCM 导入模板，重制时保留已有 GUID。复用[界面音效母版](ui-audio.md)中的 handleSmallLeather.ogg、beltHandle1.ogg、metalClick.ogg，许可和署名见原记录。
+在项目根目录执行 `python -B Tools/Audio/PlayerAudio.py` 可重制。使用 Python 3.10 以上、NumPy、PATH 中的 FFmpeg。[制作脚本](../../Tools/Audio/PlayerAudio.py) 复用 BridgeAudio.py 的采样时钟与包络、UiAudio.py 的配件解码。经滤波、裁切、变速、错时叠加与低频合成后导出，初次生成复用心跳的 PCM 导入模板，重制时保留已有 GUID。复用[界面音效母版](ui-audio.md)中的 handleSmallLeather.ogg、beltHandle1.ogg、metalClick.ogg，许可和署名见原记录。
 
-经 3D Valley MCP 免费库检索并下载以下 [22 个原件](../../Tools/PlayerSources/)，均为 CC0 1.0，库未标注素材包版本，无付费生成。保留平台署名记录。
+经 3D Valley MCP 免费库检索并下载以下 [22 个原件](../../Tools/Audio/PlayerSources/)，均为 CC0 1.0，库未标注素材包版本，无付费生成。保留平台署名记录。
 
 - [swish-6.wav](https://static.3dvalley.com/ad/ad-artisticdude-rpg-sfx.swish-6/swish-6.wav) · "Swish 10", artisticdude, CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=ad%3Aad-artisticdude-rpg-sfx.swish-6)
 - [swish-8.wav](https://static.3dvalley.com/ad/ad-artisticdude-rpg-sfx.swish-8/swish-8.wav) · "Swish 12", artisticdude, CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=ad%3Aad-artisticdude-rpg-sfx.swish-8)

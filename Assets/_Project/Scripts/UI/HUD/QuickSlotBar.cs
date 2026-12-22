@@ -67,7 +67,11 @@ namespace Game.UI
             _input = Services.Get<IInputContextStack>();
             _windows = Services.Get<IUIStack>();
             _config = Services.Get<IConfigService>();
-            if (_bag != bag) _slots = new QuickSlots(_config, bag);
+            if (_bag != bag)
+            {
+                Services.TryGet<CharacterPreferences>(out var preferences);
+                _slots = new QuickSlots(_config, bag, preferences);
+            }
             _bag = bag;
             _bag.Model.OnChanged += Refresh;
             _bag.Completed += Report;

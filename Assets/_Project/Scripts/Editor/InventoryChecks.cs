@@ -97,18 +97,17 @@ namespace Game.Editor
             string db = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".sqlite3");
             try
             {
-                var old = Guid.NewGuid().ToString("N");
-                var accounts = new LocalAccountService(db, old);
+                var accounts = new LocalAccountService(db);
                 string password = Guid.NewGuid().ToString("N");
                 await accounts.RegisterAsync("Maple001", password);
                 try { await accounts.LoginAsync("maple001", password + "x"); throw new Exception("Wrong password accepted"); }
                 catch (ArgumentException) { }
                 await accounts.LoginAsync("maple001", password);
-                Require(accounts.IsFirstCharacter(), "First character");
+                Require(accounts.Characters().Count == 0, "First character");
                 accounts.CreateCharacter("枫叶");
                 accounts.CreateCharacter("晨光");
                 var roles = accounts.Characters();
-                Require(roles.Count == 2 && roles[0].SaveKey == "host" && roles[0].Id == old &&
+                Require(roles.Count == 2 && roles[0].SaveKey == "local_" + roles[0].Id && roles[0].Id != roles[1].Id &&
                     roles[1].SaveKey == "local_" + roles[1].Id, "Independent save keys");
                 accounts.Select(roles[1].Id);
                 accounts.Logout();
@@ -116,7 +115,7 @@ namespace Game.Editor
                 await accounts.RegisterAsync("Maple002", password);
                 await accounts.LoginAsync("Maple002", password);
                 Require(accounts.Characters().Count == 0, "Account isolation");
-                try { accounts.Select(old); throw new Exception("Cross account selection"); }
+                try { accounts.Select(roles[0].Id); throw new Exception("Cross account selection"); }
                 catch (ArgumentException) { }
                 accounts.CreateCharacter("枫叶");
                 Require(accounts.Characters()[0].SaveKey != "host", "Legacy owner unique");

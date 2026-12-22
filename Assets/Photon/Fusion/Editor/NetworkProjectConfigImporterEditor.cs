@@ -78,17 +78,20 @@ namespace Fusion.Editor {
 
     private static void VersionInfoGUI() {
       if (string.IsNullOrEmpty(_allVersionInfo)) {
-        var assemblies = System.AppDomain.CurrentDomain.GetAssemblies();
-        foreach (var asm in assemblies) {
+        foreach (var asm in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies()) {
           var assemblyFullName = asm.FullName;
-          if (assemblyFullName.StartsWith("Fusion.Runtime,")) {
-            _version = $"{NetworkRunner.BuildStage} / {NetworkRunner.BuildType} / {System.Diagnostics.FileVersionInfo.GetVersionInfo(asm.Location).ProductVersion}";
+          if (!assemblyFullName.StartsWith("Fusion.") && !assemblyFullName.StartsWith("Fusion,")) {
+            continue;
           }
 
-          if (assemblyFullName.StartsWith("Fusion.") || assemblyFullName.StartsWith("Fusion,")) {
-            var fileVersion = System.Diagnostics.FileVersionInfo.GetVersionInfo(asm.Location).ToString();
-            _allVersionInfo += $"{assemblyFullName.Substring(0, assemblyFullName.IndexOf(",", StringComparison.Ordinal))}: {fileVersion} \n";
+          var path = asm.GetLoadedAssemblyPath();
+          var fileVersion = File.Exists(path) ? System.Diagnostics.FileVersionInfo.GetVersionInfo(path) : null;
+          var version = fileVersion?.ProductVersion ?? asm.GetName().Version?.ToString();
+          if (assemblyFullName.StartsWith("Fusion.Runtime,")) {
+            _version = $"{NetworkRunner.BuildStage} / {NetworkRunner.BuildType} / {version}";
           }
+
+          _allVersionInfo += $"{asm.GetName().Name}: {fileVersion?.ToString() ?? version} \n";
         }
       }
 

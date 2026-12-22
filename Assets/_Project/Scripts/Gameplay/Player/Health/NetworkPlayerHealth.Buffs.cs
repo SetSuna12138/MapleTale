@@ -94,7 +94,8 @@ namespace Game.Gameplay.Player
                 var state = Effects[i];
                 int remaining = unchecked(state.EndTick - Runner.Tick.Raw);
                 int seconds = state.Id == 0 || remaining <= 0 ? 0 : (remaining - 1) / Runner.TickRate + 1;
-                stats.SyncEffect(i, seconds == 0 ? null : _buffTable.Get(state.Id).Name, seconds);
+                stats.SyncEffect(i, seconds == 0 ? null : _buffTable.Get(state.Id).Name, seconds,
+                    seconds == 0 ? 0 : state.Id);
             }
         }
     }

@@ -9,7 +9,7 @@ namespace Game.Gameplay.Player
 {
     [RequireComponent(typeof(NetworkCharacterController), typeof(PlayerInputReader), typeof(NetworkPlayerCombat))]
     [RequireComponent(typeof(NetworkPlayerHealth), typeof(NetworkPlayerRevive), typeof(PlayerPresentation))]
-    public sealed class NetworkPlayerMotor : NetworkBehaviour, ICellActivity
+    public sealed partial class NetworkPlayerMotor : NetworkBehaviour, ICellActivity
     {
         [SerializeField] private Transform _view;
         [SerializeField] private int _profileId = 1;
@@ -100,6 +100,7 @@ namespace Game.Gameplay.Player
 
         public override void Spawned()
         {
+            _enemyLayer = LayerMask.NameToLayer("Enemy");
             _motor = GetComponent<NetworkCharacterController>();
             _profile = Profile;
             CharacterStatSource.Apply(_profile, _motor);
@@ -342,13 +343,17 @@ namespace Game.Gameplay.Player
 
             float previousZ = transform.position.z;
             _supportNormal = Vector3.zero;
+            _enemySupport = null;
+            _checkingFeet = true;
             _recordSupport = snapToGround && _motor.Velocity.y <= 0f;
             _motor.Move(direction);
             _recordSupport = false;
             bool supportedAfterMove = _motor.Grounded;
             if (wasGrounded && !supportedAfterMove) SnapToWalkableGround(previousPosition);
-            if ((supportedAfterMove || !_motor.Grounded) && _supportNormal.y > 0f)
+            if (!_enemySupport && (supportedAfterMove || !_motor.Grounded) && _supportNormal.y > 0f)
                 SlideOnSteepSurface(previousPosition);
+            _checkingFeet = false;
+            if (_enemySupport) SlideOffEnemy(previousPosition);
 
             // Fusion derives velocity from displacement, including the rise of a ramp.
             // Never carry that rise into the next tick as a jump impulse.
@@ -429,14 +434,6 @@ namespace Game.Gameplay.Player
         private bool _recordSupport;
         private Vector3 _supportNormal;
 
-        // Only use contacts from this simulation tick. A floor wins over a nearby wall.
-        private void OnControllerColliderHit(ControllerColliderHit hit)
-        {
-            if (!_recordSupport || hit.controller != _controller ||
-                hit.normal.y <= _supportNormal.y || hit.point.y >= _controller.bounds.center.y)
-                return;
-            _supportNormal = hit.normal;
-        }
 
         private void SlideOnSteepSurface(Vector3 previousPosition)
         {
@@ -498,7 +495,7 @@ namespace Game.Gameplay.Player
 
         private bool CanStandOn(Collider other)
         {
-            return other && other != _controller && !other.transform.IsChildOf(transform) &&
+            return other && other.gameObject.layer != _enemyLayer && other != _controller && !other.transform.IsChildOf(transform) &&
                 !Physics.GetIgnoreLayerCollision(_controller.gameObject.layer, other.gameObject.layer) &&
                 !Physics.GetIgnoreCollision(_controller, other);
         }

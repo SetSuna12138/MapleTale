@@ -44,14 +44,14 @@ GameBootstrap 另注册 Game.Gameplay 的 PlayerActionBank，缓存动作音频�
 | 程序集 | 依赖 | 职责 |
 |---|---|---|
 | `Game.Foundation` | — | 当前提供统一日志，后续承载基础工具和对象池 |
-| `Game.Core` | Foundation | 当前提供服务注册表，后续承载通用游戏流程 |
+| `Game.Core` | Foundation, Luban.Runtime | 服务注册、配置表、输入及音频接口 |
 | `Game.Network` | Foundation, Core, Fusion.Unity | Fusion 封装、会话、生成、预测、RPC、按路径加载场景及接缝确认 |
 | `Game.World` | Foundation, Core, Network | 提供分区路线、地面检测、INavigationService、寻路请求调度、NavMesh 与局部 A*。Gameplay 的 NavigationService 随 Fusion 场景管理器装配 |
 | `Game.Gameplay` | Foundation, Core, Network, World, Unity.InputSystem, Unity.Cinemachine, Fusion.Unity, Unity.Addressables, Unity.ResourceManager | 玩家、镜头输入、战斗、交互。掉落物表现直接通过项目现有 Addressables 加载道具表图标，不依赖 UI。 |
-| `Game.UI` | Foundation, Core, Gameplay, Unity.InputSystem, Unity.TextMeshPro, UnityEngine.UI | 入口菜单、会话 HUD、灰盒结算、界面栈和 UI 输入路由 |
-| `Game.Bootstrap` | 其余六个运行时程序集 | 组合根、启动流程、入房菜单和路线装配 |
+| `Game.UI` | Foundation, Core, Gameplay, Unity.InputSystem, Unity.Addressables, Unity.ResourceManager, Unity.TextMeshPro, UnityEngine.UI | 入口菜单、会话 HUD、灰盒结算、界面栈和 UI 输入路由 |
+| `Game.Bootstrap` | 其余六个运行时程序集、Unity.Addressables、Unity.ResourceManager | 组合根、启动流程、入房菜单和路线装配 |
 | `Game.Editor` | 七个运行时程序集、Unity.Addressables.Editor、Unity.Addressables、Unity.InputSystem | 仅编辑器。路线 Inspector 和启动资源检查，使用工程已有的包 |
-| `Game.Tests.EditMode` | Network, World, Gameplay, Editor, Fusion.Runtime, Fusion.Common, Unity Test Framework | 仅编辑器。验证程序集依赖、资源装配、接缝、加载时限、战斗和救援规则 |
+| `Game.Tests.EditMode` | Core, Network, World, Gameplay, Editor, Fusion.Runtime, Fusion.Common, Unity Test Framework | 仅编辑器。验证程序集依赖、资源装配、接缝、加载时限、战斗和救援规则 |
 
 ### 3.2 硬性规则
 
@@ -75,6 +75,14 @@ D:\Unity\Projects\MapleTale\
   docs/                  # 规范文档（入口 docs/README.md）
     art/                 # 美术制作、导入与验收规范，入口 00-art-bible.md
   plan/                  # 执行计划（入口 plan/README.md）
+  Builds/                # 本机构建，Archive/ 保留旧 Build 中的版本
+  LocalArtifacts/        # 本地历史资料，Backups/ 与 chat/，不参与构建
+  Tools/
+    Audio/               # 音频制作脚本和配套来源目录
+    UI/                  # 图标母版
+    DragonHead/          # 演出模型源文件和导出脚本
+    SQLite/              # 本地数据库工具
+  GameConfig/            # Luban 表、定义与专用生成工具
   Assets/
     _Project/
       Art/
@@ -95,7 +103,7 @@ D:\Unity\Projects\MapleTale\
           Environment/       # 环境 Shader、Shader Graph 和子图
         UI/                  # 入口背景、图标与界面素材
           Items/             # 道具表 Icon 列对应的 Addressables Sprite
-        Res/                 # 遗留图标，待迁移至 UI/Icons
+          Icons/             # 历史图标原图，未接入运行时
       Audio/
         Music/
         SFX/
@@ -130,18 +138,31 @@ D:\Unity\Projects\MapleTale\
           Game.Foundation.asmdef
         Core/
           Game.Core.asmdef
+          Audio/             # 音频接口、总线与句柄
         Network/
           Game.Network.asmdef
         World/
           Game.World.asmdef
+          Map/               # 地图点与注册表
+          Navigation/        # 路径搜索与请求调度
         Gameplay/
           Game.Gameplay.asmdef
+          Accounts/          # 本机账号、角色选择与偏好
+          Persistence/       # 角色存档契约、数据和旧版 JSON 读写
+            SQLite/          # 连接、数据库迁移和角色记录
+          Inventory/         # 物品、货币、商店、快捷栏和背包快照
         UI/
           Game.UI.asmdef
         Bootstrap/
           Game.Bootstrap.asmdef
+          Audio/             # 声源池、环境声、音乐与演出音频
+          Sequences/         # 桥段与森林演出装配
         Editor/
           Game.Editor.asmdef
+          Checks/            # 自动检查与诊断命令
+          Windows/           # 调试与测试窗口
+          World/             # 地图烘焙、接缝和区域 Inspector
+          Dialogue/          # 对话编辑工具
       Tests/
         EditMode/
           Game.Tests.EditMode.asmdef
@@ -151,9 +172,6 @@ D:\Unity\Projects\MapleTale\
         Addressables/
   Packages/
   ProjectSettings/
-  Tools/                     # 规划
-    Build/
-    ConfigExport/
   .gitignore
 ```
 
@@ -220,7 +238,7 @@ Bootstrap 注册 Game.Core 的 IInputContextStack 和 Game.UI 的 IUIStack。Cor
 
 Game.Bootstrap 引用 Unity.Addressables 和 Unity.ResourceManager，负责读取 GameConfig 标签的 TextAsset。Game.Core 的 ConfigService 持有解析后的表，业务通过 IConfigService 查询。
 
-背包数据和增删命令位于 Gameplay/Inventory。UI/Backpack 按需加载窗口，Game.UI 引用现有 Unity.Addressables 和 Unity.ResourceManager。Bootstrap 按会话装配本地背包，未接入网络与存档。
+背包数据和增删命令位于 Gameplay/Inventory。UI/Backpack 按需加载窗口，Game.UI 引用现有 Unity.Addressables 和 Unity.ResourceManager。NetworkPlayerInventory 负责同步，InventoryService 负责背包快照与恢复，角色档读写由 Gameplay/Persistence 负责。
 
 Gameplay/Character 维护本地 CharacterStats 与既有战斗参数的读取适配。UI/Character 负责角色窗口，UI/HUD/HudWindowLauncher 统一加载和释放会话窗口，UI/Stack/WindowButton 负责绑定按钮。
 
@@ -241,7 +259,7 @@ Gameplay/Character 维护本地 CharacterStats 与既有战斗参数的读取适
 
 Gameplay/Loot 保存掉落规则和怪物掉落的网络状态，Interaction 负责选取目标，Player/Inventory 在主机执行入包，UI/HUD/LootPrompt 负责拾取提示。
 
-Gameplay/Equipment/EquipmentComparison 按部位对比装备词条，UI/Backpack/EquipmentText 统一格式化。Gameplay/Inventory/QuickSlots 保存本次会话的本地物品绑定，UI/HUD/QuickSlotBar 读取输入并复用背包使用命令。没有新增网络字段。
+Gameplay/Equipment/EquipmentComparison 按部位对比装备词条，UI/Backpack/EquipmentText 统一格式化。Gameplay/Inventory/QuickSlots 维护本地物品绑定，Gameplay/Accounts/CharacterPreferences 按角色保存偏好，UI/HUD/QuickSlotBar 读取输入并复用背包使用命令。没有新增网络字段。
 
 Gameplay/Character/Buffs/BuffRules 处理计时、周期数值和属性修正，NetworkPlayerHealth.Buffs 管理主机状态与清理。CharacterStats 向角色 HUD 发布本地效果变化。
 

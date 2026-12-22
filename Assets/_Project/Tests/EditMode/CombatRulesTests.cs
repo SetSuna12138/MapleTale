@@ -9,6 +9,29 @@ namespace Game.Tests
 {
     public sealed class CombatRulesTests
     {
+        [TestCase(0, true)]
+        [TestCase(9, false)]
+        [TestCase(10, false)]
+        [TestCase(14, false)]
+        [TestCase(15, true)]
+        [TestCase(29, true)]
+        public void BasicFacingLocksUntilRecovery(int tick, bool allowed)
+        {
+            Assert.AreEqual(allowed, CombatRules.CanTurnBasic(tick, 10, 5));
+        }
+
+        [TestCase(0f, true)]
+        [TestCase(29.99f, true)]
+        [TestCase(-29.99f, true)]
+        [TestCase(30.01f, false)]
+        [TestCase(-30.01f, false)]
+        [TestCase(180f, false)]
+        public void BasicArcUsesHorizontalFacing(float angle, bool expected)
+        {
+            Vector3 target = Quaternion.Euler(0, angle, 0) * Vector3.right + Vector3.up;
+            Assert.AreEqual(expected, CombatRules.InBasicArc(Vector3.right, target));
+        }
+
         [TestCase(0, 0, 1)]
         [TestCase(1, 18, 2)]
         [TestCase(2, 48, 3)]

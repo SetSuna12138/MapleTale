@@ -18,7 +18,7 @@ namespace Game.Gameplay.Player
             }
             else if (HasStateAuthority && action == PlayerCombatAction.BasicAttack && !_hitThisAction &&
                 CombatRules.InHitWindow(elapsed, _basicAttack.WindupTicks, _basicAttack.ActiveTicks))
-                _hitThisAction = TryHitTarget(_basicAttack, new AttackSnapshot(_health, _health.Stats.BasicPower));
+                _hitThisAction = TryHitTarget(_basicAttack, new AttackSnapshot(_health, _health.Stats.BasicPower), true);
         }
 
         internal void LandSlam()
@@ -59,7 +59,7 @@ namespace Game.Gameplay.Player
             return CombatHit.Damage(attack, target, skill.DefenseK, roll);
         }
 
-        private bool TryHitTarget(SkillConfig skill, AttackSnapshot attack)
+        private bool TryHitTarget(SkillConfig skill, AttackSnapshot attack, bool basic = false)
         {
             Vector3 center = transform.position + Vector3.up * 0.9f;
             int hitCount = Runner.GetPhysicsScene().OverlapSphere(
@@ -69,6 +69,8 @@ namespace Game.Gameplay.Player
                 if (_attackHits[i].TryGetComponent<NetworkMonster>(out var target) &&
                     target.Runner == Runner && target.Hp > 0)
                 {
+                    if (basic && !CombatRules.InBasicArc(transform.forward, _attackHits[i].bounds.center - center))
+                        continue;
                     // A hit that rounds to zero still consumes the window; never reroll next tick.
                     int damage = ResolveDamage(skill, attack, target, out bool critical);
                     target.TryTakeHit(_health, damage, critical);

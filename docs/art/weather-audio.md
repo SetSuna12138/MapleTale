@@ -2,7 +2,7 @@
 
 2026-12-21。供 2–4 人探索时的本地环境混音使用，与其他声音共用 24 路池。纯音频无模型、视距或渲染预算。场景应限制相邻材质的同时播放数量，给对白和战斗反馈留出空间。
 
-[原件](../../Tools/WeatherSources)由 3D Valley 免费音效库获取。[离线脚本](../../Tools/WeatherAudio.py)使用 Python、NumPy 和 FFmpeg，在 [Audio/SFX](../../Assets/_Project/Audio/SFX) 生成 SFX_Weather 系列单声道 32 kHz 16 位 PCM。Codex 辅助编写加工脚本，采用固定随机种子。已有同名 meta 保持原 GUID。
+[原件](../../Tools/Audio/WeatherSources)由 3D Valley 免费音效库获取。[离线脚本](../../Tools/Audio/WeatherAudio.py)使用 Python、NumPy 和 FFmpeg，在 [Audio/SFX](../../Assets/_Project/Audio/SFX) 生成 SFX_Weather 系列单声道 32 kHz 16 位 PCM。Codex 辅助编写加工脚本，采用固定随机种子。已有同名 meta 保持原 GUID。
 
 | 文件后缀 | 设计时长 | 处理 |
 |---|---|---|

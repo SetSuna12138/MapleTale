@@ -14,7 +14,7 @@
 
 ## 母版与许可
 
-经 3D Valley MCP 免费库检索并下载以下七份 CC0 1.0 [原件](../../Tools/UiSources/)。无需强制署名，保留平台提供的作者记录。未使用付费生成。库未标注素材包版本。
+经 3D Valley MCP 免费库检索并下载以下七份 CC0 1.0 [原件](../../Tools/Audio/UiSources/)。无需强制署名，保留平台提供的作者记录。未使用付费生成。库未标注素材包版本。
 
 - [handleSmallLeather.ogg](https://static.3dvalley.com/kn/rpg-audio.handleSmallLeather/handleSmallLeather.ogg) · "Small Leather Handled 1", Kenney, CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=kn%3Arpg-audio.handleSmallLeather)
 - [beltHandle1.ogg](https://static.3dvalley.com/kn/rpg-audio.beltHandle1/beltHandle1.ogg) · "Belt Handle 1", Kenney, CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=kn%3Arpg-audio.beltHandle1)
@@ -24,7 +24,7 @@
 - [glass_003.ogg](https://static.3dvalley.com/kn/interface-sounds.glass_003/glass_003.ogg) · "Glass Click 3", Kenney, CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=kn%3Ainterface-sounds.glass_003)
 - [swish-7.wav](https://static.3dvalley.com/ad/ad-artisticdude-rpg-sfx.swish-7/swish-7.wav) · "Swish 11", artisticdude, CC0 1.0, via 3D Valley (https://3dvalley.com/sound-effects?asset=ad%3Aad-artisticdude-rpg-sfx.swish-7)
 
-AI 辅助编写[离线制作脚本](../../Tools/UiAudio.py)。在项目根目录使用 Python 3.10 以上、NumPy 和 PATH 内的 FFmpeg 执行 `python Tools/UiAudio.py`。脚本复用 BridgeAudio.py 的采样率和包络函数，经滤波、变速、错时叠加与合成泛音后导出。初次生成沿用心跳声的 PCM 导入模板，重制保留已有 GUID。
+AI 辅助编写[离线制作脚本](../../Tools/Audio/UiAudio.py)。在项目根目录使用 Python 3.10 以上、NumPy 和 PATH 内的 FFmpeg 执行 `python Tools/Audio/UiAudio.py`。脚本复用 BridgeAudio.py 的采样率和包络函数，经滤波、变速、错时叠加与合成泛音后导出。初次生成沿用心跳声的 PCM 导入模板，重制保留已有 GUID。
 
 ## 预算与验收
 

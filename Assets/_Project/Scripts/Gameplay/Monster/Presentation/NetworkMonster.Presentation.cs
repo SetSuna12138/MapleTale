@@ -99,8 +99,8 @@ namespace Game.Gameplay.Combat
             if (!HasStateAuthority) ApplyBody();
             CheckSight();
             RenderCombatAudio();
-            if (_hitstopUntil > 0 && Time.unscaledTimeAsDouble >= _hitstopUntil)
-                RestoreVisual();
+            if (Hp <= 0) _reaction.Bind(HitTick);
+            else _reaction.Render(_visual, Runner.Tick.Raw, HitTick, HitHeading, HitCritical, true);
         }
 
         public override void Despawned(NetworkRunner runner, bool hasState)
@@ -108,28 +108,12 @@ namespace Game.Gameplay.Combat
             _lastRenderedHp = 0;
             _enemy = null;
             Defeated -= GrantKillExperience;
-            RestoreVisual();
+            _reaction.Reset();
         }
 
         private void ReportHp()
         {
-            int hp = Hp;
-            if (hp > 0 && hp < _lastRenderedHp)
-            {
-                _visual.localScale = new Vector3(_restScale.x, _restScale.y * 0.85f, _restScale.z);
-                _hitstopUntil = Time.unscaledTimeAsDouble + HitstopSeconds;
-            }
-
-            _lastRenderedHp = hp;
-        }
-
-        private void RestoreVisual()
-        {
-            if (_hitstopUntil == 0)
-                return;
-
-            _visual.localScale = _restScale;
-            _hitstopUntil = 0;
+            _lastRenderedHp = Hp;
         }
     }
 }

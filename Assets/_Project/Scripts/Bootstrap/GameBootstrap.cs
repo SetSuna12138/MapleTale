@@ -40,26 +40,16 @@ namespace Game.Bootstrap
             var config = new ConfigService(AddressableConfigLoader.LoadAsync);
             Services.Register<IConfigService>(config);
             Preload(config);
-            Services.Register<IAccountService>(new Game.Gameplay.Inventory.LocalAccountService(
-                Game.Gameplay.Inventory.SqlitePlayerSaveStore.DatabasePath, PlayerPrefs.GetString("MapleTale.GuestId.v1")));
+            var accounts = new Game.Gameplay.Inventory.LocalAccountService(
+                Game.Gameplay.Inventory.SqlitePlayerSaveStore.DatabasePath);
+            Services.Register<IAccountService>(accounts);
+            Services.Register(accounts.Preferences);
 
             Services.Register<IInputContextStack>(new InputContextStack());
             var listener = new Game.Gameplay.LocalPlayerAnchor();
             Services.Register(listener);
             Services.Register(new Game.Gameplay.Combat.CombatAudio(_audio, listener, _combatSounds));
-            Services.Register(new Game.Gameplay.Combat.BestiaryProgress(
-                id => UnityEngine.PlayerPrefs.GetInt("MapleTale.Bestiary.v1." + id, 0),
-                (id, stage) =>
-                {
-                    UnityEngine.PlayerPrefs.SetInt("MapleTale.Bestiary.v1." + id, stage);
-                    UnityEngine.PlayerPrefs.Save();
-                },
-                id => UnityEngine.PlayerPrefs.GetInt("MapleTale.Bestiary.Viewed.v1." + id, 0),
-                (id, stage) =>
-                {
-                    UnityEngine.PlayerPrefs.SetInt("MapleTale.Bestiary.Viewed.v1." + id, stage);
-                    UnityEngine.PlayerPrefs.Save();
-                }));
+            Services.Register(accounts.Journal);
             var dots = new RedDotService();
             Services.Register<IRedDotService>(dots);
             _bookDots = new BestiaryRedDotProvider(dots, Services.Get<Game.Gameplay.Combat.BestiaryProgress>());

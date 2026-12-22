@@ -871,51 +871,5 @@ namespace Photon.Realtime
         }
     }
 
-    #if SUPPORTED_UNITY
-    internal class MonoBehaviourEmpty : MonoBehaviour
-    {
-        internal Action<RegionHandler> onCompleteCall;
-        private RegionHandler obj;
 
-        public static MonoBehaviourEmpty BuildInstance(string id = null)
-        {
-            GameObject go = new GameObject(id ?? nameof(MonoBehaviourEmpty));
-            DontDestroyOnLoad(go);
-
-            return go.AddComponent<MonoBehaviourEmpty>();
-        }
-
-        public void SelfDestroy()
-        {
-            Destroy(this.gameObject);
-        }
-
-        void Update()
-        {
-            if (this.obj != null)
-            {
-                this.onCompleteCall(obj);
-                this.obj = null;
-                this.onCompleteCall = null;
-                this.SelfDestroy();
-            }
-        }
-
-        public void CompleteOnMainThread(RegionHandler obj)
-        {
-            this.obj = obj;
-        }
-
-        public void StartCoroutineAndDestroy(IEnumerator coroutine)
-        {
-            StartCoroutine(Routine());
-
-            IEnumerator Routine()
-            {
-                yield return coroutine;
-                this.SelfDestroy();
-            }
-        }
-    }
-    #endif
 }

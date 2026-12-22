@@ -240,8 +240,7 @@ namespace Game.UI
         {
             Page("创建角色", "冒险者    ·    角色名 1–12 个字符");
             var name = Field("角色名", 98, 12, false);
-            Label(_accounts.IsFirstCharacter() ? "首个角色将继承本机已有的房主和访客进度。" :
-                "新角色拥有独立的背包、金币、等级与任务进度。", 0, 5, 590, 20, Gold);
+            Label("新角色拥有独立的背包、金币、等级、任务、成就和图鉴。", 0, 5, 590, 20, Gold);
             ActionButton("创建", 0, -110, 470, true, () =>
             {
                 _accounts.CreateCharacter(name.text);

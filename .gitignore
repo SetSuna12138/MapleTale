@@ -121,4 +121,6 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
 /LocalData/
+/LocalArtifacts/
 /Tools/SQLite/
+/Tools/**/__pycache__/

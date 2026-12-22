@@ -2,6 +2,10 @@
 
 > 接资源、做配置表、写导入/校验工具前先读本文。
 
+根目录 `Tools/Audio/` 中的音频制作脚本与各自的 `*Sources/` 共用相对路径，部分脚本还读取现有音效的导入模板。重生成前先核对输出文件，避免覆盖已采用的录音。`GameConfig/Tools/` 专供 Luban 导表。
+
+**2026-12-21 历史图标迁移记录**。Codex 将原有 `Art/Res` 移至 `Art/UI/Icons`。成就.png 与 MapleTale_Bestiary_Icon.png 均为 1254 × 1254 的默认纹理，保留原压缩设置。两图 SHA-256 与 Git LFS 记录一致，目录及图片 GUID 未变。未查到场景、预制体或 Addressables 引用，预计同屏 0 张。仅归档，来源授权待核实，未做实机画面及性能验收。正式接入前按 UI 规范复核授权、Sprite 导入和显示预算。
+
 ## 1. Addressables 分组
 
 目前工程有默认本地组和 `Region_Forest`。下表给出扩区时的分组规划。
@@ -40,7 +44,7 @@ Default Local Group 下以 GameConfig 标签加载二进制，地址为 Config/<
 
 ## 3. Prefab 规则
 
-项目内所有预制体统一从 `Content/Prefabs` 进入。根目录保留五个已有玩法预制体。UI/Common 存放通用窗口，UI/Combat/RoundResult.prefab 为原 Canvas.prefab，沿用原 GUID。角色外观归入 `Characters`，环境按共享与区域分组，技能特效及其专用依赖放在 `VFX/Skills`。不要在 Art 和 World 重复创建 Prefabs 目录。
+项目内所有预制体统一从 `Content/Prefabs` 进入。根目录保留七个已有运行时预制体，含两种玩家预制体。UI/Common 存放通用窗口，UI/Combat/RoundResult.prefab 为原 Canvas.prefab，沿用原 GUID。角色外观归入 `Characters`，环境按共享与区域分组，技能特效及其专用依赖放在 `VFX/Skills`。不要在 Art 和 World 重复创建 Prefabs 目录。
 
 美术资源按[总纲](art/00-art-bible.md)选读专项，导入及重导执行[制作流程](art/15-production.md)，交付附[验收记录](art/16-validation.md)。本节列出的存量资源保留原有引用。
 
@@ -152,7 +156,7 @@ Default Local Group 下以 GameConfig 标签加载二进制，地址为 Config/<
 | 四个网络生成引用、玩家重复移动、输入表和八个动作 | SessionLauncher、NetworkPlayer、PlayerInputReader |
 | 丢失脚本、空材质、无效 Shader | `Assets/_Project/Content/Prefabs` 及其子目录 |
 
-实现见 [ProjectAssetValidator](../Assets/_Project/Scripts/Editor/ProjectAssetValidator.cs)。命名、纹理尺寸与压缩、碰撞体、LOD 仍需人工检查。跨格地面和碰撞要在运行时验证。
+实现见 [ProjectAssetValidator](../Assets/_Project/Scripts/Editor/Checks/ProjectAssetValidator.cs)。命名、纹理尺寸与压缩、碰撞体、LOD 仍需人工检查。跨格地面和碰撞要在运行时验证。
 
 ## 6. 本地化
 
@@ -224,34 +228,34 @@ Required 为正整数。Flag 要求 Required 为 1，Distinct 要求 TargetId �
 用户提供的源 FBX 和四张原图由 model_fbx/dragon-head 移至 Tools/DragonHead。导出脚本见 Tools/DragonHead/Export.py。Unity 用 Assets/_Project/Art/Characters 下的演出网格、三张贴图和材质，场景序列化引用，无运行时文件读取。来源未附许可，公开分发前须补齐凭证。见[记录](art/bridge-dragon.md)。
 
 
-吊桥第五阶段从 3D Valley 免费库取得四段 CC0 音效，原件位于 Tools/BridgeSources，使用 Tools/BridgeThreatAudio.py 离线混合。三段 WAV 由 BootstrapEntry 直接引用。原始链接、授权及重制方式见[音效记录](art/bridge-audio.md)。
+吊桥第五阶段从 3D Valley 免费库取得四段 CC0 音效，原件位于 Tools/Audio/BridgeSources，使用 Tools/Audio/BridgeThreatAudio.py 离线混合。三段 WAV 由 BootstrapEntry 直接引用。原始链接、授权及重制方式见[音效记录](art/bridge-audio.md)。
 
 
-BootstrapEntry 的 SessionMenu 直接引用 MAT_ForestWard 和三段 WAV。Tools/BridgeTreeAudio.py 使用 3D Valley 获取的 Wyzowl CC0 录音制作神光、冲击波。Tools/BridgeForestKing.py 处理独立合成的中文干声。母版均留在 Tools/BridgeSources，见[制作记录](art/bridge-audio.md)。
+BootstrapEntry 的 SessionMenu 直接引用 MAT_ForestWard 和三段 WAV。Tools/Audio/BridgeTreeAudio.py 使用 3D Valley 获取的 Wyzowl CC0 录音制作神光、冲击波。Tools/Audio/BridgeForestKing.py 处理独立合成的中文干声。母版均留在 Tools/Audio/BridgeSources，见[制作记录](art/bridge-audio.md)。
 
 
-第七阶段新增三个预载 WAV，由 BootstrapEntry 的 SessionMenu 引用。Tools/BridgeRetreatAudio.py 加工两份 3D Valley CC0 原声，Tools/BridgeDragonWhisper.py 处理中文合成干声。来源见[退场音效](art/bridge-audio.md)与[古龙低语](art/bridge-dragon-whisper.md)。
+第七阶段新增三个预载 WAV，由 BootstrapEntry 的 SessionMenu 引用。Tools/Audio/BridgeRetreatAudio.py 加工两份 3D Valley CC0 原声，Tools/Audio/BridgeDragonWhisper.py 处理中文合成干声。来源见[退场音效](art/bridge-audio.md)与[古龙低语](art/bridge-dragon-whisper.md)。
 
 
-界面短音效由 Tools/UiAudio.py 从 Tools/UiSources 中的七份 3D Valley CC0 母版加工，路径 Assets/_Project/Audio/SFX/SFX_UI*.wav。保留 .meta 和枚举顺序。每次新增类型需同步两个入口 GameBootstrap 的 _uiSounds 引用，详见[制作单](art/ui-audio.md)。
+界面短音效由 Tools/Audio/UiAudio.py 从 Tools/Audio/UiSources 中的七份 3D Valley CC0 母版加工，路径 Assets/_Project/Audio/SFX/SFX_UI*.wav。保留 .meta 和枚举顺序。每次新增类型需同步两个入口 GameBootstrap 的 _uiSounds 引用，详见[制作单](art/ui-audio.md)。
 
 
-玩家动作 WAV 位于 Assets/_Project/Audio/SFX，使用 Tools/PlayerAudio.py 离线重制。两套启动场景的 GameBootstrap._playerSounds 按 StepGrass、StepDirt、StepStone、StepWood、Jump、LandLight、LandHeavy、Dodge、Gear 顺序引用，每组 01–04。保留同名 GUID，见[母版和许可](art/player-audio.md)。
+玩家动作 WAV 位于 Assets/_Project/Audio/SFX，使用 Tools/Audio/PlayerAudio.py 离线重制。两套启动场景的 GameBootstrap._playerSounds 按 StepGrass、StepDirt、StepStone、StepWood、Jump、LandLight、LandHeavy、Dodge、Gear 顺序引用，每组 01–04。保留同名 GUID，见[母版和许可](art/player-audio.md)。
 
 
 ### 战斗音效接入
 
-BootstrapEntry 和 Bootstrap 场景的 GameBootstrap._combatSounds 按 CombatAudio.Cue 顺序直接引用 SFX_Combat 各类 01–03。保留已有 meta，离线制作见 [CombatAudio.py](../Tools/CombatAudio.py) 与[音源记录](art/combat-audio.md)。
+BootstrapEntry 和 Bootstrap 场景的 GameBootstrap._combatSounds 按 CombatAudio.Cue 顺序直接引用 SFX_Combat 各类 01–03。保留已有 meta，离线制作见 [CombatAudio.py](../Tools/Audio/CombatAudio.py) 与[音源记录](art/combat-audio.md)。
 
 
 ### 环境音效
 
-BootstrapEntry 的 SessionWeather._ambienceClips 按 Birds、Leaves、Stream、Waterfall、Night、Creak01–03 顺序引用 SFX_Ambience 系列，前五项循环，后三项单次播放。见[制作脚本](../Tools/AmbienceAudio.py)和[来源记录](art/ambience-audio.md)。
+BootstrapEntry 的 SessionWeather._ambienceClips 按 Birds、Leaves、Stream、Waterfall、Night、Creak01–03 顺序引用 SFX_Ambience 系列，前五项循环，后三项单次播放。见[制作脚本](../Tools/Audio/AmbienceAudio.py)和[来源记录](art/ambience-audio.md)。
 
 
 ### 天气音效
 
-BootstrapEntry 的 SessionWeather._weatherClips 按 LightRain、HeavyRain、Grass、Dirt、Stone、Wood、Thunder01–03、Gust01–02 引用 SFX_Weather 系列。前六条循环，后五条单次播放。材质顺序与 PlayerActionBank.GroundMaterial 保持一致。见[制作脚本](../Tools/WeatherAudio.py)及[来源记录](art/weather-audio.md)。
+BootstrapEntry 的 SessionWeather._weatherClips 按 LightRain、HeavyRain、Grass、Dirt、Stone、Wood、Thunder01–03、Gust01–02 引用 SFX_Weather 系列。前六条循环，后五条单次播放。材质顺序与 PlayerActionBank.GroundMaterial 保持一致。见[制作脚本](../Tools/Audio/WeatherAudio.py)及[来源记录](art/weather-audio.md)。
 
 
 ### 背景音乐切换

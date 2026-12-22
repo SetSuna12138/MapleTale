@@ -13,6 +13,17 @@ namespace Game.Gameplay.Combat
         public static bool CanMaintainRescue(bool held, float distanceSquared) =>
             held && distanceSquared <= RescueRange * RescueRange;
 
+        public static bool CanTurnBasic(int elapsed, int windup, int active) =>
+            elapsed == 0 || elapsed >= windup + active;
+
+        public static bool InBasicArc(Vector3 forward, Vector3 toTarget)
+        {
+            forward.y = toTarget.y = 0f;
+            // cos²(30°) = 0.75. A coincident center has no facing direction.
+            float dot = Vector3.Dot(forward, toTarget);
+            return dot > 0f && dot * dot >= .75f * forward.sqrMagnitude * toTarget.sqrMagnitude;
+        }
+
         public static bool InHitWindow(int elapsed, int windup, int active) =>
             elapsed >= windup && elapsed - windup < active;
 

@@ -191,6 +191,14 @@ namespace Game.Gameplay.Player
                 }
             }
 
+            if (hasInput && step.Action == PlayerCombatAction.BasicAttack &&
+                CombatRules.CanTurnBasic(ActionElapsedTicks, _basicAttack.WindupTicks, _basicAttack.ActiveTicks))
+            {
+                Vector2 facing = ReadDirection(input.WorldMove);
+                if (facing != Vector2.zero)
+                    transform.rotation = Quaternion.LookRotation(new Vector3(facing.x, 0f, facing.y));
+            }
+
             if (current == PlayerCombatAction.Dodge && step.Action != PlayerCombatAction.Dodge)
                 DodgeDirection = default;
 

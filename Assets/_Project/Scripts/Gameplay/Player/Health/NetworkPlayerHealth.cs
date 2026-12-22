@@ -58,6 +58,7 @@ namespace Game.Gameplay.Player
 
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
+            _reaction.Reset();
             _party?.Leave(this);
             _party = null;
         }
@@ -71,6 +72,7 @@ namespace Game.Gameplay.Player
             _motor = GetComponent<NetworkPlayerMotor>();
             _combat = GetComponent<NetworkPlayerCombat>();
             _presentation = GetComponent<PlayerPresentation>();
+            _reaction.Bind(HurtTick);
             if (HasStateAuthority)
             {
                 Experience = 0;
@@ -157,8 +159,18 @@ namespace Game.Gameplay.Player
         [Networked] internal int HurtTick { get; private set; }
         [Networked] internal NetworkBool HurtCritical { get; private set; }
 
-        private void MarkHurt(bool critical)
+        [Networked] private int HurtHeading { get; set; }
+        private HitReaction _reaction;
+
+        public override void Render()
         {
+            if (IsDowned || RoundEnded) _reaction.Bind(HurtTick);
+            else _reaction.Render(_presentation.Visual, Runner.Tick.Raw, HurtTick, HurtHeading, HurtCritical, false);
+        }
+
+        private void MarkHurt(bool critical, int heading = 0)
+        {
+            if (heading != 0 || HurtTick != Runner.Tick.Raw) HurtHeading = heading;
             HurtCritical = critical || (HurtTick == Runner.Tick.Raw && HurtCritical);
             HurtTick = Runner.Tick.Raw;
         }
@@ -170,7 +182,7 @@ namespace Game.Gameplay.Player
                 return;
 
             Hp = remaining;
-            MarkHurt(critical);
+            MarkHurt(critical, HitReaction.Heading(transform, attacker.transform));
             if (IsDowned) Down(attacker);
             else ApplySkillEffects(skillId, attacker);
         }
@@ -212,6 +224,10 @@ namespace Game.Gameplay.Player
             _motor.ResetForRetry();
         }
 
-        private void ApplyPose() => _presentation.ApplyDownedPose(IsDowned);
+        private void ApplyPose()
+        {
+            if (IsDowned) _reaction.Bind(HurtTick);
+            _presentation.ApplyDownedPose(IsDowned);
+        }
     }
 }

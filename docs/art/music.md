@@ -10,7 +10,7 @@
 | MUS_Boss.ogg | Boss 战 | 123.429 | "Epic Boss Battle Music", Juhani Junkala, CC0 1.0, via 3D Valley (https://3dvalley.com/music?asset=jj%3Ajj-boss-battle.Juhani_Junkala_-_Epic_Boss_Battle_Seamlessly_Looping) |
 | MUS_Story.ogg | 古龙现身 | 44.629 | "Sinister Boss Appears", The Cynic Project, CC0 1.0, via 3D Valley (https://3dvalley.com/music?asset=cy%3Acy-sinister-boss-appears.Sinister_Boss_Appears) |
 
-[原件及下载清单](../../Tools/MusicSources/tracks.json)保留 3D Valley 提供的曲目名、署名、原件地址、时长与响度。使用 [Music.py](../../Tools/Music.py) 和 FFmpeg 离线转为 44.1 kHz 双声道 Ogg Vorbis，导入按 Streaming 配置，关闭预载。依据库标响度将剧情曲调至约 −22 LUFS 给对白留空间，其他曲目目标约 −18 LUFS。以上为制作目标，未经实测。
+[原件及下载清单](../../Tools/Audio/MusicSources/tracks.json)保留 3D Valley 提供的曲目名、署名、原件地址、时长与响度。使用 [Music.py](../../Tools/Audio/Music.py) 和 FFmpeg 离线转为 44.1 kHz 双声道 Ogg Vorbis，导入按 Streaming 配置，关闭预载。依据库标响度将剧情曲调至约 −22 LUFS 给对白留空间，其他曲目目标约 −18 LUFS。以上为制作目标，未经实测。
 
 普通战斗使用库标循环曲，Boss 曲按作者循环版本保留原时长。主城和森林曲首尾加短淡化以降低循环爆音风险。剧情曲长度覆盖约 40 秒演出。
 

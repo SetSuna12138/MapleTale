@@ -130,6 +130,7 @@ namespace Game.UI
         {
             _journal = Services.Get<BestiaryProgress>();
             _journal.Changed += OnDiscovery;
+            _journal.OnCharacterChanged += RefreshCharacter;
             UpdateList();
             _stage = new GameObject("Bestiary stage").transform;
             _stage.position = new Vector3(0, 5000, 0);
@@ -146,6 +147,12 @@ namespace Game.UI
             _camera.targetTexture = _texture;
             _preview.texture = _texture;
             _preview.enabled = true;
+            Filter(_boss);
+        }
+
+        private void RefreshCharacter()
+        {
+            UpdateList();
             Filter(_boss);
         }
 
@@ -347,7 +354,11 @@ namespace Game.UI
         private void OnDisable()
         {
             ClearDrops();
-            if (_journal != null) _journal.Changed -= OnDiscovery;
+            if (_journal != null)
+            {
+                _journal.Changed -= OnDiscovery;
+                _journal.OnCharacterChanged -= RefreshCharacter;
+            }
             _generation++;
             ReleaseModel();
             _camera.enabled = false;

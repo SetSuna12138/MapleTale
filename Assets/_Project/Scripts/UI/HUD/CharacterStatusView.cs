@@ -17,6 +17,10 @@ namespace Game.UI
         [SerializeField] private RectTransform _expFill;
         private CharacterStats _stats;
 
+        [SerializeField] private RectTransform _statusPanel;
+        [SerializeField] private Sprite _attackUp, _regen, _slow, _poison, _intimidate;
+        private const int IntimidateBuffId = 5;
+        private readonly Image[] _badges = new Image[(int)BuffSlot.Count];
         private readonly Text[] _effects = new Text[(int)BuffSlot.Count];
 
         [SerializeField] private Text _activeSkill;
@@ -61,18 +65,22 @@ namespace Game.UI
             {
                 var chip = new GameObject(((BuffSlot)i).ToString(), typeof(RectTransform), typeof(Image));
                 var rect = (RectTransform)chip.transform;
-                rect.SetParent(transform, false);
-                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1);
-                rect.sizeDelta = new Vector2(150, 38);
-                var bg = chip.GetComponent<Image>();
+                rect.SetParent(_statusPanel, false);
+                rect.anchorMin = rect.anchorMax = Vector2.zero;
+                rect.pivot = Vector2.up;
+                rect.sizeDelta = new Vector2(48, 48);
+                var bg = _badges[i] = chip.GetComponent<Image>();
                 bg.raycastTarget = false;
                 bool harmful = i == (int)BuffSlot.Slow || i == (int)BuffSlot.Poison;
-                bg.color = harmful ? new Color32(85, 32, 37, 232) : new Color32(24, 65, 51, 232);
                 var label = _effects[i] = Instantiate(_level, rect, false);
-                label.rectTransform.anchorMin = Vector2.zero;
-                label.rectTransform.anchorMax = Vector2.one;
-                label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-                label.alignment = TextAnchor.MiddleCenter;
+                label.rectTransform.anchorMin = label.rectTransform.anchorMax = label.rectTransform.pivot = Vector2.right;
+                label.rectTransform.sizeDelta = new Vector2(54, 24);
+                label.rectTransform.anchoredPosition = new Vector2(6, -6);
+                label.alignment = TextAnchor.MiddleRight;
+                if (!label.TryGetComponent<Outline>(out var outline))
+                    outline = label.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color32(24, 12, 6, 255);
+                outline.effectDistance = new Vector2(2, -2);
                 label.fontSize = 20;
                 label.resizeTextForBestFit = true;
                 label.resizeTextMinSize = 12;
@@ -86,19 +94,26 @@ namespace Game.UI
         private void RefreshEffect(int index)
         {
             int seconds = _stats.EffectSeconds(index);
-            var label = _effects[index];
-            label.transform.parent.gameObject.SetActive(seconds > 0);
-            if (seconds > 0) label.text = $"{_stats.EffectName(index)}   {seconds}s";
-            int count = 0;
-            foreach (var effect in _effects)
-                if (effect.transform.parent.gameObject.activeSelf) count++;
-            float x = (1 - count) * 79f;
-            foreach (var effect in _effects)
+            var badge = _badges[index];
+            if (seconds > 0)
             {
-                var rect = (RectTransform)effect.transform.parent;
-                if (!rect.gameObject.activeSelf) continue;
-                rect.anchoredPosition = new Vector2(x, -126);
-                x += 158;
+                badge.sprite = (BuffSlot)index switch
+                {
+                    BuffSlot.AttackUp => _attackUp,
+                    BuffSlot.Regen => _regen,
+                    BuffSlot.Slow => _stats.EffectId(index) == IntimidateBuffId ? _intimidate : _slow,
+                    BuffSlot.Poison => _poison,
+                    _ => null
+                };
+                _effects[index].text = $"{seconds}s";
+            }
+            badge.gameObject.SetActive(seconds > 0);
+            float x = 12;
+            foreach (var icon in _badges)
+            {
+                if (!icon.gameObject.activeSelf) continue;
+                icon.rectTransform.anchoredPosition = new Vector2(x, -8);
+                x += 62;
             }
         }
 

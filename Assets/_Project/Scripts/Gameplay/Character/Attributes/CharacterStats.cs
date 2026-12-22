@@ -37,12 +37,15 @@ namespace Game.Gameplay.Attributes
         public event Action<int> EffectChanged;
         private readonly string[] _effects = new string[(int)Game.Gameplay.Buffs.BuffSlot.Count];
         private readonly int[] _seconds = new int[(int)Game.Gameplay.Buffs.BuffSlot.Count];
+        private readonly int[] _effectIds = new int[(int)Game.Gameplay.Buffs.BuffSlot.Count];
+        public int EffectId(int index) => _effectIds[index];
         public string EffectName(int index) => _effects[index];
         public int EffectSeconds(int index) => _seconds[index];
 
-        internal void SyncEffect(int index, string name, int seconds)
+        internal void SyncEffect(int index, string name, int seconds, int id = 0)
         {
-            if (_effects[index] == name && _seconds[index] == seconds) return;
+            if (_effects[index] == name && _seconds[index] == seconds && _effectIds[index] == id) return;
+            _effectIds[index] = id;
             _effects[index] = name;
             _seconds[index] = seconds;
             EffectChanged?.Invoke(index);

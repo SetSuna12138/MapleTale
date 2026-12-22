@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Game.Core;
 using Game.Core.Config;
 using Game.Gameplay.Dialogue;
+using Game.Gameplay.Inventory;
 using Game.Gameplay.Player;
 using UnityEngine;
 using UnityEngine.UI;
@@ -122,6 +123,7 @@ namespace Game.UI
                 return;
             }
             _tracked = id;
+            if (Services.TryGet<CharacterPreferences>(out var preferences)) preferences.Track(id);
             Draw();
             _details.Close();
             if (_motor) _motor.NavigateToQuest(id);
@@ -182,6 +184,7 @@ namespace Game.UI
             bool follow = false;
             ulong previous = _states;
             _version = version;
+            bool previouslyReady = _ready;
             _ready = ready;
             _states = states;
             _details.Refresh(ready ? _player : null);
@@ -189,6 +192,8 @@ namespace Game.UI
             _marks.Clear();
             if (ready)
             {
+                if ((changed || !previouslyReady) && Services.TryGet<CharacterPreferences>(out var preferences))
+                    _tracked = preferences.TrackedQuest;
                 var tables = Services.Get<IConfigService>().Tables;
                 foreach (var quest in tables.TbQuest.DataList)
                 {

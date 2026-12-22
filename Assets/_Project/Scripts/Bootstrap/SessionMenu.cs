@@ -15,34 +15,17 @@ using UnityEngine.Events;
 
 namespace Game.Bootstrap
 {
-    public sealed class SessionMenu : MonoBehaviour
+    public sealed partial class SessionMenu : MonoBehaviour
     {
         [SerializeField] private ForestCellSeam _route;
         [SerializeField] private SessionLauncher _launcher;
-        [SerializeField] private Mesh _dragonHead;
-        [SerializeField] private Material _dragonSkin;
-        [SerializeField] private AudioClip _heartbeat;
-        [SerializeField] private AudioClip _dragonBreath;
-        [SerializeField] private AudioClip _dragonGrowl;
-        [SerializeField] private AudioClip _bridgeShake;
-        [SerializeField] private AudioClip _dragonCharge;
-        private BridgeDragon _dragon;
-        [SerializeField] private Material _forestWard;
-        [SerializeField] private AudioClip _treeBurst;
-        [SerializeField] private AudioClip _shockwave;
-        [SerializeField] private AudioClip _kingVoice;
-        [SerializeField] private AudioClip _dragonWhisper;
-        [SerializeField] private AudioClip _dragonRetreat;
-        [SerializeField] private AudioClip _goldenLeaves;
-        [SerializeField] private Font _captionFont;
-        private ForestWard _ward;
         [SerializeField] private bool _useChineseStatus;
         [SerializeField] private UnityEvent<string> _onStatusChanged = new();
         [SerializeField] private UnityEvent<bool> _onBusyChanged = new();
         [SerializeField] private UnityEvent<bool> _onConnectedChanged = new();
 
         private SessionRedDotProvider _sessionDots;
-        private readonly Game.Gameplay.BridgeSequenceController _bridge = new();
+        private BridgeSequencePresenter _sequence;
 
         private void StopNotifications()
         {
@@ -58,7 +41,7 @@ namespace Game.Bootstrap
 
         private void OnDestroy()
         {
-            _ward?.Dispose();
+            _sequence?.Dispose();
             if (_sessionDots != null) StopNotifications();
         }
 
@@ -67,33 +50,17 @@ namespace Game.Bootstrap
         private void Awake()
         {
             _launcher.Route = _route;
-            _ward = new ForestWard(transform, _forestWard, _treeBurst, _shockwave, _kingVoice, _captionFont,
-                _dragonWhisper, _dragonRetreat, _goldenLeaves);
-            _dragon = new BridgeDragon(transform, _dragonHead, _dragonSkin, _heartbeat, _dragonBreath,
-                _dragonGrowl, _bridgeShake, _dragonCharge);
-            var weather = GetComponentInChildren<SessionWeather>(true);
-            if (weather)
-            {
-                weather.Bridge = _bridge;
-                weather.Route = _route;
-            }
+            _sequence = CreateBridgeSequence();
             var menu = GetComponent<EntryMenuView>();
             if (menu && !menu.TryGetComponent<AccountEntryView>(out _))
                 menu.gameObject.AddComponent<AccountEntryView>();
         }
         private void OnEnable() => _launcher.OnCleanupDelayed += OnCleanupDelayed;
-        private void LateUpdate()
-        {
-            _bridge.Present(_launcher ? _launcher.SessionState : null, gameObject);
-            _dragon.Present(_bridge);
-            _ward.Present(_bridge);
-        }
+        private void LateUpdate() => _sequence.Present(_launcher ? _launcher.SessionState : null, gameObject);
 
         private void OnDisable()
         {
-            _bridge.Restore();
-            _dragon?.Hide();
-            _ward?.Hide();
+            _sequence?.Restore();
             if (_launcher) _launcher.OnCleanupDelayed -= OnCleanupDelayed;
         }
         private void OnCleanupDelayed() =>
